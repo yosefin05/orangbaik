@@ -155,7 +155,7 @@ class CampaignController extends Controller
 
         // Clean money inputs before validation
         $request->merge([
-            'custom_slug' => $request->filled('custom_slug') ? Str::slug($request->custom_slug) : null,
+            'custom_slug' => $this->normalizeCustomSlug($request->input('custom_slug')),
             'target_donasi' => $this->cleanMoney($request->target_donasi),
             'minimal_donasi' => $this->cleanMoney($request->minimal_donasi),
         ]);
@@ -202,7 +202,7 @@ class CampaignController extends Controller
             $approvalStatus = in_array($campaignType, ['emergency', 'sustainable']) ? 'pending' : 'approved';
 
             // Siapkan custom_slug
-            $customSlug = $request->custom_slug ? Str::slug($request->custom_slug) : null;
+            $customSlug = $request->custom_slug ?: null;
 
             // Set minimal donasi ke 5000 jika tidak diisi
             $minimalDonasi = $request->minimal_donasi ?: 5000;
@@ -292,6 +292,20 @@ class CampaignController extends Controller
             return null;
         }
         return preg_replace('/[^0-9]/', '', $value);
+    }
+
+    /**
+     * Keep the user-provided custom URL aligned with the public URL format.
+     * Validation then rejects spaces, underscores, uppercase, and other
+     * characters instead of silently converting them into another URL.
+     */
+    private function normalizeCustomSlug($value): ?string
+    {
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+
+        return Str::lower(trim((string) $value));
     }
 
     /**
@@ -461,7 +475,7 @@ class CampaignController extends Controller
         // CLEAN MONEY INPUTS
         // ============================================================
         $request->merge([
-            'custom_slug' => $request->filled('custom_slug') ? Str::slug($request->custom_slug) : null,
+            'custom_slug' => $this->normalizeCustomSlug($request->input('custom_slug')),
             'target_donasi' => $this->cleanMoney($request->target_donasi),
             'minimal_donasi' => $this->cleanMoney($request->minimal_donasi),
         ]);
@@ -572,9 +586,7 @@ class CampaignController extends Controller
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'enable_nama_donatur' => $request->boolean('enable_nama_donatur') || $request->boolean('enable_donatur_name'),
                 'enable_custom_nominal' => $request->boolean('enable_custom_nominal'),
-                'custom_slug' => !empty($request->custom_slug)
-                    ? Str::slug($request->custom_slug)
-                    : null,
+                'custom_slug' => $request->custom_slug ?: null,
             ];
 
             // ========================================================

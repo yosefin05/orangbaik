@@ -72,7 +72,10 @@
                                 <div class="campaign-slug-wrap">
                                     <span class="slug-prefix">orangbaik.id/</span>
                                     <input type="text" name="custom_slug" id="custom_slug" class="slug-input"
-                                        placeholder="contoh: bantu-korban-banjir" value="{{ old('custom_slug') }}">
+                                        placeholder="contoh: bantu-korban-banjir" value="{{ old('custom_slug') }}"
+                                        pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="120"
+                                        title="Gunakan huruf kecil, angka, dan tanda hubung tunggal di antara kata."
+                                        spellcheck="false" inputmode="url">
                                 </div>
                                 <small class="campaign-note">Gunakan nama singkat agar mudah dibagikan.</small>
                             </div>

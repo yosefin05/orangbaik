@@ -231,10 +231,10 @@ class Campaign extends Model
     public static function reservedCustomSlugs(): array
     {
         return [
-            'admin', 'ajak', 'api', 'berita', 'campaign', 'donasi', 'dokumen-penggalang',
+            'admin', 'ajak', 'api', 'berita', 'campaign', 'create', 'donasi', 'dokumen-penggalang',
             'confirm-password', 'email', 'forgot-password', 'fundraiser', 'kalkulator', 'kalkulator-zakat', 'kwitansi', 'login',
             'logout', 'payment', 'penggalang', 'penggalang-dana', 'penggalang_dana_organisasi',
-            'profile', 'profile-user', 'profil', 'profil-penggalang', 'register', 'reset-password',
+            'edit', 'profile', 'profile-user', 'profil', 'profil-penggalang', 'register', 'reset-password',
             'search', 'set-intended-url', 'storage', 'syarat-ketentuan', 'tentang', 'verify-email',
             'verifikasi-penggalang', 'pusat-bantuan', 'riwayat-donasi',
         ];
@@ -248,7 +248,8 @@ class Campaign extends Model
         }
 
         return [
-            'nullable', 'string', 'alpha_dash', 'max:120',
+            'nullable', 'string', 'max:120',
+            'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
             $unique,
             Rule::notIn(self::reservedCustomSlugs()),
             function (string $attribute, mixed $value, \Closure $fail) use ($ignoreId): void {
