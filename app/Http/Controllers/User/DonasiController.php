@@ -14,6 +14,7 @@ use App\Http\Requests\DonasiRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 
 class DonasiController extends Controller
 {
@@ -291,7 +292,6 @@ return response()->json(array_merge([
     public function paymentStatus(Request $request, Pembayaran $pembayaran)
     {
         $pembayaran->load('donasi');
-
         $donasi = $pembayaran->donasi;
         abort_unless($donasi, 404);
 
@@ -304,16 +304,22 @@ return response()->json(array_merge([
             abort_unless($pembayaran->isValidGuestToken((string) $request->query('token')), 403);
         }
 
-        $result = ['status' => $pembayaran->fresh()->transaction_status];
+        // Database menjadi sumber kebenaran untuk Midtrans, Flip, dan transfer manual.
+        $status = $pembayaran->fresh()->transaction_status;
+        $result = ['status' => $status];
 
-        if ($result['status'] === 'settlement') {
+        if ($status === 'settlement') {
             $result['redirect_url'] = route('donasi.status', [
                 'status' => 'sukses',
                 'pembayaran' => $pembayaran->id,
                 'token' => $pembayaran->payment_token,
             ]);
-        } elseif (in_array($result['status'], ['failed', 'expired', 'expire'], true)) {
-            $result['redirect_url'] = route('donasi.status', 'gagal');
+        } elseif (in_array($status, ['failed', 'expired', 'expire'], true)) {
+            $result['redirect_url'] = route('donasi.status', [
+                'status' => 'gagal',
+                'pembayaran' => $pembayaran->id,
+                'token' => $pembayaran->payment_token,
+            ]);
         }
 
         return response()->json($result)->header('Cache-Control', 'no-store, private');
@@ -540,7 +546,6 @@ return response()->json(array_merge([
             'gagal' => ['title' => 'Pembayaran Gagal', 'icon' => 'bi-x-circle-fill', 'color' => 'text-red'],
         ];
 
-        $info = $statusLabels[$status] ?? $statusLabels['pending'];
         $pembayaran = null;
         $kwitansiUrl = null;
 
@@ -559,24 +564,30 @@ return response()->json(array_merge([
                 abort(404);
             }
 
-            if ($pembayaran->transaction_status !== 'settlement' && $status === 'sukses') {
-                return redirect()->route('donasi.status', [
-                    'status' => 'pending',
-                    'pembayaran' => $pembayaran->id,
-                    'token' => $pembayaran->payment_token,
-                ]);
-            }
+            // URL tidak menentukan hasil transaksi; gunakan status database.
+            $status = match ($pembayaran->transaction_status) {
+                'settlement' => 'sukses',
+                'failed', 'expired', 'expire' => 'gagal',
+                default => 'pending',
+            };
 
-            if ($pembayaran->transaction_status === 'settlement') {
-                $kwitansiUrl = IlluminateSupportFacades\URL::temporarySignedRoute(
+            if ($status === 'sukses') {
+                $kwitansiUrl = URL::temporarySignedRoute(
                     'kwitansi.signed',
                     now()->addDays(30),
                     ['donasi' => $pembayaran->donasi_id]
                 );
             }
+        } elseif ($status === 'sukses') {
+            // Callback browser tanpa transaksi tervalidasi tidak boleh menampilkan sukses.
+            $status = 'pending';
         }
 
-        return view('pages.donasi-status', compact('status', 'info', 'pembayaran', 'kwitansiUrl'));
+        $info = $statusLabels[$status] ?? $statusLabels['pending'];
+
+        return response()
+            ->view('pages.donasi-status', compact('status', 'info', 'pembayaran', 'kwitansiUrl'))
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /**

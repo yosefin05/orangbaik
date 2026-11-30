@@ -300,3 +300,9 @@
         font-size: var(--fs-lg, 22px);
     }
 }
+/* Ringkasan transaksi yang ringkas dan mudah diverifikasi donatur. */
+.status-summary{display:grid;gap:12px;width:100%;margin:22px 0;padding:16px 18px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--bg-soft,#f8fafc);text-align:left}
+.status-summary>div{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.status-summary span{flex:0 0 auto;color:var(--muted,#64748b);font-size:12px}
+.status-summary strong{min-width:0;color:var(--text-dark,#172033);font-size:13px;font-weight:650;text-align:right;overflow-wrap:anywhere}
+@media(max-width:420px){.status-summary{padding:14px}.status-summary>div{flex-direction:column;gap:3px}.status-summary strong{text-align:left}}

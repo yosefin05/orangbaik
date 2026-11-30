@@ -553,3 +553,8 @@
         white-space: nowrap;
     }
 }
+
+/* Catatan kepercayaan dan status: jelas tanpa memenuhi layar. */
+.hero-hint{line-height:1.65}
+.pay-block{scroll-margin-top:72px}
+@media(prefers-reduced-motion:reduce){.pay-body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}

@@ -102,7 +102,7 @@
                             <i class="bi bi-clipboard"></i> <span>Salin</span>
                         </button>
                     </div>
-                    <p class="hero-hint">{{ $statusNote }}</p>
+                    <p class="hero-hint" id="payment-live-note" aria-live="polite">{{ $statusNote }}</p>
 
                     <div class="hero-campaign">
                         <i class="bi bi-heart-fill"></i>
@@ -277,10 +277,24 @@
                 data-client-key="{{ $midtransClientKey }}"></script>
             <script>
                 function payWithSnap() {
+                    if (typeof snap === 'undefined') {
+                        const note = document.getElementById('payment-live-note');
+                        if (note) note.textContent = 'Layanan pembayaran belum termuat. Muat ulang halaman atau coba beberapa saat lagi.';
+                        return;
+                    }
                     snap.pay('{{ $pembayaran->snap_token }}', {
-                        onSuccess: function() { window.location.href = '{{ route("donasi.status", "sukses") }}'; },
-                        onPending: function() { window.location.href = '{{ route("donasi.status", "pending") }}'; },
-                        onError: function() { window.location.href = '{{ route("donasi.status", "gagal") }}'; },
+                        onSuccess: function() {
+                            const note = document.getElementById('payment-live-note');
+                            if (note) note.textContent = 'Pembayaran diterima penyedia. Kami sedang menunggu konfirmasi resmi agar status dan e-kwitansi akurat.';
+                        },
+                        onPending: function() {
+                            const note = document.getElementById('payment-live-note');
+                            if (note) note.textContent = 'Pembayaran masih diproses. Status akan diperbarui setelah ada konfirmasi.';
+                        },
+                        onError: function() {
+                            const note = document.getElementById('payment-live-note');
+                            if (note) note.textContent = 'Pembayaran belum terkonfirmasi. Silakan periksa instruksi atau coba kembali.';
+                        },
                         onClose: function() {}
                     });
                 }
@@ -297,31 +311,51 @@
                 'pembayaran' => $pembayaran->id,
                 'token' => $pembayaran->payment_token,
             ]));
-            let checks = 0;
+            const note = document.getElementById('payment-live-note');
             const maxChecks = 240;
+            let checks = 0;
+            let checking = false;
+            let timer = null;
+
             const checkPayment = async () => {
-                if (checks++ >= maxChecks) return;
+                if (checking) return;
+                if (checks >= maxChecks) {
+                    window.clearInterval(timer);
+                    if (note) note.textContent = 'Konfirmasi belum diterima. Muat ulang halaman ini untuk memeriksa kembali status pembayaran.';
+                    return;
+                }
+
+                checking = true;
+                checks += 1;
                 try {
                     const response = await fetch(statusUrl, {
                         headers: { 'Accept': 'application/json' },
                         credentials: 'same-origin',
                         cache: 'no-store'
                     });
-                    if (!response.ok) return;
-                    const data = await response.json();
-                    if (data.redirect_url) {
-                        window.location.replace(data.redirect_url);
-                        return;
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.redirect_url) {
+                            window.clearInterval(timer);
+                            window.location.replace(data.redirect_url);
+                            return;
+                        }
                     }
                 } catch (error) {
-                    // Jaringan sementara gagal; pemeriksaan berikutnya tetap berjalan.
+                    // Gangguan jaringan sementara tidak mengubah status transaksi.
+                } finally {
+                    checking = false;
                 }
             };
+
             checkPayment();
-            window.setInterval(checkPayment, 3000);
+            timer = window.setInterval(checkPayment, 3000);
         })();
     </script>
     @endif
+
+    <script>
+        function copyToClipboard    @endif
 
     <script>
         function copyToClipboard(text, btn) {

@@ -219,7 +219,7 @@ class MidtransService
 
         // Map status Midtrans ke 4 status internal: pending, settlement, failed, expired
         $internalStatus = match ($rawStatus) {
-            'capture' => 'pending', // Settlement remains the only completed financial state.
+            'capture' => $fraudStatus === 'accept' ? 'settlement' : 'pending', // Captured + accepted card transactions are paid.
             'settlement' => 'settlement',
             'pending'    => 'pending',
             'deny', 'cancel' => 'failed',
