@@ -266,8 +266,12 @@ class CampaignController extends Controller
                 ? 'Campaign berhasil dibuat dan menunggu persetujuan admin untuk tampil di section Darurat/Berkelanjutan'
                 : 'Campaign berhasil dibuat.';
 
-            $redirectSlug = $campaign->custom_slug ?? $campaign->slug;
-            return redirect($campaign->public_url)
+            // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
+            $tampilPublik = $campaign->is_active
+                && ($campaign->campaign_type === 'regular'
+                    || in_array($campaign->approval_status, ['approved', null], true));
+
+            return redirect($tampilPublik ? $campaign->public_url : route('penggalang.dashboard'))
                 ->with('success', $message);
 
         } catch (\Throwable $e) {
@@ -538,7 +542,7 @@ class CampaignController extends Controller
             // Simpan daftar package existing SEBELUM perubahan, agar
             // reference package historical tidak hilang.
             $existingPackages = $campaign->packages()->get();
-            $existingPackageIds = $existingPackages->pluck('id')->toArray();
+            $existingPackageIds = $existingPackages->pluck('id')->map(fn ($id) => (int) $id)->toArray();
             $updatedPackageIds = [];
 
             // ========================================================
@@ -577,7 +581,7 @@ class CampaignController extends Controller
                 'judul' => $validated['judul'],
                 'deskripsi' => RichText::clean($this->processImages($validated['deskripsi'])),
                 'tanggal_mulai' => $validated['tanggal_mulai'],
-                'tanggal_berakhir' => $validated['tanggal_berakhir'],
+                'tanggal_berakhir' => $validated['tanggal_berakhir'] ?? null,
                 'target_donasi' => $validated['target_donasi'],
                 'minimal_donasi' => $minimalDonasi,
                 'kategori_id' => $validated['kategori_id'],
@@ -648,7 +652,8 @@ class CampaignController extends Controller
                         continue;
                     }
 
-                    $packageId = $packageData['id'] ?? null;
+                    // ID dari form berupa teks, jadi samakan tipenya dengan ID database.
+                    $packageId = (int) ($packageData['id'] ?? 0);
 
                     // ----------------------------------------------------
                     // PACKAGE IMAGE
@@ -697,7 +702,7 @@ class CampaignController extends Controller
                             $package->update($updateData);
                         }
 
-                        $updatedPackageIds[] = $package->id;
+                        $updatedPackageIds[] = (int) $package->id;
                         continue;
                     }
 
@@ -712,7 +717,7 @@ class CampaignController extends Controller
                         'gambar' => $imagePath,
                     ]);
 
-                    $updatedPackageIds[] = $package->id;
+                    $updatedPackageIds[] = (int) $package->id;
                 }
             }
 
@@ -778,13 +783,20 @@ class CampaignController extends Controller
             // ========================================================
             $campaign->refresh();
 
-            $redirectSlug = $campaign->custom_slug ?: $campaign->slug;
-
             $message = $campaign->approval_status === 'pending'
                 ? 'Campaign berhasil diupdate dan menunggu persetujuan admin'
                 : 'Campaign berhasil diupdate';
 
-            return redirect($campaign->public_url)
+            // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
+            $tampilPublik = $campaign->is_active
+                && ($campaign->campaign_type === 'regular'
+                    || in_array($campaign->approval_status, ['approved', null], true));
+
+            $tujuan = $tampilPublik
+                ? $campaign->public_url
+                : ($isOwner ? route('penggalang.dashboard') : route('home'));
+
+            return redirect($tujuan)
                 ->with('success', $message);
 
         } catch (\Throwable $e) {

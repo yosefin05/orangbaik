@@ -309,10 +309,13 @@
     @if ($pembayaran->transaction_status === 'pending')
     <script>
         (function () {
-            const statusUrl = @json(route('donasi.payment.status', [
-                'pembayaran' => $pembayaran->id,
-                'token' => $pembayaran->payment_token,
-            ]));
+            @php
+                $paymentStatusUrl = route('donasi.payment.status', [
+                    'pembayaran' => $pembayaran->id,
+                    'token' => $pembayaran->payment_token,
+                ]);
+            @endphp
+            const statusUrl = @json($paymentStatusUrl);
             const note = document.getElementById('payment-live-note');
             const maxChecks = 240;
             let checks = 0;
@@ -356,8 +359,6 @@
     </script>
     @endif
 
-    <script>
-        function copyToClipboard    @endif
 
     <script>
         function copyToClipboard(text, btn) {

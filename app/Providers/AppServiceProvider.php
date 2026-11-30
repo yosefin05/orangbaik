@@ -29,12 +29,11 @@ class AppServiceProvider extends ServiceProvider
 
         if (app()->environment('production', 'staging')) {
             URL::forceScheme('https');
+            request()->server->set('HTTPS', 'on');
         }
 
         View::composer('layouts.admin', AdminNotificationComposer::class);
 
-            app()->setLocale('id');
-
+        app()->setLocale('id');
     }
 }
-
