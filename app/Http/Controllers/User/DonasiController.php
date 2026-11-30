@@ -310,7 +310,7 @@ return response()->json(array_merge([
             $result['redirect_url'] = route('donasi.status', [
                 'status' => 'sukses',
                 'pembayaran' => $pembayaran->id,
-                'token' => $request->query('token'),
+                'token' => $pembayaran->payment_token,
             ]);
         } elseif (in_array($result['status'], ['failed', 'expired', 'expire'], true)) {
             $result['redirect_url'] = route('donasi.status', 'gagal');

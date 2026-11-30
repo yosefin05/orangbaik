@@ -295,7 +295,7 @@
         (function () {
             const statusUrl = @json(route('donasi.payment.status', [
                 'pembayaran' => $pembayaran->id,
-                'token' => request()->query('token'),
+                'token' => $pembayaran->payment_token,
             ]));
             let checks = 0;
             const maxChecks = 240;
