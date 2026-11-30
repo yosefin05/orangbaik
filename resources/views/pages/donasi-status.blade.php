@@ -11,6 +11,8 @@
 </head>
 <body>
 
+@include('components.mobile-splash')
+
 <main class="status-page">
 
     {{-- Dekorasi background --}}

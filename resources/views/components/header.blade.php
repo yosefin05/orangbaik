@@ -50,6 +50,7 @@
     $showMobileBack = !$showBottomNav;
 @endphp
 
+@include('components.mobile-splash')
 <x-logout-modal />
 
 <header class="site-header {{ $showMobileSearch ? 'has-mobile-search' : '' }}" id="siteHeader">

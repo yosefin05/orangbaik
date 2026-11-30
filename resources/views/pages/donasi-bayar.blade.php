@@ -11,6 +11,8 @@
 </head>
 <body>
 
+@include('components.mobile-splash')
+
 {{-- TOPBAR: sama seperti topbar mobile halaman show (tombol kembali + judul) --}}
 <header class="payment-topbar" id="paymentTopbar">
     <div class="container payment-topbar-inner">
@@ -390,7 +392,7 @@
         <strong class="payment-cta-val" id="cta-total">Rp0</strong>
     </div>
     <button class="btn-pay-mobile js-pay" type="button">
-        Bayar Sekarang
+        Donasi Sekarang
     </button>
 </div>
 

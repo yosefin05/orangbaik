@@ -13,6 +13,8 @@
 
 <body class="pay-body">
 
+    @include('components.mobile-splash')
+
     @php
         $flipPaymentUrl =
             $pembayaran->gateway_response['payment_url']

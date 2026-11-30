@@ -99,6 +99,36 @@
     --card-padding-lg: 32px;
 }
 
+/* Mobile-only initial splash. Desktop keeps the existing page paint. */
+.mobile-splash {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .mobile-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        background: #FFFFFF;
+        opacity: 1;
+        pointer-events: auto;
+        transition: opacity .3s ease;
+    }
+
+    .mobile-splash img {
+        display: block;
+        width: min(188px, 52vw);
+        height: auto;
+    }
+
+    .mobile-splash.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
 /* ============================================================
    RESET
    ============================================================ */

@@ -13,6 +13,8 @@
 
 <body>
 
+    @include('components.mobile-splash')
+
     @php
         // ---------- STATUS (logika sama seperti sebelumnya) ----------
         $statusKey = 'menunggu';

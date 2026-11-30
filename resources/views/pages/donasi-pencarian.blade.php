@@ -11,6 +11,8 @@
 </head>
 <body>
 
+    @include('components.mobile-splash')
+
     @php
         $programs = [
             [
