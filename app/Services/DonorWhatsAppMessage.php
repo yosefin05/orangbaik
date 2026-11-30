@@ -91,16 +91,16 @@ class DonorWhatsAppMessage
                 ? route('donasi.bayar.instruksi', $pembayaran->id)
                 : null;
 
-            $message = "Assalamu'alaikum, {$greeting} 😊\n\n";
+            $message = "Assalamu'alaikum, {$greeting} \n\n";
 
             $message .= "Terima kasih telah memilih untuk berdonasi melalui OrangBaik.\n\n";
 
             $message .= "Kami ingin mengingatkan bahwa pembayaran donasi Kakak untuk program *{$campaign}* sebesar *{$nominal}* masih menunggu penyelesaian.\n\n";
 
-            $message .= "Yuk, selesaikan pembayaran agar donasi Kakak dapat segera diproses. 💙\n\n";
+            $message .= "Yuk, selesaikan pembayaran agar donasi Kakak dapat segera diproses. \n\n";
 
             if ($linkPembayaran) {
-                $message .= "🔗 *Lanjutkan Pembayaran:*\n";
+                $message .= " *Lanjutkan Pembayaran:*\n";
                 $message .= $linkPembayaran . "\n\n";
             } else {
                 $message .= "Silakan gunakan instruksi pembayaran yang telah diberikan sebelumnya.\n\n";
@@ -129,15 +129,15 @@ class DonorWhatsAppMessage
             ['donasi' => $donasi->id]
         );
 
-        $message = "Assalamu'alaikum, {$greeting} 💙\n\n";
+        $message = "Assalamu'alaikum, {$greeting} \n\n";
 
         $message .= "Alhamdulillah, donasi Kakak untuk program *{$campaign}* sebesar *{$nominal}* telah berhasil kami terima.\n\n";
 
-        $message .= "Terima kasih telah mempercayakan kebaikan Kakak melalui OrangBaik. Semoga donasi ini menjadi amal jariyah dan membawa manfaat bagi banyak orang. Aamiin. 🤲\n\n";
+        $message .= "Terima kasih telah mempercayakan kebaikan Kakak melalui OrangBaik. Semoga donasi ini menjadi amal jariyah dan membawa manfaat bagi banyak orang. Aamiin.\n\n";
 
         $message .= "Sebagai bukti transaksi, berikut e-kwitansi resmi donasi Kakak:\n\n";
 
-        $message .= "🧾 *Lihat E-Kwitansi:*\n";
+        $message .= "*Lihat E-Kwitansi:*\n";
         $message .= $receiptUrl . "\n\n";
 
         $message .= "Terima kasih telah ikut menghadirkan kebaikan bersama OrangBaik!\n\n";
