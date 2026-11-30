@@ -52,8 +52,10 @@ Route::get('/search', [SearchController::class, 'index'])->name('search');
 // PAYMENT WEBHOOKS (PUBLIC - Dynamic & Modular Gateway Webhooks)
 // ============================================================
 Route::prefix('payment')->group(function () {
-    // Dynamic universal webhook endpoint for any gateway
-    Route::post('/webhook', [PaymentWebhookController::class, 'handle']);
+    // Dynamic webhook endpoint: provider code is part of the URL.
+    Route::post('/{gateway}/webhook', [PaymentWebhookController::class, 'handle'])
+        ->where('gateway', '[a-z0-9-]+')
+        ->name('payment.gateway.webhook');
 
     // Dedicated / legacy aliases
     Route::post('/midtrans/webhook', [MidtransController::class, 'notification'])->name('payment.midtrans.webhook');
@@ -97,6 +99,7 @@ Route::get('/donasi/instruksi/{pembayaran}', [DonasiController::class, 'instruks
 Route::post('/donasi/instruksi/{pembayaran}/upload-bukti', [DonasiController::class, 'uploadBukti'])->name('donasi.bayar.upload_bukti');
 Route::get('/donasi/instruksi/{pembayaran}/bukti-transfer', [DonasiController::class, 'viewBuktiTransfer'])->name('donasi.bayar.bukti_transfer');
 Route::get('/donasi/status/{status}', [DonasiController::class, 'status'])->name('donasi.status');
+Route::get('/donasi/pembayaran/{pembayaran}/status', [DonasiController::class, 'paymentStatus'])->name('donasi.payment.status');
 Route::get('/kwitansi/{donasi}/akses', [RiwayatDonasiController::class, 'kwitansiSigned'])
     ->middleware('signed')
     ->name('kwitansi.signed');
@@ -108,13 +111,15 @@ Route::get('/pusat-bantuan', [PageController::class, 'pusatBantuan'])->name('pus
 
 // Penggalang Dana (Public)
 Route::get('/penggalang/{id}', [PenggalangDanaController::class, 'profile'])
-    ->where('id', '^(?!dashboard$)[A-Za-z0-9][A-Za-z0-9-]*$')
+    ->where('id', '^(?!dashboard$|rejected$)[A-Za-z0-9][A-Za-z0-9-]*$')
     ->name('profil.penggalang');
 Route::get('/profil-penggalang/{id}', function (string $id) {
     $penggalang = \App\Models\Penggalang_Dana::where('id', $id)->orWhere('slug', $id)->firstOrFail();
     return redirect()->route('profil.penggalang', $penggalang);
 });
-Route::get('/dokumen-penggalang/{id}', [DokumenPenggalangController::class, 'show'])->name('dokumen.show');
+Route::get('/dokumen-penggalang/{id}', [DokumenPenggalangController::class, 'show'])
+    ->middleware(['auth', 'admin'])
+    ->name('dokumen.show');
 
 // ============================================================
 // AUTHENTICATED ROUTES (BUTUH LOGIN, TAPI BELUM TENTU VERIFIED)
@@ -122,8 +127,8 @@ Route::get('/dokumen-penggalang/{id}', [DokumenPenggalangController::class, 'sho
 Route::middleware('auth')->group(function () {
 
     // Dashboard Penggalang Dana
-    Route::get('/penggalang/dashboard', [PenggalangDashboardController::class, 'index'])->name('penggalang.dashboard');
-    Route::get('/fundraiser/dashboard', [FundraiserDashboardController::class, 'index'])->name('fundraiser.dashboard');
+    Route::get('/penggalang/dashboard', [PenggalangDashboardController::class, 'index'])->middleware('verified')->name('penggalang.dashboard');
+    Route::get('/fundraiser/dashboard', [FundraiserDashboardController::class, 'index'])->middleware('verified')->name('fundraiser.dashboard');
 
     // Set intended URL
     Route::post('/set-intended-url', function (Request $request) {
@@ -133,23 +138,33 @@ Route::middleware('auth')->group(function () {
 
     // Penggalang Dana (CRUD)
     Route::get('/penggalang_dana_organisasi', [PenggalangDanaController::class, 'createOrganisasi'])
+        ->middleware('verified')
         ->name('penggalang_dana.organisasi.create');
     Route::post('/penggalang_dana_organisasi', [PenggalangDanaController::class, 'storeOrganisasi'])
+        ->middleware('verified')
         ->name('penggalang_dana.organisasi.store');
     Route::get('/verifikasi-penggalang', function () {
         return view('pages.penggalang_dana.create_individu');
-    })->name('verifikasi.penggalang');
+    })->middleware('verified')->name('verifikasi.penggalang');
     Route::post('/verifikasi-penggalang', [PenggalangDanaController::class, 'storeIndividu'])
+        ->middleware('verified')
         ->name('penggalang_dana.individu.store');
     Route::get('/penggalang/{id}/edit', [PenggalangDanaController::class, 'edit'])
+        ->middleware('verified')
         ->name('penggalang_dana.edit');
     Route::patch('/penggalang/{id}', [PenggalangDanaController::class, 'update'])
+        ->middleware('verified')
         ->name('penggalang_dana.update');
+    Route::delete('/penggalang/{id}/dokumen', [PenggalangDanaController::class, 'destroyDocuments'])
+        ->middleware('verified')
+        ->name('penggalang_dana.dokumen.destroy');
     Route::get('/penggalang-dana/{id}/edit', fn (string $id) => redirect()->route('penggalang_dana.edit', $id));
     Route::patch('/penggalang-dana/{id}', fn (Request $request, string $id) => redirect()->route('penggalang_dana.update', $id, 307));
     Route::get('/penggalang/rejected', [PenggalangDanaController::class, 'rejected'])
+        ->middleware('verified')
         ->name('penggalang_dana.rejected');
     Route::patch('/penggalang-dana/{id}/resubmit', [PenggalangDanaController::class, 'resubmit'])
+        ->middleware('verified')
         ->name('penggalang_dana.resubmit');
 
     // Profile User
@@ -204,7 +219,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/campaign/{slug}/fundraiser', [FundraiserController::class, 'destroy'])
         ->name('fundraiser.destroy')
         ->where('slug', '.*');
-    Route::patch('/fundraiser/{fundraiser}/alias', [FundraiserController::class, 'updateAlias'])->name('fundraiser.alias.update');
+    Route::patch('/fundraiser/{fundraiser}/alias', [FundraiserController::class, 'updateShortAlias'])->name('fundraiser.alias.update');
 
 });
 
@@ -221,15 +236,27 @@ Route::get('/donasi/{slug}', function (string $slug) {
     return redirect($campaign->public_url, 301);
 })->name('campaign.legacy.show');
 Route::get('/ajak/{alias}', [FundraiserController::class, 'track'])->name('referral.track');
+Route::get('/campaign/{campaignSlug}/{fundraiserAlias}', [FundraiserController::class, 'showReferral'])
+    ->name('fundraiser.referral.canonical')
+    ->where(['campaignSlug' => '[A-Za-z0-9][A-Za-z0-9-]*', 'fundraiserAlias' => '[A-Za-z0-9][A-Za-z0-9_-]*']);
+Route::get('/{campaignSlug}/{fundraiserAlias}', [FundraiserController::class, 'showReferral'])
+    ->name('fundraiser.referral')
+    ->where(['campaignSlug' => '[A-Za-z0-9][A-Za-z0-9-]*', 'fundraiserAlias' => '[A-Za-z0-9][A-Za-z0-9_-]*']);
 Route::get('/{slug}', function (string $slug) {
     $campaign = \App\Models\Campaign::where('custom_slug', $slug)->first();
     if ($campaign) {
         return app(CampaignController::class)->show($slug);
     }
+
     $oldUrl = \App\Models\Campaign_Url_Alias::with('campaign')->where('custom_slug', $slug)->first();
     if ($oldUrl?->campaign) {
         return redirect($oldUrl->campaign->public_url, 301);
     }
-    $campaign = \App\Models\Campaign::where('slug', $slug)->firstOrFail();
-    return redirect()->route('campaign.show', $campaign->slug, 301);
-})->where('slug', '[A-Za-z0-9][A-Za-z0-9-]*')->name('campaign.legacy');
+
+    $campaign = \App\Models\Campaign::where('slug', $slug)->first();
+    if ($campaign) {
+        return redirect()->route('campaign.show', $campaign->slug, 301);
+    }
+
+    return app(FundraiserController::class)->trackShort($slug);
+})->where('slug', '[A-Za-z0-9][A-Za-z0-9_-]*')->name('campaign.legacy');

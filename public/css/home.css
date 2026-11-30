@@ -2361,3 +2361,82 @@ body.filter-open .floating-wa-container {
         transform: none !important;
     }
 }
+
+/* =========================================================
+   CAMPAIGN CAROUSEL — ukuran kartu lama, scroll horizontal semua layar
+   Desktop & tablet: ukuran asli 320px.
+   Mobile: kartu lebar mengikuti viewport.
+========================================================= */
+.main .campaign-grid {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 16px;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 2px 2px 12px;
+    box-sizing: border-box;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    cursor: grab;
+}
+
+.main .campaign-grid:active {
+    cursor: grabbing;
+}
+
+/* Kembalikan ukuran kartu persis seperti sebelum diperkecil. */
+.main .campaign-grid > .campaign-card,
+.main .campaign-grid > * {
+    flex: 0 0 320px !important;
+    width: 320px !important;
+    min-width: 320px !important;
+    max-width: 320px !important;
+    scroll-snap-align: start;
+}
+
+.main .campaign-grid::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Mobile tetap swipe dengan ukuran responsif. */
+@media (max-width: 600px) {
+    .main .campaign-grid {
+        gap: 12px;
+        padding-bottom: 12px;
+    }
+
+    .main .campaign-grid > .campaign-card,
+    .main .campaign-grid > * {
+        flex: 0 0 82vw !important;
+        width: 82vw !important;
+        min-width: 82vw !important;
+        max-width: 82vw !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main .campaign-grid {
+        scroll-behavior: auto;
+    }
+}
+
+/* Campaign rail: kartu utuh, horizontal scroll desktop & mobile. */
+.list-campaign{display:flex!important;flex-flow:row nowrap!important;align-items:stretch;gap:16px!important;width:100%;min-width:0;padding:8px 4px 16px;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.list-campaign>.campaign-card.is-list{display:flex!important;flex:0 0 340px!important;width:340px!important;max-width:calc(100vw - 40px)!important;min-width:0;min-height:164px;height:auto!important;box-sizing:border-box;align-self:stretch;flex-direction:row!important;align-items:center!important;gap:12px!important;padding:12px!important;overflow:hidden;border:1px solid var(--border)!important;border-radius:var(--radius)!important;background:var(--bg)!important;box-shadow:var(--shadow-card)!important;scroll-snap-align:start;scroll-snap-stop:always}
+.list-campaign>.campaign-card.is-list .campaign-thumb{flex:0 0 38%!important;width:38%!important;max-width:38%;min-width:0;align-self:stretch!important;aspect-ratio:4/5;border-radius:var(--radius-md)!important}
+.list-campaign>.campaign-card.is-list .campaign-body{display:flex;flex:1 1 0!important;min-width:0;padding:0!important}
+.list-campaign>.campaign-card.is-list .campaign-title{min-height:0;overflow-wrap:anywhere}
+.list-campaign>.campaign-card.is-list .campaign-footer{min-width:0;flex-wrap:wrap}
+.list-campaign:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:600px){.list-campaign{gap:12px!important;padding-inline:2px}.list-campaign>.campaign-card.is-list{flex-basis:min(88vw,360px)!important;width:min(88vw,360px)!important;max-width:calc(100vw - 36px)!important;min-height:150px}}
+@media(prefers-reduced-motion:reduce){.list-campaign{scroll-behavior:auto}}

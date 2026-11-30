@@ -255,20 +255,34 @@ class PaymentChannelTest extends TestCase
         $donasi = $this->createDonasi();
         $channel = PaymentChannel::where('payment_gateway_id', PaymentGateway::where('code', 'flip')->first()->id)->first();
 
-        $flipId = '987654';
+        $flipId = '2502091430251230005';
+        $paymentId = 'PGPWF10117309708599318549';
+        $orderId = 'OB-FLIP-' . time();
         $pembayaran = Pembayaran::create([
             'donasi_id'          => $donasi->id,
             'payment_channel_id' => $channel->id,
-            'order_id'           => 'OB-FLIP-' . time(),
+            'order_id'           => $orderId,
             'transaction_id'     => $flipId,
             'payment_type'       => 'va',
             'transaction_status' => 'pending',
+            'gateway_response'   => [
+                'credential_mode' => 'sandbox',
+                'flip_api_version' => 'v3',
+                'link_id' => $flipId,
+                'flip_payment_id' => $paymentId,
+                'unique_code' => 0,
+            ],
         ]);
 
         $payload = [
-            'id'     => $flipId,
-            'amount' => 50000,
-            'status' => 'SUCCESSFUL',
+            'token' => 'test-flip-token',
+            'data' => json_encode([
+                'id' => $paymentId,
+                'bill_link_id' => $flipId,
+                'reference_id' => $orderId,
+                'amount' => 50000,
+                'status' => 'SUCCESSFUL',
+            ]),
         ];
 
         $service = new FlipService();
@@ -312,6 +326,126 @@ class PaymentChannelTest extends TestCase
 
         $this->assertFalse($result);
         $this->assertEquals('pending', $pembayaran->fresh()->transaction_status);
+    }
+
+    public function test_flip_webhook_rejects_fractional_rupiah_amount_without_truncating(): void
+    {
+        Config::set('payment.flip.webhook_token', 'test-flip-token');
+
+        $donasi = $this->createDonasi();
+        $channel = PaymentChannel::where('payment_gateway_id', PaymentGateway::where('code', 'flip')->first()->id)->firstOrFail();
+        $flipId = '2502091430251230010';
+        $paymentId = 'PGPWF10117309708599318554';
+        $orderId = 'OB-FLIP-FRACTION-' . uniqid();
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'order_id' => $orderId,
+            'transaction_id' => $flipId,
+            'payment_type' => 'va',
+            'transaction_status' => 'pending',
+            'gateway_response' => [
+                'credential_mode' => 'sandbox',
+                'link_id' => $flipId,
+                'flip_payment_id' => $paymentId,
+                'unique_code' => 0,
+            ],
+        ]);
+
+        $result = (new FlipService())->handleWebhook('test-flip-token', [
+            'data' => json_encode([
+                'id' => $paymentId,
+                'bill_link_id' => $flipId,
+                'reference_id' => $orderId,
+                'amount' => '50000.99',
+                'status' => 'SUCCESSFUL',
+            ]),
+        ]);
+
+        $this->assertFalse($result);
+        $this->assertSame('pending', $pembayaran->fresh()->transaction_status);
+        $this->assertNull($pembayaran->fresh()->paid_at);
+    }
+
+    public function test_flip_webhook_rejects_settlement_amount_mismatch(): void
+    {
+        Config::set('payment.flip.webhook_token', 'test-flip-token');
+
+        $donasi = $this->createDonasi();
+        $channel = PaymentChannel::where('payment_gateway_id', PaymentGateway::where('code', 'flip')->first()->id)->firstOrFail();
+        $flipId = '2502091430251230008';
+        $paymentId = 'PGPWF10117309708599318552';
+        $orderId = 'OB-FLIP-AMOUNT-' . uniqid();
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'order_id' => $orderId,
+            'transaction_id' => $flipId,
+            'payment_type' => 'va',
+            'transaction_status' => 'pending',
+            'gateway_response' => [
+                'credential_mode' => 'sandbox',
+                'link_id' => $flipId,
+                'flip_payment_id' => $paymentId,
+                'unique_code' => 0,
+            ],
+        ]);
+
+        $result = (new FlipService())->handleWebhook('test-flip-token', [
+            'data' => json_encode([
+                'id' => $paymentId,
+                'bill_link_id' => $flipId,
+                'reference_id' => $orderId,
+                'amount' => 49999,
+                'status' => 'SUCCESSFUL',
+            ]),
+        ]);
+
+        $this->assertFalse($result);
+        $this->assertSame('pending', $pembayaran->fresh()->transaction_status);
+        $this->assertNull($pembayaran->fresh()->paid_at);
+    }
+
+    public function test_flip_webhook_rejects_mismatched_provider_payment_identifier(): void
+    {
+        Config::set('payment.flip.webhook_token', 'test-flip-token');
+
+        $donasi = $this->createDonasi();
+        $channel = PaymentChannel::where('payment_gateway_id', PaymentGateway::where('code', 'flip')->first()->id)->firstOrFail();
+        $flipId = '2502091430251230009';
+        $paymentId = 'PGPWF10117309708599318553';
+        $orderId = 'OB-FLIP-ID-' . uniqid();
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'order_id' => $orderId,
+            'transaction_id' => $flipId,
+            'payment_type' => 'va',
+            'transaction_status' => 'pending',
+            'gateway_response' => [
+                'credential_mode' => 'sandbox',
+                'link_id' => $flipId,
+                'flip_payment_id' => $paymentId,
+                'unique_code' => 0,
+            ],
+        ]);
+
+        $result = (new FlipService())->handleWebhook('test-flip-token', [
+            'data' => json_encode([
+                'id' => 'WRONG-PROVIDER-PAYMENT-ID',
+                'bill_link_id' => $flipId,
+                'reference_id' => $orderId,
+                'amount' => 50000,
+                'status' => 'SUCCESSFUL',
+            ]),
+        ]);
+
+        $this->assertFalse($result);
+        $this->assertSame('pending', $pembayaran->fresh()->transaction_status);
+        $this->assertNull($pembayaran->fresh()->paid_at);
     }
 
     // =========================================================================
@@ -626,4 +760,557 @@ class PaymentChannelTest extends TestCase
             return $viewCampaign->terkumpul == 100000 && $viewCampaign->donasi_count == 1;
         });
     }
+    public function test_admin_manual_account_page_only_lists_manual_transfer_accounts(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get(route('admin.payment.channel.index'));
+
+        $response->assertOk();
+        $response->assertSee('Rekening tujuan donasi');
+        $response->assertSee('Nama pemilik rekening');
+        $response->assertDontSee('GoPay');
+        $response->assertDontSee('Virtual Account');
+    }
+
+    public function test_manual_account_batch_endpoint_cannot_edit_provider_channels(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $providerChannel = PaymentChannel::where('channel_code', 'qris')->firstOrFail();
+
+        $response = $this->actingAs($admin)->post(route('admin.payment.channel.batch'), [
+            'channels' => [
+                [
+                    'id' => $providerChannel->id,
+                    'name' => 'QRIS',
+                    'channel_code' => 'qris',
+                    'account_name' => 'Not a bank account',
+                    'account_number' => '000000',
+                    'payment_type' => 'transfer',
+                    'is_active' => '1',
+                ],
+            ],
+        ]);
+
+        $response->assertSessionHasErrors();
+        $this->assertSame('QRIS', $providerChannel->fresh()->name);
+        $this->assertNull($providerChannel->fresh()->account_number);
+    }
+
+    public function test_provider_detail_manages_methods_without_manual_bank_account_fields(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $midtrans = PaymentGateway::where('code', 'midtrans')->firstOrFail();
+
+        $response = $this->actingAs($admin)->get(route('admin.payment.gateway.show', $midtrans));
+
+        $response->assertOk();
+        $response->assertSee('Metode yang ditampilkan di OrangBaik');
+        $response->assertSee('dashboard merchant Midtrans');
+        $response->assertDontSee('Nama pemilik rekening');
+        $response->assertDontSee('Nomor rekening');
+    }
+
+    public function test_payment_gateway_snapshot_preserves_original_provider_after_channel_routing_changes(): void
+    {
+        $donasi = $this->createDonasi();
+        $midtrans = PaymentGateway::where('code', 'midtrans')->firstOrFail();
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $channel = PaymentChannel::where('channel_code', 'qris')->firstOrFail();
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'payment_gateway_id' => $midtrans->id,
+            'order_id' => 'OB-ROUTING-SNAPSHOT-' . uniqid(),
+            'transaction_status' => 'pending',
+        ]);
+
+        $channel->update(['payment_gateway_id' => $flip->id]);
+
+        $this->assertSame('midtrans', $pembayaran->fresh()->resolvedGateway()->code);
+        $this->assertSame('flip', $channel->fresh()->gateway->code);
+    }
+
+    public function test_gateway_payment_type_capabilities_match_current_adapters(): void
+    {
+        $midtrans = PaymentGateway::where('code', 'midtrans')->firstOrFail();
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $manual = PaymentGateway::where('code', 'manual')->firstOrFail();
+
+        $this->assertTrue($midtrans->supportsPaymentType('instant'));
+        $this->assertFalse($midtrans->supportsPaymentType('va'));
+        $this->assertTrue($flip->supportsPaymentType('va'));
+        $this->assertTrue($flip->supportsPaymentType('instant'));
+        $this->assertTrue($manual->supportsPaymentType('transfer'));
+    }
+
+
+    public function test_admin_can_register_midtrans_ewallet_methods_from_provider_catalog(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $midtrans = PaymentGateway::where('code', 'midtrans')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.payment.gateway.show', $midtrans))
+            ->assertOk()
+            ->assertSee('OVO')
+            ->assertSee('DANA')
+            ->assertSee('ShopeePay')
+            ->assertSee('Daftar metode yang bisa ditambahkan');
+
+        $this->post(route('admin.payment.gateway.methods.store', $midtrans), [
+            'channel_code' => 'ovo',
+        ])->assertRedirect(route('admin.payment.gateway.show', $midtrans))
+            ->assertSessionHas('success');
+
+        $channel = PaymentChannel::where('payment_gateway_id', $midtrans->id)
+            ->where('channel_code', 'ovo')
+            ->firstOrFail();
+
+        $this->assertSame('instant', $channel->payment_type);
+        $this->assertFalse($channel->is_active);
+    }
+
+    public function test_admin_can_register_flip_virtual_account_methods_from_provider_catalog(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.payment.gateway.show', $flip))
+            ->assertOk()
+            ->assertSee('Bank BCA')
+            ->assertSee('Virtual Account, OVO, DANA, dan QRIS melalui Direct API v3')
+            ->assertSee('SeaBank Virtual Account')
+            ->assertSee('OVO')
+            ->assertSee('DANA')
+            ->assertSee('QRIS');
+
+        $this->post(route('admin.payment.gateway.methods.store', $flip), [
+            'channel_code' => 'seabank',
+        ])->assertRedirect(route('admin.payment.gateway.show', $flip))
+            ->assertSessionHas('success');
+
+        $channel = PaymentChannel::where('payment_gateway_id', $flip->id)
+            ->where('channel_code', 'seabank')
+            ->firstOrFail();
+
+        $this->assertSame('va', $channel->payment_type);
+        $this->assertFalse($channel->is_active);
+    }
+
+
+    public function test_flip_ovo_dana_and_qris_are_registered_as_inactive_direct_api_v3_methods(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+
+        foreach (['ovo', 'dana', 'qris'] as $code) {
+            $this->actingAs($admin)
+                ->post(route('admin.payment.gateway.methods.store', $flip), [
+                    'channel_code' => $code,
+                ])
+                ->assertRedirect(route('admin.payment.gateway.show', $flip))
+                ->assertSessionHas('success');
+
+            $channel = PaymentChannel::where('payment_gateway_id', $flip->id)
+                ->where('channel_code', $code)
+                ->firstOrFail();
+
+            $this->assertSame('instant', $channel->payment_type);
+            $this->assertFalse($channel->is_active);
+        }
+    }
+
+    public function test_flip_direct_api_v3_creates_ovo_payment_with_staging_credentials(): void
+    {
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $flip->update([
+            'config' => PaymentGateway::secureConfigForStorage([
+                'credential_mode' => 'staging',
+                'staging_api_key' => 'test-staging-secret',
+                'staging_webhook_token' => 'test-staging-webhook',
+                'staging_base_url' => 'https://staging.flip.id',
+            ]),
+        ]);
+
+        $channel = PaymentChannel::create([
+            'payment_gateway_id' => $flip->id,
+            'name' => 'OVO',
+            'channel_code' => 'ovo',
+            'payment_type' => 'instant',
+            'sort_order' => 99,
+            'is_active' => false,
+        ]);
+        $channel->load('gateway');
+
+        $donasi = $this->createDonasi();
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'payment_gateway_id' => $flip->id,
+            'payment_token' => (string) \Illuminate\Support\Str::uuid(),
+            'order_id' => 'OB-FLIP-V3-' . uniqid(),
+            'payment_type' => 'instant',
+            'transaction_status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://staging.flip.id/big_api/v3/pwf/bill' => Http::response([
+                'link_id' => '2502091430251230005',
+                'payment_url' => 'https://checkout.flip.example.test/pay/123',
+                'bill_payment' => [
+                    'id' => 'PGPWF10117309708599318549',
+                    'amount' => 50000,
+                    'unique_code' => 0,
+                    'receiver_bank_account' => [
+                        'account_number' => null,
+                        'account_holder' => 'Budi Santoso',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(FlipService::class)->createEwalletDirectApiV3($donasi, $pembayaran, $channel);
+
+        $this->assertSame('redirect', $result['type']);
+        $this->assertSame('https://checkout.flip.example.test/pay/123', $result['redirect_url']);
+        $this->assertSame('2502091430251230005', $pembayaran->fresh()->transaction_id);
+        $this->assertSame('PGPWF10117309708599318549', data_get($pembayaran->fresh()->gateway_response, 'flip_payment_id'));
+        $this->assertSame('staging', data_get($pembayaran->fresh()->gateway_response, 'credential_mode'));
+
+        Http::assertSent(fn ($request) =>
+            $request->url() === 'https://staging.flip.id/big_api/v3/pwf/bill'
+            && $request['sender_bank'] === 'ovo'
+            && $request['sender_bank_type'] === 'wallet_account'
+            && $request['step'] === 'direct_api'
+        );
+    }
+
+    public function test_flip_direct_api_v3_creates_qris_payment_with_staging_credentials(): void
+    {
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $flip->update([
+            'config' => PaymentGateway::secureConfigForStorage([
+                'credential_mode' => 'staging',
+                'staging_api_key' => 'test-staging-secret',
+                'staging_webhook_token' => 'test-staging-webhook',
+                'staging_base_url' => 'https://staging.flip.id',
+            ]),
+        ]);
+
+        $channel = PaymentChannel::create([
+            'payment_gateway_id' => $flip->id,
+            'name' => 'QRIS',
+            'channel_code' => 'qris',
+            'payment_type' => 'instant',
+            'sort_order' => 99,
+            'is_active' => false,
+        ]);
+        $channel->load('gateway');
+
+        $donasi = $this->createDonasi();
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'payment_gateway_id' => $flip->id,
+            'payment_token' => (string) \Illuminate\Support\Str::uuid(),
+            'order_id' => 'OB-FLIP-QRIS-' . uniqid(),
+            'payment_type' => 'instant',
+            'transaction_status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://staging.flip.id/big_api/v3/pwf/bill' => Http::response([
+                'link_id' => '2502091430251230006',
+                'payment_url' => 'https://checkout.flip.example.test/qris/123',
+                'bill_payment' => [
+                    'id' => 'PGPWF10117309708599318550',
+                    'amount' => 50000,
+                    'unique_code' => 0,
+                    'receiver_bank_account' => [
+                        'account_number' => null,
+                        'account_holder' => 'Budi Santoso',
+                        'qr_code_data' => '000201010212...',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(FlipService::class)->createEwalletDirectApiV3($donasi, $pembayaran, $channel);
+
+        $this->assertSame('redirect', $result['type']);
+        $this->assertSame('flip_qris', $result['provider_type']);
+        $this->assertSame('000201010212...', $result['qr_code_data']);
+        $this->assertSame('2502091430251230006', $pembayaran->fresh()->transaction_id);
+
+        Http::assertSent(fn ($request) =>
+            $request->url() === 'https://staging.flip.id/big_api/v3/pwf/bill'
+            && $request['sender_bank'] === 'qris'
+            && $request['sender_bank_type'] === 'wallet_account'
+            && $request['step'] === 'direct_api'
+        );
+    }
+
+    public function test_flip_direct_api_v3_creates_virtual_account_using_staging_credentials(): void
+    {
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $flip->update([
+            'config' => PaymentGateway::secureConfigForStorage([
+                'credential_mode' => 'staging',
+                'staging_api_key' => 'test-staging-secret',
+                'staging_webhook_token' => 'test-staging-webhook',
+                'staging_base_url' => 'https://staging.flip.id',
+            ]),
+        ]);
+
+        $channel = PaymentChannel::create([
+            'payment_gateway_id' => $flip->id,
+            'name' => 'BCA Virtual Account',
+            'channel_code' => 'bca',
+            'payment_type' => 'va',
+            'sort_order' => 99,
+            'is_active' => false,
+        ]);
+        $channel->load('gateway');
+
+        $donasi = $this->createDonasi();
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'payment_gateway_id' => $flip->id,
+            'payment_token' => (string) \Illuminate\Support\Str::uuid(),
+            'order_id' => 'OB-FLIP-VA-' . uniqid(),
+            'payment_type' => 'va',
+            'transaction_status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://staging.flip.id/big_api/v3/pwf/bill' => Http::response([
+                'link_id' => '2502091430251230007',
+                'payment_url' => 'https://checkout.flip.example.test/va/123',
+                'expired_date' => '2026-11-26 20:00',
+                'bill_payment' => [
+                    'id' => 'PGPWF10117309708599318551',
+                    'amount' => 50000,
+                    'unique_code' => 0,
+                    'receiver_bank_account' => [
+                        'account_number' => '1900800000106689',
+                        'account_holder' => 'Budi Santoso',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(FlipService::class)->createVirtualAccount($donasi, $pembayaran, $channel);
+
+        $this->assertSame('1900800000106689', $result['account_number']);
+        $this->assertSame('Budi Santoso', $result['account_name']);
+        $this->assertSame('2502091430251230007', $pembayaran->fresh()->transaction_id);
+
+        Http::assertSent(fn ($request) =>
+            $request->url() === 'https://staging.flip.id/big_api/v3/pwf/bill'
+            && $request['sender_bank'] === 'bca'
+            && $request['sender_bank_type'] === 'virtual_account'
+            && $request['step'] === 'direct_api'
+        );
+    }
+
+    public function test_flip_staging_configuration_does_not_require_legacy_sandbox_credentials(): void
+    {
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $flip->update([
+            'config' => PaymentGateway::secureConfigForStorage([
+                'credential_mode' => 'staging',
+                'staging_api_key' => 'test-staging-secret',
+                'staging_webhook_token' => 'test-staging-webhook',
+                'staging_base_url' => 'https://staging.flip.id',
+            ]),
+        ]);
+
+        $this->assertTrue($flip->fresh()->isConfigured());
+    }
+
+    public function test_provider_catalog_rejects_methods_not_supported_by_that_provider(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->from(route('admin.payment.gateway.show', $flip))
+            ->post(route('admin.payment.gateway.methods.store', $flip), [
+                'channel_code' => 'gopay',
+            ])
+            ->assertRedirect(route('admin.payment.gateway.show', $flip))
+            ->assertSessionHas('error');
+
+        $this->assertFalse(
+            PaymentChannel::where('payment_gateway_id', $flip->id)
+                ->where('channel_code', 'gopay')
+                ->exists()
+        );
+    }
+
+
+
+    public function test_flip_422_error_list_is_logged_as_sanitized_structured_diagnostics(): void
+    {
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $flip->update([
+            'config' => PaymentGateway::secureConfigForStorage([
+                'credential_mode' => 'staging',
+                'staging_api_key' => 'test-staging-secret',
+                'staging_webhook_token' => 'test-staging-webhook',
+                'staging_base_url' => 'https://staging.flip.id',
+            ]),
+        ]);
+
+        $channel = PaymentChannel::create([
+            'payment_gateway_id' => $flip->id,
+            'name' => 'BCA Virtual Account',
+            'channel_code' => 'bca',
+            'payment_type' => 'va',
+            'sort_order' => 99,
+            'is_active' => false,
+        ]);
+        $channel->load('gateway');
+
+        $donasi = $this->createDonasi();
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'payment_gateway_id' => $flip->id,
+            'payment_token' => (string) \Illuminate\Support\Str::uuid(),
+            'order_id' => 'OB-FLIP-422-' . uniqid(),
+            'payment_type' => 'va',
+            'transaction_status' => 'pending',
+        ]);
+
+        \Illuminate\Support\Facades\Log::spy();
+
+        Http::fake([
+            'https://staging.flip.id/big_api/v3/pwf/bill' => Http::response([
+                'code' => 'VALIDATION_ERROR',
+                'errors' => [
+                    [
+                        'attribute' => 'sender_bank',
+                        'code' => 'METHOD_NOT_ENABLED',
+                        'message' => 'Bank method unavailable for test@example.com, contact 08123456789, account 1234567890123456, token=FLIPSECRET123.',
+                    ],
+                ],
+            ], 422),
+        ]);
+
+        try {
+            app(FlipService::class)->createVirtualAccount($donasi, $pembayaran, $channel);
+            $this->fail('Expected Flip HTTP 422 to throw a RuntimeException.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('HTTP 422', $exception->getMessage());
+        }
+
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')
+            ->withArgs(function ($message, $context) {
+                $providerError = $context['provider_errors'][0] ?? [];
+                $providerMessage = $providerError['message'] ?? '';
+
+                return $message === 'Flip Direct API v3 rejected bill creation'
+                    && ($context['provider_error_code'] ?? null) === 'VALIDATION_ERROR'
+                    && ($context['provider_error_fields'] ?? []) === ['sender_bank']
+                    && ($providerError['attribute'] ?? null) === 'sender_bank'
+                    && ($providerError['code'] ?? null) === 'METHOD_NOT_ENABLED'
+                    && str_contains($providerMessage, '[redacted-email]')
+                    && str_contains($providerMessage, '[redacted-phone]')
+                    && !str_contains($providerMessage, 'test@example.com')
+                    && !str_contains($providerMessage, '08123456789')
+                    && str_contains($providerMessage, '[redacted-number]')
+                    && str_contains($providerMessage, 'token=[redacted]')
+                    && !str_contains($providerMessage, '1234567890123456')
+                    && !str_contains($providerMessage, 'FLIPSECRET123');
+            });
+    }
+
+    public function test_replacing_a_legacy_public_transfer_proof_does_not_delete_historical_file(): void
+    {
+        Storage::fake('private');
+        Storage::fake('public');
+
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)
+            ->where('channel_code', 'BSI - NM')
+            ->firstOrFail();
+
+        $legacyPath = 'bukti-transfer/legacy-proof.jpg';
+        Storage::disk('public')->put($legacyPath, 'historical-proof-content');
+
+        $payment = (new ManualTransferService())->createTransaction($this->createDonasi(), $manualChannel);
+        $payment->update(['bukti_transfer' => $legacyPath]);
+
+        $newPath = (new ManualTransferService())->saveBuktiTransfer(
+            $payment,
+            UploadedFile::fake()->image('replacement-proof.jpg')
+        );
+
+        Storage::disk('public')->assertExists($legacyPath);
+        Storage::disk('private')->assertExists($newPath);
+        $this->assertSame($newPath, $payment->fresh()->bukti_transfer);
+    }
+
+
+
+    public function test_replacing_a_private_transfer_proof_deletes_old_file_only_after_successful_replacement(): void
+    {
+        Storage::fake('private');
+
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)
+            ->where('channel_code', 'BSI - NM')
+            ->firstOrFail();
+
+        $oldPath = 'bukti-transfer/previous-private-proof.jpg';
+        Storage::disk('private')->put($oldPath, 'previous-proof-content');
+
+        $payment = (new ManualTransferService())->createTransaction($this->createDonasi(), $manualChannel);
+        $payment->update(['bukti_transfer' => $oldPath]);
+
+        $newPath = (new ManualTransferService())->saveBuktiTransfer(
+            $payment,
+            UploadedFile::fake()->image('replacement-private-proof.jpg')
+        );
+
+        Storage::disk('private')->assertMissing($oldPath);
+        Storage::disk('private')->assertExists($newPath);
+        $this->assertSame($newPath, $payment->fresh()->bukti_transfer);
+    }
+
+    public function test_private_transfer_proof_response_is_not_cacheable_and_has_security_headers(): void
+    {
+        Storage::fake('private');
+
+        $donasi = $this->createDonasi();
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)
+            ->where('channel_code', 'BSI - NM')
+            ->firstOrFail();
+
+        $service = new ManualTransferService();
+        $payment = $service->createTransaction($donasi, $manualChannel);
+        $service->saveBuktiTransfer($payment, UploadedFile::fake()->image('private-proof.jpg'));
+
+        $response = $this->actingAs($donasi->user)
+            ->get(route('donasi.bayar.bukti_transfer', $payment->id));
+
+        $response->assertOk()
+            ->assertHeader('Pragma', 'no-cache')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $cacheControl);
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringNotContainsString('public', $cacheControl);
+    }
+
+
 }

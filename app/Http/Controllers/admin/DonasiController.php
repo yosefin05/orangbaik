@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Donasi;
@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\ManualTransferService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class DonasiController extends Controller
 {
@@ -64,6 +66,12 @@ class DonasiController extends Controller
         $settlementCount  = (clone $query)->whereHas('pembayaran', function ($q) {
             $q->where('transaction_status', 'settlement');
         })->count();
+
+        // Conversion success: successful donations divided by all donation leads,
+        // including pending, failed, and expired records in the current filter.
+        $paymentSuccessRate = $totalDonasiCount > 0
+            ? round(($settlementCount / $totalDonasiCount) * 100, 1)
+            : 0;
         $pendingCount     = (clone $query)->whereHas('pembayaran', function ($q) {
             $q->where('transaction_status', 'pending');
         })->count();
@@ -82,6 +90,7 @@ class DonasiController extends Controller
             'totalDonasiCount',
             'totalTerkumpul',
             'settlementCount',
+            'paymentSuccessRate',
             'pendingCount',
             'expireCount'
         ));
@@ -141,7 +150,12 @@ class DonasiController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Gagal menambahkan donasi: ' . $e->getMessage());
+            Log::error('Admin donation creation failed.', [
+                'exception_class' => get_class($e),
+                'admin_id' => auth()->id(),
+            ]);
+
+            return back()->with('error', 'Gagal menambahkan donasi. Silakan coba lagi.');
         }
     }
 
@@ -196,6 +210,34 @@ class DonasiController extends Controller
         }
 
         return back()->with('warning', 'Pembayaran manual donasi #' . $donasi->id . ' telah ditolak.');
+    }
+
+    /**
+     * Tandai transfer manual pending sebagai kedaluwarsa setelah tindak lanjut.
+     */
+    public function expireManual(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'expiration_reason' => 'nullable|string|max:500',
+        ]);
+
+        $donasi = Donasi::with('pembayaran')->findOrFail($id);
+
+        if (!$donasi->pembayaran) {
+            return back()->with('error', 'Data pembayaran tidak ditemukan.');
+        }
+
+        try {
+            $this->manualTransferService->expire(
+                $donasi->pembayaran,
+                $request->user()->id,
+                trim($validated['expiration_reason'] ?? '')
+            );
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Donasi #' . $donasi->id . ' berhasil ditandai kedaluwarsa. Status transaksi tidak lagi dapat dilanjutkan.');
     }
 
     public function edit($id)
@@ -253,17 +295,69 @@ class DonasiController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Gagal mengupdate donasi: ' . $e->getMessage());
+            Log::error('Admin donation update failed.', [
+                'exception_class' => get_class($e),
+                'admin_id' => auth()->id(),
+                'donasi_id' => $donasi->id,
+            ]);
+
+            return back()->with('error', 'Gagal memperbarui donasi. Silakan coba lagi.');
         }
     }
 
+    /**
+     * Hapus hanya catatan donasi gagal/kedaluwarsa.
+     * Transaksi pending dan berhasil dipertahankan agar webhook, bukti,
+     * kuitansi, dan rekam jejak keuangan tidak terputus.
+     */
     public function destroy($id)
     {
-        $donasi = Donasi::findOrFail($id);
-        $donasi->delete();
+        $donasi = Donasi::with('pembayaran')->findOrFail($id);
+        $pembayaran = $donasi->pembayaran;
+        $status = strtolower((string) ($pembayaran?->transaction_status ?? ''));
+
+        if (!in_array($status, ['failed', 'expired', 'expire'], true)) {
+            return redirect()->route('admin.donasi.index')
+                ->with('error', 'Donasi hanya dapat dihapus jika statusnya Gagal atau Kedaluwarsa. Donasi pending dan berhasil harus tetap tersimpan.');
+        }
+
+        $proofPath = $pembayaran?->bukti_transfer;
+
+        DB::transaction(function () use ($donasi): void {
+            // FK pembayaran menggunakan cascadeOnDelete; data terkait dihapus
+            // dalam transaksi yang sama agar tidak meninggalkan relasi yatim.
+            $donasi->delete();
+        });
+
+        if ($proofPath) {
+            $stillReferenced = \App\Models\Pembayaran::where('bukti_transfer', $proofPath)->exists();
+            if (!$stillReferenced) {
+                foreach (['private', 'public'] as $disk) {
+                    if (Storage::disk($disk)->exists($proofPath)) {
+                        Storage::disk($disk)->delete($proofPath);
+                    }
+                }
+            }
+        }
 
         return redirect()->route('admin.donasi.index')
-            ->with('success', 'Donasi berhasil dihapus!');
+            ->with('success', 'Donasi gagal/kedaluwarsa berhasil dihapus.');
+    }
+
+
+    /**
+     * Prevent spreadsheet formula execution when administrators open exported
+     * donor-controlled text in Excel or similar spreadsheet applications.
+     */
+    private static function csvSafeText($value): string
+    {
+        $text = $value === null ? '-' : (string) $value;
+
+        if ($text !== '' && preg_match('/^[\\x00-\\x20]*[=+\\-@]/u', $text)) {
+            return "'" . $text;
+        }
+
+        return $text;
     }
 
     public function export(Request $request)
@@ -276,7 +370,11 @@ class DonasiController extends Controller
         }
         if ($request->filled('status')) {
             $query->whereHas('pembayaran', function ($q) use ($request) {
-                $q->where('transaction_status', $request->status);
+                if (in_array($request->status, ['expired', 'expire'], true)) {
+                    $q->whereIn('transaction_status', ['expired', 'expire']);
+                } else {
+                    $q->where('transaction_status', $request->status);
+                }
             });
         }
         if ($request->filled('date_from')) {
@@ -339,17 +437,17 @@ class DonasiController extends Controller
 
                 fputcsv($file, [
                     $d->id,
-                    $pembayaran?->order_id ?? '-',
-                    $d->campaign->judul ?? '-',
-                    $d->is_anonim ? 'Anonim' : ($d->nama_donatur ?: '-'),
-                    $d->email ?? '-',
-                    $d->no_hp ? "'" . $d->no_hp : '-',
+                    self::csvSafeText($pembayaran?->order_id),
+                    self::csvSafeText($d->campaign?->judul),
+                    $d->is_anonim ? 'Anonim' : self::csvSafeText($d->nama_donatur),
+                    self::csvSafeText($d->email),
+                    $d->no_hp ? "'" . self::csvSafeText($d->no_hp) : '-',
                     $d->nominal,
                     ucfirst($pembayaran?->transaction_status ?? 'pending'),
-                    $pembayaran?->payment_type ?? '-',
-                    $channel?->name ?? '-',
-                    $gateway?->name ?? '-',
-                    $d->pesan_doa ?? '-',
+                    self::csvSafeText($pembayaran?->payment_type),
+                    self::csvSafeText($channel?->name),
+                    self::csvSafeText($gateway?->name),
+                    self::csvSafeText($d->pesan_doa),
                     $d->is_anonim ? 'Ya' : 'Tidak',
                     $d->created_at ? $d->created_at->format('Y-m-d H:i:s') : '-',
                     $pembayaran?->paid_at ? \Carbon\Carbon::parse($pembayaran->paid_at)->format('Y-m-d H:i:s') : '-',

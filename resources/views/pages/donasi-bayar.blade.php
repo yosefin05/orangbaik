@@ -6,7 +6,7 @@
     <title>Donasi - {{ $campaign->judul }} - OrangBaik.id</title>
 
     <link rel="stylesheet" href="{{ asset('css/global.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-bayar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/donasi-bayar.css') }}?v=16">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -111,13 +111,15 @@
                     <div class="custom-input-wrap">
                         <span aria-hidden="true">Rp</span>
                         <input
-                            type="number"
+                            type="text"
                             inputmode="numeric"
+                            autocomplete="off"
                             name="nominal_lainnya"
                             id="nominal_lainnya"
                             placeholder="0"
-                            min="{{ $campaign->minimal_donasi ?? 1000 }}"
+                            data-min="{{ $campaign->minimal_donasi ?? 1000 }}"
                             value="{{ old('nominal_lainnya') }}"
+                            aria-label="Nominal donasi lainnya"
                         >
                     </div>
                     <p class="custom-amount-hint">Minimal donasi sebesar Rp {{ number_format($campaign->minimal_donasi ?? 1000, 0, ',', '.') }}</p>
@@ -132,28 +134,28 @@
                     </div>
                     <div id="error-payment_channel_id" class="error-text" role="alert" style="display:none;"></div>
 
-                    @if(isset($paymentChannels) && $paymentChannels->isNotEmpty())
+                    @if(isset($paymentChannels))
                         @php
-                            // Dikelompokkan berdasarkan tipe pembayaran: E-Wallet, Virtual Account, lainnya.
-                            $paymentTypeLabels = [
-                                'instant' => 'E-Wallet',
-                                'va' => 'Virtual Account',
-                            ];
+                            // Empat kategori; QRIS dipisahkan dari e-wallet meski sama-sama instant.
+                            $groupOrder = ['QRIS', 'E-Wallet', 'Virtual Account', 'Transfer Manual'];
 
-                            $groupOrder = ['E-Wallet', 'Virtual Account', 'Transfer Manual'];
-
-                            $grouped = $paymentChannels
-                                ->groupBy(function ($item) use ($paymentTypeLabels) {
-                                    return $paymentTypeLabels[$item->payment_type] ?? 'Transfer Manual';
-                                })
-                                ->sortBy(function ($channels, $groupName) use ($groupOrder) {
-                                    $index = array_search($groupName, $groupOrder);
-                                    return $index === false ? count($groupOrder) : $index;
-                                });
+                            $channelsByGroup = $paymentChannels->groupBy(function ($item) {
+                                if ($item->payment_type === 'transfer') return 'Transfer Manual';
+                                if ($item->payment_type === 'va') return 'Virtual Account';
+                                return strtolower($item->channel_code) === 'qris' ? 'QRIS' : 'E-Wallet';
+                            });
+                            // Render empat section secara konsisten, termasuk saat suatu kategori belum aktif.
+                            $grouped = collect($groupOrder)->mapWithKeys(fn ($name) => [
+                                $name => $channelsByGroup->get($name, collect()),
+                            ]);
+                            $firstAvailableChannelId = $paymentChannels->first()?->id;
+                            $firstNonEmptyGroup = $grouped->search(fn ($channels) => $channels->isNotEmpty());
 
                             $groupIcons = [
+                                'QRIS' => 'bi-qr-code',
                                 'E-Wallet' => 'bi-wallet2',
                                 'Virtual Account' => 'bi-bank2',
+                                'Transfer Manual' => 'bi-bank',
                             ];
 
                             // Pencocokan logo berdasarkan nama channel (aset di public/images/payment-logos).
@@ -202,7 +204,7 @@
                         {{-- Tiap kategori = accordion native <details>; hanya satu terbuka (diatur JS). --}}
                         <div class="channel-groups-wrapper">
                             @foreach ($grouped as $groupName => $groupChannels)
-                                <details class="channel-group" {{ $loop->first ? 'open' : '' }}>
+                                <details class="channel-group" {{ $loop->index === $firstNonEmptyGroup ? 'open' : '' }}>
                                     <summary class="group-heading">
                                         <span class="group-heading-icon">
                                             <i class="bi {{ $groupIcons[$groupName] ?? 'bi-credit-card-2-front' }}" aria-hidden="true"></i>
@@ -213,7 +215,7 @@
                                     </summary>
 
                                     <div class="channel-row-list">
-                                        @foreach ($groupChannels as $channel)
+                                        @forelse ($groupChannels as $channel)
                                             @php
                                                 $rowIcon = match ($channel->payment_type) {
                                                     'instant' => 'bi-lightning-charge-fill',
@@ -223,7 +225,7 @@
                                                 $logoSlug = $findLogoSlug($channel->name);
                                             @endphp
                                             <label class="channel-row">
-                                                <input type="radio" name="payment_channel_id" value="{{ $channel->id }}" data-name="{{ $channel->name }}" {{ $loop->parent->first && $loop->first ? 'checked' : '' }}>
+                                                <input type="radio" name="payment_channel_id" value="{{ $channel->id }}" data-name="{{ $channel->name }}" {{ $channel->id === $firstAvailableChannelId ? 'checked' : '' }}>
                                                 <span class="channel-row-icon">
                                                     @if ($logoSlug)
                                                         <img src="{{ asset('images/payment-logos/' . $logoSlug . '.svg') }}" alt="" loading="lazy">
@@ -237,7 +239,9 @@
                                                 </span>
                                                 <span class="channel-row-mark" aria-hidden="true"></span>
                                             </label>
-                                        @endforeach
+                                        @empty
+                                            <p class="channel-empty-text">Metode pembayaran dalam kategori ini belum tersedia.</p>
+                                        @endforelse
                                     </div>
                                 </details>
                             @endforeach
@@ -393,8 +397,11 @@
 <!-- Midtrans Snap — hanya dimuat jika gateway Midtrans aktif -->
 @php
     $hasMidtransChannel = $paymentChannels->contains(fn($ch) => $ch->gateway?->code === 'midtrans');
-    $midtransClientKey  = $hasMidtransChannel ? config('payment.midtrans.client_key', config('midtrans.clientKey', '')) : '';
-    $isMidtransProd     = $hasMidtransChannel && config('payment.midtrans.is_production', false);
+    $midtransGateway = $paymentChannels->first(fn($ch) => $ch->gateway?->code === 'midtrans')?->gateway;
+    $midtransClientKey = $hasMidtransChannel ? ($midtransGateway?->getCredentialForMode('client_key', $midtransGateway->activeCredentialMode()) ?? '') : '';
+    $isMidtransProd = $hasMidtransChannel
+        && (bool) ($midtransGateway?->getConfigValue('is_production', false))
+        && app()->environment('production');
 @endphp
 @if ($hasMidtransChannel && !empty($midtransClientKey))
     <script type="text/javascript"
@@ -439,14 +446,23 @@
         updateTopbar();
 
         // ----- Nominal & ringkasan -----
+        function getRawCustomNominal() {
+            return String(nominalLainnya.value || '').replace(/\D/g, '');
+        }
+
+        function formatCustomNominal(value) {
+            const digits = String(value || '').replace(/\D/g, '');
+            return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
         function getNominal() {
-            const customValue = parseInt(nominalLainnya.value, 10);
-            if (customValue && customValue > 0) {
-                return customValue;
-            }
+            const customValue = parseInt(getRawCustomNominal(), 10);
+            if (customValue && customValue > 0) return customValue;
             const selectedRadio = document.querySelector('input[name="nominal"]:checked');
             return selectedRadio ? (parseInt(selectedRadio.value, 10) || 0) : 0;
         }
+
+        nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
 
         function updateTotal() {
             const formatted = 'Rp ' + getNominal().toLocaleString('id-ID');
@@ -497,9 +513,21 @@
         });
 
         nominalLainnya.addEventListener('input', function () {
-            if (this.value && parseInt(this.value, 10) > 0) {
-                nominalRadios.forEach(function (r) { r.checked = false; });
+            const currentValue = this.value;
+            const cursor = this.selectionStart ?? currentValue.length;
+            const digitsBeforeCursor = currentValue.slice(0, cursor).replace(/\D/g, '').length;
+            const formattedValue = formatCustomNominal(currentValue);
+            this.value = formattedValue;
+
+            let nextCursor = 0;
+            let countedDigits = 0;
+            while (nextCursor < formattedValue.length && countedDigits < digitsBeforeCursor) {
+                if (/\d/.test(formattedValue[nextCursor])) countedDigits++;
+                nextCursor++;
             }
+            this.setSelectionRange(nextCursor, nextCursor);
+
+            if (getNominal() > 0) nominalRadios.forEach(function (r) { r.checked = false; });
             updateTotal();
         });
 
@@ -607,7 +635,11 @@
             }
 
             const form = document.getElementById('donasiForm');
+            // FormData mengirim angka murni tanpa titik agar validasi backend tetap numerik.
+            const formattedCustomValue = nominalLainnya.value;
+            nominalLainnya.value = getRawCustomNominal();
             const formData = new FormData(form);
+            nominalLainnya.value = formattedCustomValue;
 
             setLoading(true);
 

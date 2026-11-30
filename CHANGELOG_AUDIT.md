@@ -97,3 +97,140 @@ Dokumen audit, perbaikan keamanan, hardening arsitektur, dan status testing untu
 - Test viewport browser tidak dapat diselesaikan: Edge headless tidak menghasilkan screenshot yang bisa dinilai. Aplikasi lokal merender home/form via XAMPP dan Feature tests memeriksa opsi form/link status. Gateway live belum dites.
 - Branch `release/orangbaik-evaluation-20261119` dari `7fb041b` berisi manifest 33 path A+B; CSS kosmetik login dikecualikan. Commit `d7cb9cb` dibuat dan dipush ke origin; checkpoint dokumentasi ini kemudian diperbarui.
 - GitHub Actions tidak melaporkan run untuk commit branch release. Staging tidak dijalankan karena workflow hanya memicu `main`, menarik seluruh branch, dan tidak memiliki backup, migration, health check, atau rollback. Versi DB/backup staging belum tersedia; production tidak disentuh.
+
+
+### [2026-11-23] Manual Transfer Expiration & Comprehensive First-Pass Audit
+- **Status**: IMPLEMENTED ON REVIEW BRANCH; TEST EXECUTION PENDING.
+- Menambahkan aksi admin untuk menandai pembayaran transfer manual `pending` menjadi `expired` setelah donatur tidak merespons tindak lanjut.
+- Transisi memakai `ManualTransferService` dan row lock; hanya pembayaran dengan gateway `manual` dan status `pending` yang dapat diubah. Settlement, failed, expired, dan transaksi gateway lain ditolak.
+- Metadata audit disimpan pada `pembayaran.expired_at`, `expired_by`, dan `expiration_reason`; migration additive disediakan.
+- Admin detail menampilkan aksi konfirmasi, catatan tindak lanjut, waktu kedaluwarsa, dan alasan. Status legacy `expire` dan canonical `expired` dinormalisasi pada daftar dan export.
+- Route/UI Edit dan Hapus transaksi admin yang tidak memiliki view edit/create terpasang di repository dihilangkan; route Kelola Donasi dibatasi ke index/detail dan aksi pembayaran eksplisit untuk melindungi jejak finansial.
+- Menambahkan `tests/Feature/ManualTransferExpirationTest.php` untuk akses admin, audit metadata, penolakan gateway non-manual, status terminal, dan akses non-admin. Test belum dieksekusi pada branch ini.
+- Audit awal code-level didokumentasikan di `AUDIT_REVIEW_2026-11-23.md`. Temuan prioritas meliputi generic webhook yang belum aman/route tidak cocok, sanitizer rich text custom yang belum cukup kuat untuk konten raw HTML, inkonsistensi status capture, total nominal riwayat donor yang mencakup transaksi non-settlement, pagination/performa pencarian, dan header mobile kategori yang menyembunyikan search.
+- Belum ada merge ke main, deployment staging, migration staging, atau perubahan database runtime.
+
+---
+
+## 24 November 2026 — Payment Gateway Hardening (WIP / PR #8)
+
+**Branch:** `feat/payment-gateway-hardening`  
+**Pull request:** https://github.com/yosefin05/orangbaik/pull/8  
+**Scope:** staging-safe code changes only. No production deployment, live credentials, or production database changes.
+
+### Changes implemented
+- Encrypt new and existing Midtrans/Flip secrets at rest using Laravel Crypt; retain backwards-compatible decryption for legacy values.
+- Keep secrets out of admin page payloads and logs; secret inputs stay blank and preserve existing values unless replaced.
+- Separate Sandbox and Production credentials for Midtrans (Server Key, Client Key, Signature Secret Key) and Flip (API Secret Key, webhook token).
+- Resolve credentials according to the transaction's environment. Local, testing, and staging environments are forced to Sandbox; the selected environment is retained in the payment record for webhook verification.
+- Verify Midtrans notifications using the separate Signature Secret Key, with a legacy fallback for older Midtrans configurations where Server Key and signature secret were the same.
+- Reject unsupported provider adapters instead of silently using a generic API driver.
+- Align the dynamic payment webhook route and return generic errors to webhook callers.
+- Tighten callback checks for gateway ownership, signature/token, known statuses, amount integrity, and terminal-state idempotency.
+- Remove automatic retries for Flip bill creation because ambiguous network failures could otherwise create duplicate bills.
+- Add manual transfer account-holder and account-number fields, a channel active toggle, and safeguards against changing bank/provider identity after transaction history exists.
+- Hide unconfigured payment channels from donor checkout and enforce Flip's documented Rp10.000 minimum.
+- Expand CI to run regression checks on feature branch pushes as well as pull requests.
+
+### Verification
+- Latest GitHub Actions run on commit `fe2c304e2a71a23665283bac66e6fb2d6e122484`: frontend build, manual-transfer expiry, fundraiser referral, donor WhatsApp expiry, gateway security, payment channel, and webhook regression groups all passed.
+- These are automated regression tests, not an end-to-end provider certification. No merchant Sandbox or Live credentials have been tested.
+
+### Remaining before merge / production
+- Flip Accept Payment v3 is documented but currently only available in Flip's staging environment; obtain staging access from the Flip PIC/B2B integration team before implementing and testing the v3 adapter. Keep the existing v2 flow isolated until that migration can be validated.
+- Add provider-specific connectivity tests and verify exact callback setup with the merchant dashboards.
+- Run Midtrans Sandbox and Flip's supported test-mode flows, including callback delivery, duplicate callbacks, expiry, amount mismatch, and settlement verification.
+- Finish audit logging for gateway/channel changes and complete final admin UI review.
+- Obtain the authorized merchant/account owner's review and approval before entering Live credentials or enabling Production payments.
+
+**Status:** WIP — do not merge or enable real-money payments yet.
+
+
+## 24 November 2026 — Payment Method Routing (PR #12)
+
+- Pisahkan kategori metode donasi menjadi QRIS, E-Wallet, Virtual Account, dan Transfer Manual.
+- Tambahkan deklarasi kapabilitas metode pada provider agar routing hanya dapat diarahkan ke adapter yang mendukung tipe pembayaran terkait.
+- Tambahkan pengaturan routing provider pada detail Payment Gateway.
+- Simpan snapshot gateway pada setiap transaksi dan backfill transaksi lama dari channel yang digunakan, sehingga perubahan routing tidak mengubah kepemilikan webhook transaksi lama.
+- Tambahkan regression test untuk snapshot gateway transaksi dan kapabilitas provider.
+- Default yang dipertahankan: QRIS/E-Wallet melalui Midtrans, Virtual Account melalui Flip, Transfer Manual melalui rekening manual.
+- Halaman donasi selalu menampilkan keempat section dan otomatis membuka kategori pertama yang memiliki metode aktif.
+- Belum dilakukan pengujian koneksi API provider atau transaksi Sandbox/Production.
+
+
+### [2026-11-24] Admin Payment Configuration UI Polish
+- **Status**: IMPLEMENTED ON REVIEW BRANCH; CI PASSED; visual verification pending.
+- Audit menemukan selector halaman gateway yang terlalu generik, routing form tanpa layout responsif khusus, serta baris metode pembayaran yang menumpuk kontrol routing dan status.
+- Memperbarui tampilan ringkasan Payment Gateway dengan selector yang terisolasi, hierarki status yang lebih jelas, kartu konsisten, dan tata letak mobile.
+- Memperbaiki halaman detail provider: ringkasan konfigurasi, panel kredensial, daftar metode, kontrol routing, dan aksi status memiliki jarak serta susunan responsif.
+- Memperbaiki daftar rekening transfer manual agar form rekening lebih konsisten, field tidak overflow, dan kontrol mobile tersusun vertikal.
+- Perubahan hanya pada Blade/CSS; tidak mengubah route, model, database, credential, maupun perilaku transaksi.
+- GitHub Actions run `45324987199` berhasil: build frontend dan seluruh kelompok regression test lulus. Ini tidak menggantikan inspeksi visual.
+- Belum dilakukan inspeksi visual pada browser staging; perlu review viewport desktop/mobile setelah deployment staging.
+
+
+### [2026-11-24] Provider Method Catalog & Registration
+- **Status**: IMPLEMENTED ON REVIEW BRANCH; automated verification pending.
+- Menambahkan katalog metode pada halaman konfigurasi provider agar admin dapat melihat metode yang didukung adapter dan mendaftarkannya langsung tanpa mengisi kode channel secara manual.
+- Midtrans catalog: GoPay, OVO, DANA, dan ShopeePay sebagai E-Wallet. Metode yang sudah terdaftar tidak ditampilkan kembali pada daftar penambahan; QRIS yang sudah ada tetap dipertahankan.
+- Flip catalog: BCA, BNI, BRI, Mandiri, Permata, CIMB Niaga, Danamon, BSI, dan SeaBank Virtual Account.
+- Metode baru selalu dibuat nonaktif/tersembunyi. Admin harus memastikan aktivasi pada dashboard merchant dan kesiapan kredensial sebelum menampilkannya kepada donatur.
+- Katalog merupakan daftar kemampuan adapter yang didukung, bukan pembacaan langsung atas status aktivasi akun merchant. Midtrans Snap tetap mengikuti metode yang benar-benar diaktifkan di merchant dashboard.
+- Menyesuaikan kode bank BSI Flip agar memakai identifier bsm sesuai dokumentasi Accept Payment Flip.
+- Tidak ada migration, perubahan skema database, kredensial, atau transaksi existing.
+- Menambahkan feature tests untuk katalog, pendaftaran Midtrans/Flip, dan penolakan metode yang tidak sesuai provider.
+- Belum ada koneksi API provider atau transaksi Sandbox/Production yang diuji.
+
+### [2026-11-24] Payment Dashboard Modes & Flip Direct API v3
+- **Status**: IMPLEMENTED ON REVIEW BRANCH; automated verification pending; merchant staging/live API verification not performed.
+- Dashboard admin menambahkan pemilihan mode kredensial eksplisit: Midtrans Sandbox/Production dan Flip Sandbox/Flip Staging/Production. Mode Production dapat dipilih secara eksplisit pada staging, tetapi tidak diaktifkan otomatis.
+- Kredensial Flip Direct API v3 untuk staging (API Secret Key dan Webhook Token) disimpan terenkripsi. Staging Base URL disimpan sebagai konfigurasi non-rahasia dan digunakan untuk endpoint /big_api/v3/pwf/bill; endpoint Production memakai https://bigflip.id/api/v3/pwf/bill.
+- Channel Flip OVO/DANA memakai sender_bank_type=wallet_account dan request step=direct_api; channel Virtual Account tetap memakai adapter legacy yang sudah ada. Saat mode Flip Staging dipilih, VA tetap memakai kredensial Sandbox legacy.
+- Response Direct API v3 menyimpan payment ID, payment URL, referensi order, dan snapshot credential mode. Webhook mendukung lookup ID pembayaran/referensi order serta mempertahankan validasi token, status, nominal, dan idempotensi.
+- Tidak ada migration, perubahan skema database, pengubahan kredensial, aktivasi channel, atau transaksi Live. Tidak ada panggilan API provider nyata; hanya pengujian HTTP fake yang disiapkan.
+- Live mode memproses uang sungguhan. Tetap nonaktif sampai admin pemilik akun merchant memverifikasi kredensial, endpoint, webhook, dan kesiapan operasional.
+
+
+### [2026-11-25] Flip Accept Payment Direct API v3 Consolidation
+- **Status**: IMPLEMENTED ON REVIEW BRANCH; CI and merchant staging verification pending.
+- Mengonsolidasikan pembuatan bill OVO, DANA, QRIS, dan Virtual Account melalui endpoint Direct API v3; tidak lagi mengirim VA melalui endpoint PWF v2.
+- Menambahkan QRIS ke katalog metode Flip. Channel baru tetap nonaktif sampai admin mengaktifkannya setelah konfirmasi aktivasi merchant.
+- Menyesuaikan batas minimum provider: E-Wallet/QRIS Rp1.000 dan Virtual Account Rp10.000; batas minimum donasi global/campaign tetap berlaku.
+- Menyimpan link_id sebagai transaction_id string dan bill_payment.id secara terpisah di gateway_response; parsing JSON memakai JSON_BIGINT_AS_STRING untuk menjaga ID 19 digit.
+- Menyesuaikan parser respons Direct API v3 untuk nomor VA, account_holder, payment_url, dan qr_code_data.
+- Memperkuat webhook: token diverifikasi berdasarkan mode kredensial transaksi, ID bill/payment dan reference_id dicocokkan, nominal settlement wajib cocok, callback tidak menimpa metadata internal, payload mentah tidak dicatat, serta pembaruan status memakai row lock dan terminal-state protection.
+- Memperbaiki readiness Flip Staging agar tidak mewajibkan kredensial Sandbox legacy ketika staging v3 sudah dikonfigurasi.
+- Menambahkan regression tests untuk pembuatan OVO, QRIS, VA v3, kesiapan konfigurasi staging, dan callback v3.
+- Tidak ada migration, perubahan skema database, kredensial, callback WordPress, aktivasi channel, deployment, atau transaksi Live.
+- **Batas verifikasi**: test otomatis harus lulus terlebih dahulu; koneksi Flip staging dan callback settlement tetap harus diverifikasi dengan akun merchant resmi sebelum perubahan diaktifkan pada staging/production.
+
+
+### [2026-11-26] Flip Direct API v3 — diagnostik HTTP 422
+- Memperbaiki parser respons error Flip yang mengembalikan errors sebagai array objek; sebelumnya log hanya menampilkan indeks 0, bukan alasan validasi.
+- Log kini mencatat atribut, kode, dan pesan error yang diizinkan secara terstruktur, dengan pembatasan jumlah/panjang serta redaksi email dan nomor telepon.
+- Respons mentah Flip tetap tidak dicatat. Menambahkan regression test untuk format array dan memastikan data kontak dalam pesan error disamarkan.
+- Perubahan ini meningkatkan kemampuan diagnosis; tidak mengaktifkan metode merchant, mengubah kredensial/callback, atau menjamin metode yang belum diaktifkan Flip dapat digunakan.
+
+
+### [2026-11-26] Final Pre-Launch Hardening — Security, Donor Accounting & CI
+- Mengganti sanitasi rich text berbasis regex/strip_tags dengan parser DOM dan allowlist elemen/atribut; menghapus elemen aktif berbahaya, event handler, atribut style, URL javascript/data, serta membatasi sumber gambar.
+- Link eksternal dengan target tab baru diberi rel noopener noreferrer.
+- Riwayat donasi kini menganggap hanya status `settlement` sebagai pembayaran selesai; status `capture` tidak lagi diperlakukan sebagai bukti dana telah diselesaikan.
+- Total nominal pada ringkasan riwayat hanya menjumlahkan donasi settlement. Nama penggalang dana ditampilkan dari relasi campaign, bukan label generik.
+- E-Kwitansi reguler dan signed hanya dapat ditampilkan untuk status settlement.
+- Menambahkan unit tests untuk sanitasi HTML, event handler, script, URL berbahaya, gambar, dan link aman.
+- CI diperluas dari kelompok regression terpilih menjadi menjalankan seluruh Laravel test suite setelah build frontend.
+- **Status verifikasi**: perubahan berada pada branch review `fix/final-prelaunch-hardening`. Menunggu hasil CI lengkap. Belum di-merge ke `main`, belum dideploy ke staging, dan belum diverifikasi melalui browser nyata.
+- **Catatan batasan**: CI hijau tidak membuktikan seluruh alur role/UI, aksesibilitas, performa, atau callback transaksi live. Pemeriksaan browser staging dan pengujian merchant tetap wajib sebelum launch.
+
+### 26 November 2026 — Final pre-launch security remediation (continued)
+
+- Corrected controller namespace casing so Composer's strict PSR-4 autoload validation passes on Linux.
+- Prepared a real `.env` file in CI before running Laravel tests; the previous 155 warnings were caused by the missing test environment file, not suppressed.
+- Updated the locked PHP and JavaScript dependency trees using compatible, non-force updates. Composer and npm security audits now report zero known advisories.
+- Hardened Midtrans webhook updates with a database row lock and a terminal-state recheck to prevent concurrent or out-of-order callbacks from overwriting a completed transaction.
+- Kept `settlement` as the only completed financial state; a Midtrans `capture` callback remains pending until settlement is confirmed.
+- Updated the staging deploy workflow to install locked dependencies, build frontend assets, rebuild safe caches, smoke-check the public homepage, and attempt a code/dependency rollback if deployment fails.
+- Latest verified CI before this continued pass: 160 Laravel tests passed (710 assertions), strict PSR-4 validation passed, frontend build passed, npm audit reported zero vulnerabilities, and Composer audit reported no known security advisories.
+
+**Release boundary:** no database migration, live payment, production domain, gateway credential, or production deployment was performed. The updated staging deploy workflow still requires confirmation that the VPS has Composer, PHP, npm/Node.js, and curl available before the next main-branch deployment.

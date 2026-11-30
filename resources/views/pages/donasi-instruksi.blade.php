@@ -7,7 +7,7 @@
     <title>Instruksi Pembayaran - OrangBaik.id</title>
 
     <link rel="stylesheet" href="{{ asset('css/global.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v=15">
+    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v=16">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -102,7 +102,7 @@
                             <i class="bi bi-clipboard"></i> <span>Salin</span>
                         </button>
                     </div>
-                    <p class="hero-hint">{{ $statusNote }}</p>
+                    <p class="hero-hint" id="payment-live-note" aria-live="polite">{{ $statusNote }}</p>
 
                     <div class="hero-campaign">
                         <i class="bi bi-heart-fill"></i>
@@ -116,7 +116,7 @@
                     @if ($hasSnapPay)
                         <button type="button" id="pay-snap-btn" class="cta-main">
                             <i class="bi bi-lightning-charge-fill"></i>
-                            <span>Bayar Sekarang</span>
+                            <span>Donasi Sekarang</span>
                         </button>
                     @elseif ($flipPaymentUrl)
                         <a href="{{ $flipPaymentUrl }}" target="_blank" rel="noopener noreferrer" class="cta-main">
@@ -171,7 +171,7 @@
                                 <li>Masukkan nomor Virtual Account di atas, lalu periksa nominalnya.</li>
                                 <li>Konfirmasi pembayaran. Status donasi terverifikasi otomatis.</li>
                             @elseif (!empty($pembayaran->snap_token))
-                                <li>Klik tombol <strong>Bayar Sekarang</strong>.</li>
+                                <li>Klik tombol <strong>Donasi Sekarang</strong>.</li>
                                 <li>Pilih metode pembayaran (GoPay, ShopeePay, QRIS, Virtual Account, dll).</li>
                                 <li>Selesaikan pembayaran sesuai instruksi di layar. Status donasi terverifikasi otomatis.</li>
                             @else
@@ -247,7 +247,7 @@
                     <strong>Rp {{ $nominalFormatted }}</strong>
                 </div>
                 <button type="button" id="pay-snap-btn-mobile" class="cta-main cta-main--sticky">
-                    <i class="bi bi-lightning-charge-fill"></i> Bayar Sekarang
+                    <i class="bi bi-lightning-charge-fill"></i> Donasi Sekarang
                 </button>
             </div>
         </div>
@@ -267,18 +267,34 @@
 
     @if ($hasSnapPay)
         @php
-            $isMidtransProd = config('payment.midtrans.is_production', config('midtrans.isProduction', false));
-            $midtransClientKey = config('payment.midtrans.client_key', config('midtrans.clientKey', ''));
+            $midtransGateway = $pembayaran->resolvedGateway();
+            $isMidtransProd = (bool) ($midtransGateway?->getConfigValue('is_production', false))
+                && app()->environment('production');
+            $midtransClientKey = $midtransGateway?->getCredentialForMode('client_key', $midtransGateway->activeCredentialMode()) ?? '';
         @endphp
         @if (!empty($midtransClientKey))
             <script src="{{ $isMidtransProd ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
                 data-client-key="{{ $midtransClientKey }}"></script>
             <script>
                 function payWithSnap() {
+                    if (typeof snap === 'undefined') {
+                        const note = document.getElementById('payment-live-note');
+                        if (note) note.textContent = 'Layanan pembayaran belum termuat. Muat ulang halaman atau coba beberapa saat lagi.';
+                        return;
+                    }
                     snap.pay('{{ $pembayaran->snap_token }}', {
-                        onSuccess: function() { window.location.href = '{{ route("donasi.status", "sukses") }}'; },
-                        onPending: function() { window.location.href = '{{ route("donasi.status", "pending") }}'; },
-                        onError: function() { window.location.href = '{{ route("donasi.status", "gagal") }}'; },
+                        onSuccess: function() {
+                            const note = document.getElementById('payment-live-note');
+                            if (note) note.textContent = 'Pembayaran diterima penyedia. Kami sedang menunggu konfirmasi resmi agar status dan e-kwitansi akurat.';
+                        },
+                        onPending: function() {
+                            const note = document.getElementById('payment-live-note');
+                            if (note) note.textContent = 'Pembayaran masih diproses. Status akan diperbarui setelah ada konfirmasi.';
+                        },
+                        onError: function() {
+                            const note = document.getElementById('payment-live-note');
+                            if (note) note.textContent = 'Pembayaran belum terkonfirmasi. Silakan periksa instruksi atau coba kembali.';
+                        },
                         onClose: function() {}
                     });
                 }
@@ -287,6 +303,59 @@
             </script>
         @endif
     @endif
+
+    @if ($pembayaran->transaction_status === 'pending')
+    <script>
+        (function () {
+            const statusUrl = @json(route('donasi.payment.status', [
+                'pembayaran' => $pembayaran->id,
+                'token' => $pembayaran->payment_token,
+            ]));
+            const note = document.getElementById('payment-live-note');
+            const maxChecks = 240;
+            let checks = 0;
+            let checking = false;
+            let timer = null;
+
+            const checkPayment = async () => {
+                if (checking) return;
+                if (checks >= maxChecks) {
+                    window.clearInterval(timer);
+                    if (note) note.textContent = 'Konfirmasi belum diterima. Muat ulang halaman ini untuk memeriksa kembali status pembayaran.';
+                    return;
+                }
+
+                checking = true;
+                checks += 1;
+                try {
+                    const response = await fetch(statusUrl, {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.redirect_url) {
+                            window.clearInterval(timer);
+                            window.location.replace(data.redirect_url);
+                            return;
+                        }
+                    }
+                } catch (error) {
+                    // Gangguan jaringan sementara tidak mengubah status transaksi.
+                } finally {
+                    checking = false;
+                }
+            };
+
+            checkPayment();
+            timer = window.setInterval(checkPayment, 3000);
+        })();
+    </script>
+    @endif
+
+    <script>
+        function copyToClipboard    @endif
 
     <script>
         function copyToClipboard(text, btn) {

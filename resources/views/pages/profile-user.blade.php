@@ -29,6 +29,7 @@
 
         $totalDonasi = $donasiSettlement->sum('nominal');
         $jumlahDonasi = $donasiSettlement->count();
+
     @endphp
 
     <main class="profile-page">
@@ -64,9 +65,10 @@
                         </div>
                         <div class="profile-stat-item">
                             <span>Jumlah Donasi</span>
-                            <strong>{{ $jumlahDonasi ?? 0 }}</strong>
+                            <strong>{{ number_format($jumlahDonasi ?? 0, 0, ',', '.') }}</strong>
                         </div>
                     </div>
+
 
                 </aside>
 

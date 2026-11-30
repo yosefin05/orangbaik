@@ -62,8 +62,6 @@ Route::middleware(['auth', 'admin'])
             ->name('penggalang_dana.verify');
         Route::patch('/penggalang_dana/{penggalangDana}/unverify', [PenggalangDanaController::class, 'unverify'])
             ->name('penggalang_dana.unverify');
-        Route::patch('/penggalang_dana/dokumen/{dokumen}/toggle-public', [PenggalangDanaController::class, 'toggleDokumenPublic'])
-            ->name('penggalang_dana.dokumen.toggle_public');
 
         // ==================== CAMPAIGN ROUTES ===================
         Route::prefix('campaign')->name('campaign.')->group(function () {
@@ -105,7 +103,8 @@ Route::middleware(['auth', 'admin'])
         Route::get('donasi/export', [DonasiController::class, 'export'])->name('donasi.export');
         Route::patch('donasi/{donasi}/approve-manual', [DonasiController::class, 'approveManual'])->name('donasi.approve-manual');
         Route::patch('donasi/{donasi}/reject-manual', [DonasiController::class, 'rejectManual'])->name('donasi.reject-manual');
-        Route::resource('donasi', DonasiController::class);
+        Route::patch('donasi/{donasi}/expire-manual', [DonasiController::class, 'expireManual'])->name('donasi.expire-manual');
+        Route::resource('donasi', DonasiController::class)->only(['index', 'show', 'destroy']);
 
         // ==================== PAYMENT MANAGEMENT ====================
         Route::prefix('payment')->name('payment.')->group(function () {
@@ -113,6 +112,11 @@ Route::middleware(['auth', 'admin'])
             // Payment Gateway (CRUD + toggle status + config)
             Route::get('/gateway', [PaymentGatewayController::class, 'index'])
                 ->name('gateway.index');
+            Route::get('/gateway/{gateway}', [PaymentGatewayController::class, 'show'])
+                ->name('gateway.show');
+            Route::post('/gateway/{gateway}/credentials/reveal', [PaymentGatewayController::class, 'revealCredential'])
+                ->middleware('throttle:6,1')
+                ->name('gateway.credentials.reveal');
             Route::post('/gateway', [PaymentGatewayController::class, 'store'])
                 ->name('gateway.store');
             Route::put('/gateway/{gateway}', [PaymentGatewayController::class, 'update'])
@@ -121,6 +125,8 @@ Route::middleware(['auth', 'admin'])
                 ->name('gateway.destroy');
             Route::patch('/gateway/{gateway}/toggle', [PaymentGatewayController::class, 'toggleActive'])
                 ->name('gateway.toggle');
+            Route::post('/gateway/{gateway}/methods', [PaymentGatewayController::class, 'registerMethod'])
+                ->name('gateway.methods.store');
 
             // Payment Channel (CRUD + sort + toggle + batch)
             Route::post('/channel/batch', [PaymentChannelController::class, 'batchUpdate'])
@@ -130,5 +136,7 @@ Route::middleware(['auth', 'admin'])
                 ->name('channel.sort');
             Route::patch('/channel/{channel}/toggle', [PaymentChannelController::class, 'toggleActive'])
                 ->name('channel.toggle');
+            Route::patch('/channel/{channel}/routing', [PaymentChannelController::class, 'updateRouting'])
+                ->name('channel.routing');
         });
     });

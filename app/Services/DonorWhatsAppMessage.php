@@ -46,11 +46,16 @@ class DonorWhatsAppMessage
         $pembayaran = $donasi->pembayaran;
         $status = $pembayaran?->transaction_status;
 
-        // Hanya pending dan settlement yang boleh dihubungi.
+        // Hanya pending yang masih berlaku dan settlement yang boleh dihubungi.
+        // Tanggal berakhir campaign tidak membatalkan masa berlaku transaksi gateway.
         if (
             !in_array($status, ['pending', 'settlement'], true) ||
             !$donasi->normalized_whatsapp_number
         ) {
+            return null;
+        }
+
+        if ($status === 'pending' && !$pembayaran?->isFollowUpAvailable()) {
             return null;
         }
 
@@ -87,9 +92,19 @@ class DonorWhatsAppMessage
         */
 
         if ($status === 'pending') {
-            $linkPembayaran = $pembayaran?->getKey()
-                ? route('donasi.bayar.instruksi', $pembayaran->id)
-                : null;
+            $linkPembayaran = null;
+
+            if ($pembayaran?->getKey()) {
+                $routeParameters = ['pembayaran' => $pembayaran->id];
+
+                // Donasi guest wajib membawa token meskipun link dibuka setelah
+                // berpindah perangkat atau tidak memiliki sesi login.
+                if ($donasi->user_id === null) {
+                    $routeParameters['token'] = $pembayaran->payment_token;
+                }
+
+                $linkPembayaran = route('donasi.bayar.instruksi', $routeParameters);
+            }
 
             $message = "Assalamu'alaikum, {$greeting} \n\n";
 

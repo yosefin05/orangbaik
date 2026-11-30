@@ -10,13 +10,13 @@ use App\Models\Campaign_Package;
 use App\Models\Filter;
 use App\Models\Kategori;
 use App\Models\Donasi;
-use App\Models\Penggalang_Dana;
 use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class CampaignController extends Controller
@@ -27,7 +27,6 @@ class CampaignController extends Controller
         $now = Carbon::now();
         $filters = Filter::all();
         $kategori = Kategori::all();
-        $penggalangDana = Penggalang_Dana::where('status', 'verified')->get();
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
@@ -80,7 +79,7 @@ class CampaignController extends Controller
             ->where('campaign_type', 'emergency')
             ->where('approval_status', 'approved')
             ->latest()
-            ->take(8)
+            ->take(4)
             ->get();
 
         // PEMBERDAYAAN (sustainable + approved + aktif)
@@ -88,7 +87,7 @@ class CampaignController extends Controller
             ->where('campaign_type', 'sustainable')
             ->where('approval_status', 'approved')
             ->latest()
-            ->take(8)
+            ->take(4)
             ->get();
 
         // CAMPAIGN TERBARU (2 item untuk grid kecil)
@@ -96,6 +95,8 @@ class CampaignController extends Controller
             ->latest()
             ->take(2)
             ->get();
+
+        $campaignAktif = (clone $query)->latest()->get();
 
         $campaigns = (clone $query)
             ->where('campaign_type', 'regular')
@@ -113,10 +114,10 @@ class CampaignController extends Controller
             'darurat',
             'pemberdayaan',
             'campaignTerbaru',
+            'campaignAktif',
             'campaigns',
             'selectedJenis',
-            'selectedFilterIds',
-            'penggalangDana'
+            'selectedFilterIds'
         ));
     }
 
@@ -143,6 +144,14 @@ class CampaignController extends Controller
         if (!$penggalang || $penggalang->status !== 'approved') {
             return redirect()->route('profile.user')->with('warning', 'Profil Penggalang Dana harus disetujui sebelum membuat campaign.');
         }
+
+        // Normalize shared Create/Edit field names before validation.
+        $request->merge([
+            'judul_campaign' => $request->input('judul', $request->input('judul_campaign')),
+            'deskripsi_campaign' => $request->input('deskripsi', $request->input('deskripsi_campaign')),
+            'tanggal_akhir' => $request->input('tanggal_berakhir', $request->input('tanggal_akhir')),
+            'enable_donatur_name' => $request->boolean('enable_nama_donatur') || $request->boolean('enable_donatur_name'),
+        ]);
 
         // Clean money inputs before validation
         $request->merge([
@@ -261,11 +270,16 @@ class CampaignController extends Controller
             return redirect($campaign->public_url)
                 ->with('success', $message);
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
+            Log::error('Campaign creation failed.', [
+                'user_id' => auth()->id(),
+                'exception_class' => get_class($e),
+            ]);
+
             return back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat membuat campaign. Silakan coba lagi atau hubungi admin.');
         }
     }
 
@@ -306,6 +320,12 @@ class CampaignController extends Controller
             'filter'
         ])
             ->where('is_active', true)
+            // Direct URLs must enforce the same approval gate as public listings.
+            ->where(function ($query) {
+                $query->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
+            })
             ->where(function ($query) use ($slug) {
                 $query->where('slug', $slug)
                     ->orWhere('custom_slug', $slug);
@@ -350,6 +370,11 @@ class CampaignController extends Controller
             ->where(function ($query) {
                 $query->whereNull('tanggal_berakhir')
                     ->orWhere('tanggal_berakhir', '>=', now());
+            })
+            ->where(function ($query) {
+                $query->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
             })
             ->latest()
             ->take(5)
@@ -460,8 +485,8 @@ class CampaignController extends Controller
             'judul' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'tanggal_mulai' => 'required|date',
-            'tanggal_berakhir' => ['nullable', 'date', 'after:tanggal_mulai'],
-            'target_donasi' => ['required', 'numeric', 'min:0'],
+            'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'target_donasi' => ['required', 'numeric', 'min:1'],
             'minimal_donasi' => ['nullable', 'numeric', 'min:0'],
             'kategori_id' => ['required', 'exists:kategori,id'],
             'campaign_type' => ['required', 'in:regular,emergency,sustainable'],
@@ -469,7 +494,7 @@ class CampaignController extends Controller
             // WEBP SUPPORT
             'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
 
-            'filter' => ['nullable', 'array', 'max:4'],
+            'filter' => ['required', 'array', 'min:1', 'max:4'],
             'filter.*' => ['exists:filter,id'],
 
             'packages' => ['nullable', 'array'],
@@ -545,7 +570,7 @@ class CampaignController extends Controller
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
                 'enable_quantity' => $request->boolean('enable_quantity'),
-                'enable_nama_donatur' => $request->boolean('enable_donatur_name'),
+                'enable_nama_donatur' => $request->boolean('enable_nama_donatur') || $request->boolean('enable_donatur_name'),
                 'enable_custom_nominal' => $request->boolean('enable_custom_nominal'),
                 'custom_slug' => !empty($request->custom_slug)
                     ? Str::slug($request->custom_slug)
@@ -759,10 +784,7 @@ class CampaignController extends Controller
             \Log::error('Campaign update failed', [
                 'campaign_id' => $campaign->id,
                 'user_id' => auth()->id(),
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
+                'exception_class' => get_class($e),
             ]);
 
             return back()

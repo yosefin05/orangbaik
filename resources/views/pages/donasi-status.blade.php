@@ -53,7 +53,21 @@
             </div>
 
             <h1 class="status-title">Donasi Berhasil! 🎉</h1>
-            <p class="status-desc">Terima kasih banyak atas kebaikan Anda. Donasi ini akan langsung disalurkan dan membawa manfaat nyata bagi yang membutuhkan.</p>
+            <p class="status-desc">Pembayaran Anda telah terverifikasi. Terima kasih telah mempercayakan kebaikan Anda melalui OrangBaik.id.</p>
+
+            @if ($pembayaran)
+                <section class="status-summary" aria-label="Ringkasan transaksi">
+                    <div><span>Program</span><strong>{{ $pembayaran->donasi->campaign->judul ?? 'Donasi OrangBaik' }}</strong></div>
+                    <div><span>Nominal donasi</span><strong>Rp {{ number_format($pembayaran->donasi->nominal, 0, ',', '.') }}</strong></div>
+                    <div><span>ID transaksi</span><strong>{{ $pembayaran->order_id }}</strong></div>
+                </section>
+            @endif
+
+            @if (!empty($kwitansiUrl))
+                <a href="{{ $kwitansiUrl }}" class="status-btn status-btn--primary">
+                    <i class="bi bi-receipt"></i> Lihat E-Kwitansi
+                </a>
+            @endif
 
             <a href="/" class="status-btn status-btn--primary">
                 <i class="bi bi-house-door-fill"></i> Kembali ke Beranda
@@ -70,7 +84,7 @@
             </div>
 
             <h1 class="status-title">Tinggal Selangkah Lagi!</h1>
-            <p class="status-desc">Pembayaran Anda sedang diproses. Selesaikan pembayaran di aplikasi/metode yang Anda pilih agar donasi segera sampai ke penerima manfaat.</p>
+            <p class="status-desc">Pembayaran Anda masih menunggu konfirmasi. Jika Anda sudah membayar, sistem akan memperbarui status setelah menerima verifikasi dari penyedia pembayaran.</p>
 
             @if ($pembayaran)
                 <a

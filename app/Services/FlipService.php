@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Donasi;
 use App\Models\Pembayaran;
 use App\Models\PaymentChannel;
+use App\Models\PaymentGateway;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -27,25 +29,69 @@ class FlipService
     protected string $baseUrl;
     protected ?string $apiKey;
 
+    /**
+     * Parse an IDR amount without rounding or truncating fractional values.
+     * Provider callbacks may encode whole amounts as integers or decimal
+     * strings ending in .00; any non-zero fractional component is rejected.
+     */
+    private function parseWholeRupiahAmount(mixed $value): ?int
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $amount = trim((string) $value);
+        if (!preg_match('/^\\d+(?:\\.0+)?$/D', $amount)) {
+            return null;
+        }
+
+        $whole = explode('.', $amount, 2)[0];
+        $parsed = filter_var($whole, FILTER_VALIDATE_INT);
+
+        return $parsed === false ? null : $parsed;
+    }
+
     public function __construct()
     {
-        $isProduction = config('payment.flip.is_production', false);
-        $this->baseUrl = $isProduction
-            ? (config('payment.flip.base_url_production') ?? 'https://bigflip.id/api')
-            : (config('payment.flip.base_url_sandbox') ?? 'https://bigflip.id/big_sandbox_api');
-        $this->apiKey = config('payment.flip.api_key');
+        // Credentials are resolved from the selected PaymentGateway per transaction.
+        // Never preload a live key from environment config into a Sandbox request.
+        $this->baseUrl = config('payment.flip.base_url_sandbox') ?? 'https://bigflip.id/big_sandbox_api';
+        $this->apiKey = null;
     }
 
     /**
-     * Cek apakah Flip sudah dikonfigurasi (API Key tersedia).
+     * Configuration readiness belongs to the selected database gateway.
      */
-    public function isConfigured(): bool
+    public function isConfigured(?PaymentGateway $gateway = null): bool
     {
-        return !empty($this->apiKey);
+        return $gateway?->isConfigured() ?? false;
+    }
+
+
+    /**
+     * Create OVO, DANA, or QRIS payment through Flip Accept Payment Direct API v3.
+     * Staging and Production are supported; the legacy Sandbox endpoint is not.
+     */
+    public function createEwalletDirectApiV3(Donasi $donasi, Pembayaran $pembayaran, PaymentChannel $channel): array
+    {
+        $gateway = $channel->gateway;
+        $bankCode = strtolower(trim($channel->channel_code));
+
+        if (!$gateway || $gateway->code !== 'flip' || !in_array($bankCode, ['ovo', 'dana', 'qris'], true)) {
+            throw new \RuntimeException('Direct API v3 hanya mendukung OVO, DANA, dan QRIS melalui gateway Flip.');
+        }
+
+        return $this->createDirectApiV3Bill(
+            $donasi,
+            $pembayaran,
+            $channel,
+            $bankCode,
+            'wallet_account'
+        );
     }
 
     /**
-     * Normalisasi kode bank untuk Flip API.
+     * Normalize channel identifiers to Flip's documented bank codes.
      */
     public static function normalizeBankCode(string $channelCode): string
     {
@@ -53,289 +99,353 @@ class FlipService
 
         return match ($code) {
             'cimb_niaga' => 'cimb',
-            'bsm', 'syariah_mandiri' => 'bsi',
+            'bsi', 'syariah_mandiri' => 'bsm',
             default => $code,
         };
     }
 
     /**
-     * Menentukan tipe bank default pada Flip:
-     * - Bank dengan Virtual Account: bca, bni, bri, bsi, mandiri, permata, cimb, danamon.
-     * - Bank Muamalat di Flip menggunakan bank_account (transfer bank unik).
-     */
-    public static function determineSenderBankType(string $bankCode): string
-    {
-        $code = strtolower(trim($bankCode));
-
-        if ($code === 'muamalat') {
-            return 'bank_account';
-        }
-
-        return 'virtual_account';
-    }
-
-    /**
-     * Buat Virtual Account / Bill Payment via Flip API.
-     * Mendukung retry & fallback otomatis agar tidak ada bank yang gagal.
-     *
-     * @param  Donasi          $donasi
-     * @param  Pembayaran      $pembayaran
-     * @param  PaymentChannel  $channel
-     * @return array  Data pembayaran dari Flip
-     * @throws \Exception jika Flip belum dikonfigurasi atau semua request gagal
+     * Create a Virtual Account payment through Flip Accept Payment Direct API v3.
      */
     public function createVirtualAccount(Donasi $donasi, Pembayaran $pembayaran, PaymentChannel $channel): array
     {
-        if (!$this->isConfigured()) {
-            throw new \Exception('Flip belum dikonfigurasi. Tambahkan FLIP_API_KEY di file .env.');
+        $gateway = $channel->gateway;
+
+        if (!$gateway || $gateway->code !== 'flip' || $channel->payment_type !== 'va') {
+            throw new \RuntimeException('Channel Virtual Account tidak valid untuk gateway Flip.');
         }
 
         $bankCode = self::normalizeBankCode($channel->channel_code);
-        $senderBankType = self::determineSenderBankType($bankCode);
-        $title = 'Donasi: ' . Str::limit($donasi->campaign->judul ?? 'OrangBaik.id', 27);
+        $supportedBanks = [
+            'bca', 'bni', 'bri', 'bsm', 'mandiri',
+            'permata', 'cimb', 'danamon', 'seabank',
+        ];
 
-        // Siapkan base payload
-        $basePayload = [
-            'title' => $title,
+        if (!in_array($bankCode, $supportedBanks, true)) {
+            throw new \RuntimeException('Bank Virtual Account ini belum didukung oleh integrasi Flip Direct API v3.');
+        }
+
+        return $this->createDirectApiV3Bill(
+            $donasi,
+            $pembayaran,
+            $channel,
+            $bankCode,
+            'virtual_account'
+        );
+    }
+
+    /**
+     * Shared, single-attempt Direct API v3 bill creation.
+     * No automatic retries are performed because Create Bill is non-idempotent.
+     */
+    protected function createDirectApiV3Bill(
+        Donasi $donasi,
+        Pembayaran $pembayaran,
+        PaymentChannel $channel,
+        string $bankCode,
+        string $senderBankType
+    ): array {
+        $gateway = $channel->gateway;
+        $mode = $gateway->activeCredentialMode();
+
+        if (!in_array($mode, ['staging', 'production'], true)) {
+            throw new \RuntimeException('Flip Direct API v3 hanya tersedia pada mode Staging atau Production.');
+        }
+
+        $minimumAmount = $senderBankType === 'virtual_account' ? 10000 : 1000;
+        $amount = (int) $donasi->nominal;
+
+        if ($amount < $minimumAmount) {
+            throw new \RuntimeException(
+                'Nominal minimum untuk metode pembayaran ini adalah Rp' .
+                number_format($minimumAmount, 0, ',', '.') . '.'
+            );
+        }
+
+        $apiKey = $gateway->getCredentialForMode('api_key', $mode);
+        $webhookToken = $gateway->getCredentialForMode('webhook_token', $mode);
+
+        if (blank($apiKey) || blank($webhookToken)) {
+            throw new \RuntimeException('API Key dan Webhook Token Flip untuk mode yang dipilih belum lengkap.');
+        }
+
+        if ($mode === 'production') {
+            $endpoint = 'https://bigflip.id/api/v3/pwf/bill';
+        } else {
+            $stagingBaseUrl = rtrim(trim((string) $gateway->getConfigValue('staging_base_url')), '/');
+            $parts = parse_url($stagingBaseUrl);
+            $stagingHost = is_array($parts)
+                ? strtolower((string) ($parts['host'] ?? ''))
+                : '';
+            $isIpAddress = filter_var($stagingHost, FILTER_VALIDATE_IP) !== false;
+
+            if (
+                blank($stagingBaseUrl) ||
+                !is_array($parts) ||
+                strtolower($parts['scheme'] ?? '') !== 'https' ||
+                blank($stagingHost) ||
+                $isIpAddress ||
+                in_array($stagingHost, ['localhost'], true) ||
+                str_ends_with($stagingHost, '.local') ||
+                str_ends_with($stagingHost, '.internal') ||
+                isset($parts['port']) && (int) $parts['port'] !== 443 ||
+                isset($parts['user']) ||
+                isset($parts['pass']) ||
+                isset($parts['query']) ||
+                isset($parts['fragment']) ||
+                isset($parts['path']) && $parts['path'] !== ''
+            ) {
+                throw new \RuntimeException('Staging Base URL Flip tidak valid. Gunakan origin HTTPS staging yang diberikan Flip tanpa path tambahan.');
+            }
+
+            $endpoint = rtrim($stagingBaseUrl, '/') . '/big_api/v3/pwf/bill';
+        }
+
+        $title = 'Donasi ' . $pembayaran->order_id . ' - ' .
+            Str::limit($donasi->campaign->judul ?? 'OrangBaik.id', 35);
+
+        $payload = [
+            'title' => Str::limit($title, 80),
             'type' => 'SINGLE',
-            'amount' => (int) $donasi->nominal,
-            'expired_date' => now()->addDays(1)->format('Y-m-d H:i'),
+            'step' => 'direct_api',
+            'amount' => $amount,
+            'sender_name' => Str::limit($donasi->nama_donatur ?: 'Hamba Allah', 100),
+            'sender_email' => $donasi->email ?: 'donatur+' . strtolower($pembayaran->order_id) . '@orangbaik.id',
+            'sender_bank' => $bankCode,
+            'sender_bank_type' => $senderBankType,
+            'reference_id' => $pembayaran->order_id,
             'redirect_url' => route('donasi.bayar.instruksi', [
                 'pembayaran' => $pembayaran->id,
                 'token' => $pembayaran->payment_token,
             ]),
-            'is_address_required' => 0,
-            'is_phone_number_required' => 0,
-            'sender_name' => $donasi->nama_donatur ?: 'Hamba Allah',
-            'sender_email' => $donasi->email ?? 'donatur@orangbaik.id',
-            'sender_phone_number' => $donasi->no_hp ?? '08123456789',
+            'expired_date' => now()->addDay()->format('Y-m-d H:i'),
+            'is_address_required' => false,
+            'is_phone_number_required' => false,
         ];
 
-        // 1. Coba request dengan bank spesifik (step = 3)
-        $attempts = [
-            // Attempt 1: Tipe yang ditentukan (VA untuk 8 bank, bank_account untuk Muamalat)
-            array_merge($basePayload, [
-                'step' => 3,
-                'sender_bank' => $bankCode,
-                'sender_bank_type' => $senderBankType,
-            ]),
-        ];
-
-        // Attempt 2: Jika tipe awal adalah VA tapi gagal (misal BCA di sandbox/tier tertentu), fallback ke bank_account
-        if ($senderBankType === 'virtual_account') {
-            $attempts[] = array_merge($basePayload, [
-                'step' => 3,
-                'sender_bank' => $bankCode,
-                'sender_bank_type' => 'bank_account',
+        try {
+            $response = Http::connectTimeout(5)
+                ->timeout(25)
+                ->withBasicAuth($apiKey, '')
+                ->acceptJson()
+                ->asJson()
+                ->withOptions(['allow_redirects' => false])
+                ->post($endpoint, $payload);
+        } catch (\Throwable $exception) {
+            Log::error('Flip Direct API v3 request failed before a confirmed response', [
+                'order_id' => $pembayaran->order_id,
+                'channel' => $bankCode,
+                'mode' => $mode,
+                'exception_class' => get_class($exception),
             ]);
+
+            throw new \RuntimeException(
+                'Flip tidak dapat dihubungi. Periksa dashboard Flip sebelum mencoba ulang agar tidak membuat tagihan ganda.'
+            );
         }
 
-        // Attempt 3: Jika CIMB atau BSI memiliki kode alternatif di beberapa versi API Flip
-        if ($bankCode === 'cimb') {
-            $attempts[] = array_merge($basePayload, [
-                'step' => 3,
-                'sender_bank' => 'cimb_niaga',
-                'sender_bank_type' => 'virtual_account',
-            ]);
-        } elseif ($bankCode === 'bsi') {
-            $attempts[] = array_merge($basePayload, [
-                'step' => 3,
-                'sender_bank' => 'bsm',
-                'sender_bank_type' => 'virtual_account',
-            ]);
-        }
+        if (!$response->successful()) {
+            // Record only a small allowlist of provider diagnostics. Never log the
+            // raw response body because it may contain personal or credential data.
+            $providerError = $response->json();
+            $providerMessage = null;
+            $providerErrorCode = null;
+            $providerErrorFields = [];
+            $providerErrors = [];
 
-        // Attempt 4: Fallback terakhir: Buat Bill umum (step = 2) tanpa mengunci bank spesifik
-        $attempts[] = array_merge($basePayload, [
-            'step' => 2,
-        ]);
-
-        $response = null;
-        $successData = null;
-        $lastError = null;
-
-        foreach ($attempts as $index => $payload) {
-            try {
-                $response = $this->sendBillRequest($payload);
-
-                if ($response->successful()) {
-                    $successData = $response->json();
-                    break;
+            // Keep diagnostics useful without logging the raw response or donor data.
+            $sanitizeProviderText = static function ($value, int $limit = 300): ?string {
+                if (!is_string($value) && !is_numeric($value)) {
+                    return null;
                 }
 
-                $lastError = $response->json('message') ?? $response->body();
-                Log::warning('Flip attempt ' . ($index + 1) . ' failed', [
-                    'bank' => $bankCode,
-                    'status' => $response->status(),
-                    'error' => $lastError,
-                    'order_id' => $pembayaran->order_id,
-                ]);
-            } catch (\Exception $e) {
-                $lastError = $e->getMessage();
-                Log::warning('Flip attempt ' . ($index + 1) . ' exception: ' . $e->getMessage());
+                $message = strip_tags((string) $value);
+                $message = preg_replace('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', '[redacted-email]', $message);
+                $message = preg_replace('/(?:\+?62|0)\d{8,13}/', '[redacted-phone]', $message);
+                // Also redact non-phone numeric identifiers such as bank
+                // account numbers and provider/customer reference numbers.
+                $message = preg_replace('/\b\d{8,}\b/', '[redacted-number]', $message);
+                $message = preg_replace(
+                    '/\b(password|token|secret|api[_-]?key|authorization)\s*[:=]\s*[^\s,;]+/i',
+                    '$1=[redacted]',
+                    $message
+                );
+
+                return Str::limit(trim($message), $limit);
+            };
+
+            if (is_array($providerError)) {
+                foreach (['code', 'error_code'] as $key) {
+                    if (isset($providerError[$key]) && is_scalar($providerError[$key])) {
+                        $providerErrorCode = $sanitizeProviderText($providerError[$key], 100);
+                        break;
+                    }
+                }
+
+                foreach (['message', 'error_description'] as $key) {
+                    if (isset($providerError[$key]) && is_string($providerError[$key])) {
+                        $providerMessage = $sanitizeProviderText($providerError[$key]);
+                        break;
+                    }
+                }
+
+                if (isset($providerError['errors']) && is_array($providerError['errors'])) {
+                    // Flip may return a list of {attribute, code, message} objects.
+                    if (array_is_list($providerError['errors'])) {
+                        foreach (array_slice($providerError['errors'], 0, 20) as $error) {
+                            if (!is_array($error)) {
+                                continue;
+                            }
+
+                            $attribute = $sanitizeProviderText($error['attribute'] ?? null, 80);
+                            $code = $sanitizeProviderText($error['code'] ?? null, 100);
+                            $message = $sanitizeProviderText($error['message'] ?? null, 300);
+
+                            if ($attribute !== null) {
+                                $providerErrorFields[] = $attribute;
+                            }
+
+                            if ($attribute !== null || $code !== null || $message !== null) {
+                                $providerErrors[] = array_filter([
+                                    'attribute' => $attribute,
+                                    'code' => $code,
+                                    'message' => $message,
+                                ], static fn ($value) => $value !== null);
+                            }
+                        }
+                    } else {
+                        // Preserve compatibility with older associative error maps.
+                        $providerErrorFields = array_slice(array_map(
+                            static fn ($key) => Str::limit((string) $key, 80),
+                            array_keys($providerError['errors'])
+                        ), 0, 20);
+                    }
+                }
             }
-        }
-
-        if (!$successData) {
-            Log::error('Semua percobaan pembuatan transaksi Flip gagal', [
-                'bank' => $bankCode,
+            Log::warning('Flip Direct API v3 rejected bill creation', [
                 'order_id' => $pembayaran->order_id,
-                'error' => $lastError,
+                'channel' => $bankCode,
+                'mode' => $mode,
+                'http_status' => $response->status(),
+                'provider_error_code' => $providerErrorCode,
+                'provider_message' => $providerMessage,
+                'provider_error_fields' => array_values(array_unique($providerErrorFields)),
+                'provider_errors' => $providerErrors,
+                'response_content_type' => Str::limit((string) $response->header('Content-Type'), 100),
             ]);
-            throw new \Exception('Gagal membuat transaksi Flip (' . $bankCode . '): ' . $lastError);
+
+            throw new \RuntimeException(
+                'Flip menolak pembuatan pembayaran (HTTP ' . $response->status() . ').'
+            );
         }
 
-        return $this->processSuccessfulFlipResponse($successData, $pembayaran, $donasi, $channel, $bankCode);
-    }
+        $data = json_decode($response->body(), true, 512, JSON_BIGINT_AS_STRING);
+        $linkId = data_get($data, 'link_id');
+        $paymentId = data_get($data, 'bill_payment.id');
+        $paymentUrl = data_get($data, 'payment_url');
 
-    /**
-     * Kirim HTTP POST ke Flip API (dengan fallback endpoint jika 404).
-     */
-    protected function sendBillRequest(array $payload)
-    {
-        $response = Http::withBasicAuth($this->apiKey, '')
-            ->asForm()
-            ->post($this->baseUrl . '/v2/pwf/bill', $payload);
+        if (!is_array($data) || blank($linkId) || blank($paymentId) || blank($paymentUrl)) {
+            Log::error('Flip Direct API v3 returned an incomplete bill response', [
+                'order_id' => $pembayaran->order_id,
+                'channel' => $bankCode,
+                'mode' => $mode,
+                'http_status' => $response->status(),
+            ]);
 
-        if ($response->status() === 404) {
-            $response = Http::withBasicAuth($this->apiKey, '')
-                ->asForm()
-                ->post($this->baseUrl . '/bill', $payload);
+            throw new \RuntimeException(
+                'Respons Flip belum lengkap. Jangan membuat transaksi ulang sebelum memeriksa dashboard Flip.'
+            );
         }
 
-        return $response;
-    }
+        $billPayment = data_get($data, 'bill_payment', []);
+        $receiver = data_get($billPayment, 'receiver_bank_account', []);
 
-    /**
-     * Proses parsing response sukses dari Flip dan simpan ke Pembayaran.
-     */
-    protected function processSuccessfulFlipResponse(
-        array $data,
-        Pembayaran $pembayaran,
-        Donasi $donasi,
-        PaymentChannel $channel,
-        string $bankCode
-    ): array {
-        // Ekstrak nomor Virtual Account / Rekening dari berbagai kemungkinan format response Flip
-        $accountNumber = $data['bill_payment']['receiver_bank_account']['account_number']
-            ?? $data['bill_payment']['account_number']
-            ?? $data['bill_payment']['virtual_account_number']
-            ?? $data['bill_payment']['va_number']
-            ?? $data['receiver_bank_account']['account_number']
-            ?? $data['virtual_account_number']
-            ?? $data['account_number']
-            ?? $data['va_number']
-            ?? null;
+        $accountNumber = data_get($receiver, 'account_number');
+        $accountName = data_get($receiver, 'account_holder');
+        $qrCodeData = data_get($receiver, 'qr_code_data');
 
-        // Ekstrak nama rekening penerima
-        $accountName = $data['bill_payment']['receiver_bank_account']['account_name']
-            ?? $data['receiver_bank_account']['account_name']
-            ?? $data['account_name']
-            ?? $channel->account_name
-            ?? 'OrangBaik.id / Flip';
+        if ($senderBankType === 'virtual_account' && blank($accountNumber)) {
+            Log::error('Flip VA v3 response missing virtual account number', [
+                'order_id' => $pembayaran->order_id,
+                'channel' => $bankCode,
+            ]);
 
-        // URL pembayaran Flip (PWF Link)
-        $linkUrl = $data['link_url']
-            ?? $data['url']
-            ?? null;
-
-        $paymentUrl = $data['payment_url']
-            ?? $linkUrl;
-
-        // Flip Sandbox v2 kadang mengembalikan URL tanpa scheme.
-            // Normalisasi agar browser tidak menganggapnya sebagai relative URL.
-        if ($paymentUrl && !preg_match('#^https?://#i', $paymentUrl)) {
-            $paymentUrl = 'https://' . $paymentUrl;
+            throw new \RuntimeException(
+                'Flip belum mengembalikan nomor Virtual Account. Periksa dashboard Flip sebelum mencoba ulang.'
+            );
         }
 
-        // Flip ID / Link ID
-        $flipId = $data['link_id']
-            ?? $data['id']
-            ?? $data['bill_payment']['id']
-            ?? null;
+        if ($bankCode === 'qris' && blank($qrCodeData) && blank($paymentUrl)) {
+            throw new \RuntimeException('Flip belum mengembalikan QRIS atau tautan pembayaran yang valid.');
+        }
 
-        // Total nominal (jika Flip menambahkan kode unik untuk transfer)
-        $finalAmount = $data['bill_payment']['amount']
-            ?? $data['amount']
-            ?? (int) $donasi->nominal;
+        $uniqueCode = (int) data_get($billPayment, 'unique_code', 0);
+        $finalAmount = (int) data_get($billPayment, 'amount', $amount);
 
-        $uniqueCode = $data['bill_payment']['unique_code'] ?? 0;
-
-        // Simpan transaction_id dari Flip dan gateway response
-        $pembayaran->update([
-            'transaction_id' => (string) $flipId,
-            'gateway_response' => array_merge($data, [
-                'flip_id' => $flipId,
-                'link_id' => $data['link_id'] ?? $flipId,
-                'account_number' => $accountNumber,
-                'account_name' => $accountName,
-                'link_url' => $linkUrl,
-                'payment_url' => $paymentUrl,
-                'final_amount' => $finalAmount,
-                'unique_code' => $uniqueCode,
-            ]),
+        $gatewayResponse = array_merge($pembayaran->gateway_response ?? [], [
+            'credential_mode' => $mode,
+            'flip_api_version' => 'v3',
+            'flip_flow' => 'direct_api',
+            'flip_id' => (string) $linkId,
+            'link_id' => (string) $linkId,
+            'flip_payment_id' => (string) $paymentId,
+            'payment_url' => $paymentUrl,
+            'reference_id' => $pembayaran->order_id,
+            'requested_amount' => $amount,
+            'final_amount' => $finalAmount,
+            'unique_code' => $uniqueCode,
+            'sender_bank' => $bankCode,
+            'sender_bank_type' => $senderBankType,
+            'account_number' => $accountNumber,
+            'account_name' => $accountName,
+            'qr_code_data' => $qrCodeData,
+            'expires_at' => data_get($data, 'expired_date'),
         ]);
 
-        Log::info('Flip payment created successfully', [
+        $pembayaran->update([
+            // Flip link_id is the bill identifier used by the v3 Get Payment API and callbacks.
+            'transaction_id' => (string) $linkId,
+            'gateway_response' => $gatewayResponse,
+        ]);
+
+        Log::info('Flip Direct API v3 bill created', [
             'order_id' => $pembayaran->order_id,
-            'flip_id' => $flipId,
-            'bank_code' => $bankCode,
-            'account_number' => $accountNumber,
-            'amount' => $finalAmount,
+            'link_id' => (string) $linkId,
+            'payment_id' => (string) $paymentId,
+            'channel' => $bankCode,
+            'mode' => $mode,
         ]);
 
         return [
-            'id' => $flipId,
+            'type' => $senderBankType === 'virtual_account' ? 'virtual_account' : 'redirect',
+            'provider_type' => $bankCode === 'qris' ? 'flip_qris' : 'flip_direct_api',
+            'order_id' => $pembayaran->order_id,
+            'donasi_id' => $donasi->id,
+            'bank_code' => $bankCode,
             'account_number' => $accountNumber,
             'account_name' => $accountName,
-            'bank_code' => $bankCode,
-            'link_url' => $linkUrl,
+            'qr_code_data' => $qrCodeData,
             'payment_url' => $paymentUrl,
-            'expired_date' => $data['expired_date'] ?? null,
+            'redirect_url' => $paymentUrl,
             'amount' => $finalAmount,
             'unique_code' => $uniqueCode,
+            'expired_date' => data_get($data, 'expired_date'),
         ];
     }
 
     /**
-     * Menangani webhook callback dari Flip.
-     * Flip mengirim POST request dengan header X-CALLBACK-TOKEN atau token di payload.
+     * Process Flip Accept Payment callbacks.
      *
-     * @param  string  $token    Nilai dari header X-CALLBACK-TOKEN
-     * @param  array   $payload  Body request dari Flip
-     * @return bool
+     * The callback token is verified against the credential mode stored with
+     * the payment. Raw callback payloads are never written to application logs.
      */
     public function handleWebhook(string $token, array $payload): bool
     {
-        /*
-         * =====================================================
-         * 1. VERIFIKASI TOKEN (FAIL-CLOSED)
-         * =====================================================
-         */
-        $expectedToken = config('payment.flip.webhook_token');
-
-        if (empty($expectedToken)) {
-            Log::critical('Flip webhook ditolak: FLIP_WEBHOOK_TOKEN belum dikonfigurasi (fail-closed).');
-            return false;
-        }
-
-        $receivedToken = !empty($token) ? $token : ($payload['token'] ?? '');
-        if (empty($receivedToken) || !hash_equals($expectedToken, (string) $receivedToken)) {
-            Log::warning('Flip webhook ditolak: token tidak cocok atau tidak disertakan.');
-            return false;
-        }
-
-        /*
-         * =====================================================
-         * 2. PARSE PAYLOAD DARI FLIP
-         * Flip dapat mengirim data dalam form-encoded 'data' JSON string
-         * atau langsung sebagai payload JSON.
-         * =====================================================
-         */
         $data = $payload;
+
         if (isset($payload['data'])) {
             if (is_string($payload['data'])) {
-                $decoded = json_decode($payload['data'], true);
+                $decoded = json_decode($payload['data'], true, 512, JSON_BIGINT_AS_STRING);
                 if (is_array($decoded)) {
                     $data = $decoded;
                 }
@@ -344,119 +454,203 @@ class FlipService
             }
         }
 
-        // Flip PWF Callback ID fields
-        $billLinkId = $data['bill_link_id'] ?? $data['link_id'] ?? null;
-        $paymentId = $data['id'] ?? $data['bill_payment_id'] ?? null;
-        $status = $data['status'] ?? null;
+        $billLinkId = isset($data['bill_link_id']) ? (string) $data['bill_link_id'] : null;
+        $paymentId = isset($data['id']) ? (string) $data['id'] : (
+            isset($data['bill_payment_id']) ? (string) $data['bill_payment_id'] : null
+        );
+        $referenceId = isset($data['reference_id']) ? (string) $data['reference_id'] : null;
+        $status = strtoupper(trim((string) ($data['status'] ?? '')));
 
-        if ((!$billLinkId && !$paymentId) || !$status) {
-            Log::warning('Flip webhook: data tidak lengkap', ['payload' => $payload]);
+        if ((!$billLinkId && !$paymentId && !$referenceId) || $status === '') {
+            Log::warning('Flip webhook rejected: required identifiers or status are missing.', [
+                'has_bill_link_id' => filled($billLinkId),
+                'has_payment_id' => filled($paymentId),
+                'has_reference_id' => filled($referenceId),
+                'has_status' => $status !== '',
+            ]);
             return false;
         }
 
-        /*
-         * =====================================================
-         * 3. CARI PEMBAYARAN BERDASARKAN TRANSACTION_ID (FLIP LINK ID ATAU PAYMENT ID)
-         * =====================================================
-         */
-        $pembayaran = Pembayaran::with('donasi')
-            ->where(function ($q) use ($billLinkId, $paymentId) {
-                if ($billLinkId) {
-                    $q->where('transaction_id', (string) $billLinkId);
-                }
-                if ($paymentId) {
-                    $q->orWhere('transaction_id', (string) $paymentId);
-                }
-            })
-            ->first();
+        $pembayaran = Pembayaran::with([
+            'donasi',
+            'paymentChannel.gateway',
+            'paymentGateway',
+        ])->where(function ($query) use ($billLinkId, $paymentId, $referenceId) {
+            if ($billLinkId) {
+                $query->orWhere('transaction_id', $billLinkId)
+                    ->orWhere('gateway_response->link_id', $billLinkId);
+            }
 
-        // Fallback pencarian via gateway_response JSON jika transaction_id berbeda
-        if (!$pembayaran && $billLinkId) {
-            $pembayaran = Pembayaran::with('donasi')
-                ->where('gateway_response->link_id', $billLinkId)
-                ->first();
-        }
+            if ($paymentId) {
+                $query->orWhere('gateway_response->flip_payment_id', $paymentId)
+                    ->orWhere('transaction_id', $paymentId);
+            }
+
+            if ($referenceId) {
+                $query->orWhere('order_id', $referenceId);
+            }
+        })->first();
 
         if (!$pembayaran) {
-            Log::warning('Flip webhook: pembayaran tidak ditemukan', [
+            Log::warning('Flip webhook rejected: payment record not found.', [
                 'bill_link_id' => $billLinkId,
                 'payment_id' => $paymentId,
+                'reference_id_present' => filled($referenceId),
             ]);
             return false;
         }
 
-        /*
-         * =====================================================
-         * 4. CEGAH ROLLBACK STATUS (IDEMPOTENT)
-         * =====================================================
-         */
-        if ($pembayaran->transaction_status === 'settlement') {
-            Log::info('Flip webhook: transaksi sudah settlement (idempotent skip)', [
+        $gateway = $pembayaran->resolvedGateway();
+
+        if (!$gateway || $gateway->code !== 'flip') {
+            Log::warning('Flip webhook rejected: matched transaction does not belong to Flip.', [
                 'order_id' => $pembayaran->order_id,
             ]);
-            return true;
+            return false;
         }
 
-        /*
-         * =====================================================
-         * 5. MAP STATUS FLIP → STATUS INTERNAL (pending, settlement, failed, expired)
-         * =====================================================
-         */
-        $internalStatus = match (strtoupper($status)) {
+        $gatewayResponse = $pembayaran->gateway_response ?? [];
+        $credentialMode = data_get($gatewayResponse, 'credential_mode')
+            ?: $gateway->activeCredentialMode();
+
+        $expectedToken = $gateway->getCredentialForMode('webhook_token', $credentialMode);
+        $receivedToken = $token !== '' ? $token : (string) ($payload['token'] ?? '');
+
+        if (
+            blank($expectedToken) ||
+            blank($receivedToken) ||
+            !hash_equals((string) $expectedToken, (string) $receivedToken)
+        ) {
+            Log::warning('Flip webhook rejected: callback token mismatch.', [
+                'order_id' => $pembayaran->order_id,
+                'credential_mode' => $credentialMode,
+            ]);
+            return false;
+        }
+
+        // Cross-check every supplied identifier against the stored transaction.
+        $storedLinkId = data_get($gatewayResponse, 'link_id');
+        $storedPaymentId = data_get($gatewayResponse, 'flip_payment_id');
+
+        if ($billLinkId && $storedLinkId && !hash_equals((string) $storedLinkId, $billLinkId)) {
+            Log::warning('Flip webhook rejected: bill link ID mismatch.', [
+                'order_id' => $pembayaran->order_id,
+            ]);
+            return false;
+        }
+
+        if ($paymentId && $storedPaymentId && !hash_equals((string) $storedPaymentId, $paymentId)) {
+            Log::warning('Flip webhook rejected: payment ID mismatch.', [
+                'order_id' => $pembayaran->order_id,
+            ]);
+            return false;
+        }
+
+        if ($referenceId && !hash_equals((string) $pembayaran->order_id, $referenceId)) {
+            Log::warning('Flip webhook rejected: merchant reference mismatch.', [
+                'order_id' => $pembayaran->order_id,
+            ]);
+            return false;
+        }
+
+        $internalStatus = match ($status) {
             'SUCCESSFUL', 'SETTLEMENT', 'PAID' => 'settlement',
-            'FAILED', 'CANCELLED' => 'failed',
-            'EXPIRED' => 'expired',
-            default => 'pending',
+            'FAILED' => 'failed',
+            'CANCELLED', 'EXPIRED' => 'expired',
+            default => null,
         };
 
-        /*
-         * =====================================================
-         * 5.5. VALIDASI INTEGRITAS AMOUNT
-         * =====================================================
-         */
+        if ($internalStatus === null) {
+            Log::warning('Flip webhook rejected: unknown payment status.', [
+                'order_id' => $pembayaran->order_id,
+                'status' => $status,
+            ]);
+            return false;
+        }
+
+        // Terminal states cannot be reversed by a later or out-of-order callback.
+        if (in_array($pembayaran->transaction_status, ['settlement', 'failed', 'expired', 'expire'], true)) {
+            return $pembayaran->transaction_status === $internalStatus
+                || ($pembayaran->transaction_status === 'expire' && $internalStatus === 'expired');
+        }
+
         if ($internalStatus === 'settlement') {
-            $expectedNominal = (int) ($pembayaran->donasi?->nominal ?? 0);
-            $callbackAmount = isset($data['amount'])
-                ? (int) $data['amount']
-                : (isset($data['bill_payment']['amount']) ? (int) $data['bill_payment']['amount'] : null);
+            $expectedAmount = (int) ($pembayaran->donasi?->nominal ?? 0);
+            $callbackAmount = array_key_exists('amount', $data)
+                ? $this->parseWholeRupiahAmount($data['amount'])
+                : null;
+            $savedUniqueCode = (int) data_get($gatewayResponse, 'unique_code', 0);
 
-            if ($callbackAmount !== null) {
-                $savedUniqueCode = (int) ($pembayaran->gateway_response['unique_code'] ?? 0);
-                $isMatching = ($callbackAmount === $expectedNominal) ||
-                    ($savedUniqueCode > 0 && $callbackAmount === ($expectedNominal + $savedUniqueCode));
+            if ($callbackAmount === null || $expectedAmount <= 0) {
+                Log::error('Flip webhook settlement rejected: amount is missing.', [
+                    'order_id' => $pembayaran->order_id,
+                ]);
+                return false;
+            }
 
-                if (!$isMatching) {
-                    Log::error('Flip webhook: nominal tidak sesuai (Amount Integrity Mismatch)', [
-                        'bill_link_id' => $billLinkId,
-                        'payment_id' => $paymentId,
-                        'expected_amount' => $expectedNominal,
-                        'callback_amount' => $callbackAmount,
-                        'order_id' => $pembayaran->order_id,
-                    ]);
-                    return false;
-                }
+            $amountMatches = $callbackAmount === $expectedAmount
+                || ($savedUniqueCode > 0 && $callbackAmount === ($expectedAmount + $savedUniqueCode));
+
+            if (!$amountMatches) {
+                Log::error('Flip webhook settlement rejected: amount mismatch.', [
+                    'order_id' => $pembayaran->order_id,
+                    'expected_amount' => $expectedAmount,
+                    'callback_amount' => $callbackAmount,
+                ]);
+                return false;
             }
         }
 
-        $updateData = [
-            'transaction_status' => $internalStatus,
-            'gateway_response' => array_merge($pembayaran->gateway_response ?? [], $data),
+        // Store only the callback fields needed for audit; never overwrite our
+        // credential mode, reference, bill ID, or other internal gateway metadata.
+        $gatewayResponse['last_callback'] = [
+            'payment_id' => $paymentId,
+            'bill_link_id' => $billLinkId,
+            'reference_id' => $referenceId,
+            'amount' => isset($data['amount']) ? (int) $data['amount'] : null,
+            'status' => $status,
+            'sender_bank' => isset($data['sender_bank']) ? (string) $data['sender_bank'] : null,
+            'created_at' => $data['created_at'] ?? null,
+            'received_at' => now()->toIso8601String(),
         ];
 
-        if ($internalStatus === 'settlement') {
-            $updateData['paid_at'] = now();
-        }
+        // Lock and re-check the row so concurrent callback retries cannot race
+        // or overwrite a terminal payment state.
+        return DB::transaction(function () use (
+            $pembayaran,
+            $internalStatus,
+            $gatewayResponse,
+            $status
+        ): bool {
+            $locked = Pembayaran::whereKey($pembayaran->id)->lockForUpdate()->first();
 
-        $pembayaran->update($updateData);
+            if (!$locked) {
+                return false;
+            }
 
-        Log::info('Flip webhook berhasil diproses', [
-            'bill_link_id' => $billLinkId,
-            'payment_id' => $paymentId,
-            'flip_status' => $status,
-            'internal_status' => $internalStatus,
-            'order_id' => $pembayaran->order_id,
-        ]);
+            if (in_array($locked->transaction_status, ['settlement', 'failed', 'expired', 'expire'], true)) {
+                return $locked->transaction_status === $internalStatus
+                    || ($locked->transaction_status === 'expire' && $internalStatus === 'expired');
+            }
 
-        return true;
+            $update = [
+                'transaction_status' => $internalStatus,
+                'gateway_response' => $gatewayResponse,
+            ];
+
+            if ($internalStatus === 'settlement') {
+                $update['paid_at'] = now();
+            }
+
+            $locked->update($update);
+
+            Log::info('Flip webhook processed successfully.', [
+                'order_id' => $locked->order_id,
+                'flip_status' => $status,
+                'internal_status' => $internalStatus,
+            ]);
+
+            return true;
+        });
     }
 }

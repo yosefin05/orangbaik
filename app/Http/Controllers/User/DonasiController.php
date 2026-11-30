@@ -14,6 +14,7 @@ use App\Http\Requests\DonasiRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 
 class DonasiController extends Controller
 {
@@ -58,7 +59,12 @@ class DonasiController extends Controller
         // Ambil payment channel aktif, urutkan berdasarkan sort_order, load gateway
         $paymentChannels = PaymentChannel::with('gateway')
             ->active()
-            ->get();
+            ->get()
+            ->filter(fn ($channel) => $channel->gateway
+                && $channel->gateway->is_active
+                && ($channel->gateway->code === 'manual' || $channel->gateway->isConfigured())
+                && $channel->gateway->supportsPaymentType($channel->payment_type))
+            ->values();
 
         return view('pages.donasi-bayar', compact(
             'campaign',
@@ -129,6 +135,37 @@ class DonasiController extends Controller
             ], 422);
         }
 
+        if ($channel->gateway->code !== 'manual' && !$channel->gateway->isConfigured()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Metode pembayaran ini belum dikonfigurasi sepenuhnya oleh admin.',
+            ], 422);
+        }
+
+        if (!$channel->gateway->supportsPaymentType($channel->payment_type)) {
+            return response()->json(['success' => false, 'message' => 'Metode pembayaran tidak didukung oleh provider yang dipilih.'], 422);
+        }
+
+        // Flip Direct API v3 has method-specific minimums:
+        // E-Wallet and QRIS: Rp1.000; Virtual Account: Rp10.000.
+        if ($channel->gateway->code === 'flip') {
+            $flipMinimum = in_array(strtolower($channel->channel_code), ['ovo', 'dana', 'qris'], true)
+                ? 1000
+                : 10000;
+
+            if ($nominal < $flipMinimum) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => [
+                        'nominal' => [
+                            'Minimal nominal untuk metode pembayaran ini adalah Rp' .
+                            number_format($flipMinimum, 0, ',', '.') . '.',
+                        ],
+                    ],
+                ], 422);
+            }
+        }
+
         // ============================================================
         // 4. TENTUKAN IDENTITAS DONATUR
         // ============================================================
@@ -173,6 +210,7 @@ class DonasiController extends Controller
             $pembayaran = Pembayaran::create([
                 'donasi_id'          => $donasi->id,
                 'payment_channel_id' => $channel->id,
+                'payment_gateway_id' => $channel->payment_gateway_id,
                 'payment_token'      => (string) \Illuminate\Support\Str::uuid(),
                 'order_id'           => $orderId,
                 'payment_type'       => $channel->payment_type ?? 'instant',
@@ -196,7 +234,7 @@ return response()->json(array_merge([
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Donasi store error', [
-                'message'    => $e->getMessage(),
+                'exception_class' => get_class($e),
                 'channel_id' => $channelId,
                 'campaign'   => $campaign->id,
             ]);
@@ -245,6 +283,46 @@ return response()->json(array_merge([
         }
 
         return view('pages.donasi-instruksi', compact('pembayaran', 'donasi'));
+    }
+
+    /**
+     * Status pembayaran untuk polling halaman instruksi.
+     * Akses dibatasi oleh kepemilikan akun atau payment_token guest.
+     */
+    public function paymentStatus(Request $request, Pembayaran $pembayaran)
+    {
+        $pembayaran->load('donasi');
+        $donasi = $pembayaran->donasi;
+        abort_unless($donasi, 404);
+
+        if ($donasi->user_id !== null) {
+            abort_unless(auth()->check() && (
+                (int) auth()->id() === (int) $donasi->user_id
+                || auth()->user()?->isAdmin()
+            ), 403);
+        } else {
+            abort_unless($pembayaran->isValidGuestToken((string) $request->query('token')), 403);
+        }
+
+        // Database menjadi sumber kebenaran untuk Midtrans, Flip, dan transfer manual.
+        $status = $pembayaran->fresh()->transaction_status;
+        $result = ['status' => $status];
+
+        if ($status === 'settlement') {
+            $result['redirect_url'] = route('donasi.status', [
+                'status' => 'sukses',
+                'pembayaran' => $pembayaran->id,
+                'token' => $pembayaran->payment_token,
+            ]);
+        } elseif (in_array($status, ['failed', 'expired', 'expire'], true)) {
+            $result['redirect_url'] = route('donasi.status', [
+                'status' => 'gagal',
+                'pembayaran' => $pembayaran->id,
+                'token' => $pembayaran->payment_token,
+            ]);
+        }
+
+        return response()->json($result)->header('Cache-Control', 'no-store, private');
     }
 
     /**
@@ -311,7 +389,7 @@ return response()->json(array_merge([
         } catch (\Exception $e) {
             Log::error('Upload bukti transfer gagal', [
                 'pembayaran_id' => $pembayaran->id,
-                'error'         => $e->getMessage(),
+                'exception_class' => get_class($e),
             ]);
 
             return back()->with('error', 'Gagal mengunggah bukti transfer. Silakan coba lagi.');
@@ -365,12 +443,21 @@ return response()->json(array_merge([
         $fullPath = \Illuminate\Support\Facades\Storage::disk($disk)->path($filePath);
         $mimeType = \Illuminate\Support\Facades\Storage::disk($disk)->mimeType($filePath) ?: 'image/jpeg';
 
-        return response()->file($fullPath, [
+        $response = response()->file($fullPath, [
             'Content-Type' => $mimeType,
             'Content-Disposition' => 'inline; filename="bukti-transfer-' . $pembayaran->order_id . '.' . pathinfo($fullPath, PATHINFO_EXTENSION) . '"',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-cache, must-revalidate',
+            'X-Frame-Options' => 'DENY',
+            'Referrer-Policy' => 'no-referrer',
+            'Pragma' => 'no-cache',
         ]);
+
+        // BinaryFileResponse may default to public caching; explicitly force
+        // private cache semantics for financial evidence.
+        $response->setPrivate();
+        $response->headers->set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+
+        return $response;
     }
 
     /**
@@ -417,7 +504,7 @@ return response()->json(array_merge([
                 ->with('warning', 'Pembayaran donasi #' . $pembayaran->order_id . ' sudah ' . $pembayaran->status_label . '.');
         }
 
-        $gatewayCode = $pembayaran->paymentChannel?->gateway?->code;
+        $gatewayCode = $pembayaran->resolvedGateway()?->code;
 
         // Untuk Midtrans: kembalikan snap_token yang sudah ada
         if ($gatewayCode === 'midtrans' && !empty($pembayaran->snap_token)) {
@@ -451,64 +538,57 @@ return response()->json(array_merge([
     /**
      * Halaman status pembayaran (sukses, pending, gagal).
      */
-   public function status(Request $request, $status)
-{
-    $statusLabels = [
-        'sukses' => [
-            'title' => 'Pembayaran Berhasil',
-            'icon' => 'bi-check-circle-fill',
-            'color' => 'text-green',
-        ],
-        'pending' => [
-            'title' => 'Pembayaran Menunggu',
-            'icon' => 'bi-hourglass-split',
-            'color' => 'text-orange',
-        ],
-        'gagal' => [
-            'title' => 'Pembayaran Gagal',
-            'icon' => 'bi-x-circle-fill',
-            'color' => 'text-red',
-        ],
-    ];
+    public function status(Request $request, $status)
+    {
+        $statusLabels = [
+            'sukses' => ['title' => 'Pembayaran Berhasil', 'icon' => 'bi-check-circle-fill', 'color' => 'text-green'],
+            'pending' => ['title' => 'Pembayaran Menunggu', 'icon' => 'bi-hourglass-split', 'color' => 'text-orange'],
+            'gagal' => ['title' => 'Pembayaran Gagal', 'icon' => 'bi-x-circle-fill', 'color' => 'text-red'],
+        ];
 
-    $info = $statusLabels[$status] ?? $statusLabels['pending'];
+        $pembayaran = null;
+        $kwitansiUrl = null;
 
-    $pembayaran = null;
+        if ($request->filled('pembayaran') && $request->filled('token')) {
+            $pembayaran = Pembayaran::with('donasi')
+                ->whereKey($request->integer('pembayaran'))
+                ->where('payment_token', $request->query('token'))
+                ->first();
 
-    // Hanya cari transaksi ketika status pending
-    // dan request membawa ID pembayaran + payment token.
-    if (
-        $status === 'pending' &&
-        $request->filled('pembayaran') &&
-        $request->filled('token')
-    ) {
-        $pembayaran = Pembayaran::with('donasi')
-            ->where('id', $request->integer('pembayaran'))
-            ->where('payment_token', $request->query('token'))
-            ->where('transaction_status', 'pending')
-            ->first();
+            if (
+                !$pembayaran ||
+                !$pembayaran->donasi ||
+                ($pembayaran->donasi->user_id !== null &&
+                    (int) $pembayaran->donasi->user_id !== (int) auth()->id())
+            ) {
+                abort(404);
+            }
 
-        // Kalau transaksi milik user yang sudah login,
-        // tetap boleh ditampilkan.
-        //
-        // Kalau transaksi guest (user_id NULL),
-        // token yang valid sudah menjadi bukti akses.
-        if (
-            $pembayaran &&
-            $pembayaran->donasi &&
-            $pembayaran->donasi->user_id !== null &&
-            $pembayaran->donasi->user_id !== auth()->id()
-        ) {
-            $pembayaran = null;
+            // URL tidak menentukan hasil transaksi; gunakan status database.
+            $status = match ($pembayaran->transaction_status) {
+                'settlement' => 'sukses',
+                'failed', 'expired', 'expire' => 'gagal',
+                default => 'pending',
+            };
+
+            if ($status === 'sukses') {
+                $kwitansiUrl = URL::temporarySignedRoute(
+                    'kwitansi.signed',
+                    now()->addDays(30),
+                    ['donasi' => $pembayaran->donasi_id]
+                );
+            }
+        } elseif ($status === 'sukses') {
+            // Callback browser tanpa transaksi tervalidasi tidak boleh menampilkan sukses.
+            $status = 'pending';
         }
-    }
 
-    return view('pages.donasi-status', compact(
-        'status',
-        'info',
-        'pembayaran'
-    ));
-}
+        $info = $statusLabels[$status] ?? $statusLabels['pending'];
+
+        return response()
+            ->view('pages.donasi-status', compact('status', 'info', 'pembayaran', 'kwitansiUrl'))
+            ->header('Cache-Control', 'no-store, private');
+    }
 
     /**
      * Generate Order ID unik untuk donasi.

@@ -61,13 +61,13 @@
                     @forelse ($beritas as $berita)
 
                         @php
-                            $namaPenerbit = 'OrangBaik';
+                            $namaPenerbit = 'Orang Baik';
 
                             $inisialPenerbit = mb_strtoupper(
                                 mb_substr($namaPenerbit, 0, 1)
                             );
 
-                            $fotoPenerbit = asset('assets/logo.png');
+                            $fotoPenerbit = asset('assets/logo-biru.png');
                         @endphp
 
                         <a href="{{ route('berita.show', $berita->custom_slug ?? $berita->slug) }}" class="berita-card">
@@ -88,10 +88,10 @@
                                 <div class="berita-publisher" title="{{ $namaPenerbit }}">
 
                                     <span class="berita-publisher-avatar">
-                                        {{ $inisialPenerbit }}
-
                                         @if ($fotoPenerbit)
-                                            <img src="{{ $fotoPenerbit }}" alt="" loading="lazy" onerror="this.remove()">
+                                            <img src="{{ $fotoPenerbit }}" alt="Logo Orang Baik" loading="lazy" decoding="async" onerror="this.remove()">
+                                        @else
+                                            {{ $inisialPenerbit }}
                                         @endif
                                     </span>
 
