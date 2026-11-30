@@ -116,7 +116,7 @@
                     @if ($hasSnapPay)
                         <button type="button" id="pay-snap-btn" class="cta-main">
                             <i class="bi bi-lightning-charge-fill"></i>
-                            <span>Bayar Sekarang</span>
+                            <span>Donasi Sekarang</span>
                         </button>
                     @elseif ($flipPaymentUrl)
                         <a href="{{ $flipPaymentUrl }}" target="_blank" rel="noopener noreferrer" class="cta-main">
@@ -171,7 +171,7 @@
                                 <li>Masukkan nomor Virtual Account di atas, lalu periksa nominalnya.</li>
                                 <li>Konfirmasi pembayaran. Status donasi terverifikasi otomatis.</li>
                             @elseif (!empty($pembayaran->snap_token))
-                                <li>Klik tombol <strong>Bayar Sekarang</strong>.</li>
+                                <li>Klik tombol <strong>Donasi Sekarang</strong>.</li>
                                 <li>Pilih metode pembayaran (GoPay, ShopeePay, QRIS, Virtual Account, dll).</li>
                                 <li>Selesaikan pembayaran sesuai instruksi di layar. Status donasi terverifikasi otomatis.</li>
                             @else
@@ -247,7 +247,7 @@
                     <strong>Rp {{ $nominalFormatted }}</strong>
                 </div>
                 <button type="button" id="pay-snap-btn-mobile" class="cta-main cta-main--sticky">
-                    <i class="bi bi-lightning-charge-fill"></i> Bayar Sekarang
+                    <i class="bi bi-lightning-charge-fill"></i> Donasi Sekarang
                 </button>
             </div>
         </div>
@@ -288,6 +288,39 @@
                 document.getElementById('pay-snap-btn-mobile')?.addEventListener('click', payWithSnap);
             </script>
         @endif
+    @endif
+
+    @if ($pembayaran->transaction_status === 'pending')
+    <script>
+        (function () {
+            const statusUrl = @json(route('donasi.payment.status', [
+                'pembayaran' => $pembayaran->id,
+                'token' => request()->query('token'),
+            ]));
+            let checks = 0;
+            const maxChecks = 240;
+            const checkPayment = async () => {
+                if (checks++ >= maxChecks) return;
+                try {
+                    const response = await fetch(statusUrl, {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    if (data.redirect_url) {
+                        window.location.replace(data.redirect_url);
+                        return;
+                    }
+                } catch (error) {
+                    // Jaringan sementara gagal; pemeriksaan berikutnya tetap berjalan.
+                }
+            };
+            checkPayment();
+            window.setInterval(checkPayment, 3000);
+        })();
+    </script>
     @endif
 
     <script>

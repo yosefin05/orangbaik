@@ -67,7 +67,7 @@
                                 mb_substr($namaPenerbit, 0, 1)
                             );
 
-                            $fotoPenerbit = asset('assets/logo.png');
+                            $fotoPenerbit = asset('assets/logo-biru.png');
                         @endphp
 
                         <a href="{{ route('berita.show', $berita->custom_slug ?? $berita->slug) }}" class="berita-card">

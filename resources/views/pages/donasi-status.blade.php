@@ -55,6 +55,12 @@
             <h1 class="status-title">Donasi Berhasil! 🎉</h1>
             <p class="status-desc">Terima kasih banyak atas kebaikan Anda. Donasi ini akan langsung disalurkan dan membawa manfaat nyata bagi yang membutuhkan.</p>
 
+            @if (!empty($kwitansiUrl))
+                <a href="{{ $kwitansiUrl }}" class="status-btn status-btn--primary">
+                    <i class="bi bi-receipt"></i> Lihat E-Kwitansi
+                </a>
+            @endif
+
             <a href="/" class="status-btn status-btn--primary">
                 <i class="bi bi-house-door-fill"></i> Kembali ke Beranda
             </a>

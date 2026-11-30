@@ -285,6 +285,41 @@ return response()->json(array_merge([
     }
 
     /**
+     * Status pembayaran untuk polling halaman instruksi.
+     * Akses dibatasi oleh kepemilikan akun atau payment_token guest.
+     */
+    public function paymentStatus(Request $request, Pembayaran $pembayaran)
+    {
+        $pembayaran->load('donasi');
+
+        $donasi = $pembayaran->donasi;
+        abort_unless($donasi, 404);
+
+        if ($donasi->user_id !== null) {
+            abort_unless(auth()->check() && (
+                (int) auth()->id() === (int) $donasi->user_id
+                || auth()->user()?->isAdmin()
+            ), 403);
+        } else {
+            abort_unless($pembayaran->isValidGuestToken((string) $request->query('token')), 403);
+        }
+
+        $result = ['status' => $pembayaran->fresh()->transaction_status];
+
+        if ($result['status'] === 'settlement') {
+            $result['redirect_url'] = route('donasi.status', [
+                'status' => 'sukses',
+                'pembayaran' => $pembayaran->id,
+                'token' => $request->query('token'),
+            ]);
+        } elseif (in_array($result['status'], ['failed', 'expired', 'expire'], true)) {
+            $result['redirect_url'] = route('donasi.status', 'gagal');
+        }
+
+        return response()->json($result)->header('Cache-Control', 'no-store, private');
+    }
+
+    /**
      * Upload bukti transfer donasi manual oleh donatur.
      * Authorization:
      * - User terautentikasi: diverifikasi berdasarkan ownership donasi (user_id).
@@ -497,64 +532,52 @@ return response()->json(array_merge([
     /**
      * Halaman status pembayaran (sukses, pending, gagal).
      */
-   public function status(Request $request, $status)
-{
-    $statusLabels = [
-        'sukses' => [
-            'title' => 'Pembayaran Berhasil',
-            'icon' => 'bi-check-circle-fill',
-            'color' => 'text-green',
-        ],
-        'pending' => [
-            'title' => 'Pembayaran Menunggu',
-            'icon' => 'bi-hourglass-split',
-            'color' => 'text-orange',
-        ],
-        'gagal' => [
-            'title' => 'Pembayaran Gagal',
-            'icon' => 'bi-x-circle-fill',
-            'color' => 'text-red',
-        ],
-    ];
+    public function status(Request $request, $status)
+    {
+        $statusLabels = [
+            'sukses' => ['title' => 'Pembayaran Berhasil', 'icon' => 'bi-check-circle-fill', 'color' => 'text-green'],
+            'pending' => ['title' => 'Pembayaran Menunggu', 'icon' => 'bi-hourglass-split', 'color' => 'text-orange'],
+            'gagal' => ['title' => 'Pembayaran Gagal', 'icon' => 'bi-x-circle-fill', 'color' => 'text-red'],
+        ];
 
-    $info = $statusLabels[$status] ?? $statusLabels['pending'];
+        $info = $statusLabels[$status] ?? $statusLabels['pending'];
+        $pembayaran = null;
+        $kwitansiUrl = null;
 
-    $pembayaran = null;
+        if ($request->filled('pembayaran') && $request->filled('token')) {
+            $pembayaran = Pembayaran::with('donasi')
+                ->whereKey($request->integer('pembayaran'))
+                ->where('payment_token', $request->query('token'))
+                ->first();
 
-    // Hanya cari transaksi ketika status pending
-    // dan request membawa ID pembayaran + payment token.
-    if (
-        $status === 'pending' &&
-        $request->filled('pembayaran') &&
-        $request->filled('token')
-    ) {
-        $pembayaran = Pembayaran::with('donasi')
-            ->where('id', $request->integer('pembayaran'))
-            ->where('payment_token', $request->query('token'))
-            ->where('transaction_status', 'pending')
-            ->first();
+            if (
+                !$pembayaran ||
+                !$pembayaran->donasi ||
+                ($pembayaran->donasi->user_id !== null &&
+                    (int) $pembayaran->donasi->user_id !== (int) auth()->id())
+            ) {
+                abort(404);
+            }
 
-        // Kalau transaksi milik user yang sudah login,
-        // tetap boleh ditampilkan.
-        //
-        // Kalau transaksi guest (user_id NULL),
-        // token yang valid sudah menjadi bukti akses.
-        if (
-            $pembayaran &&
-            $pembayaran->donasi &&
-            $pembayaran->donasi->user_id !== null &&
-            $pembayaran->donasi->user_id !== auth()->id()
-        ) {
-            $pembayaran = null;
+            if ($pembayaran->transaction_status !== 'settlement' && $status === 'sukses') {
+                return redirect()->route('donasi.status', [
+                    'status' => 'pending',
+                    'pembayaran' => $pembayaran->id,
+                    'token' => $pembayaran->payment_token,
+                ]);
+            }
+
+            if ($pembayaran->transaction_status === 'settlement') {
+                $kwitansiUrl = IlluminateSupportFacades\URL::temporarySignedRoute(
+                    'kwitansi.signed',
+                    now()->addDays(30),
+                    ['donasi' => $pembayaran->donasi_id]
+                );
+            }
         }
-    }
 
-    return view('pages.donasi-status', compact(
-        'status',
-        'info',
-        'pembayaran'
-    ));
-}
+        return view('pages.donasi-status', compact('status', 'info', 'pembayaran', 'kwitansiUrl'));
+    }
 
     /**
      * Generate Order ID unik untuk donasi.
