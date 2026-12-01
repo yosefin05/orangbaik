@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="{{ asset('css/logout-modal.css') }}">
-<link rel="stylesheet" href="{{ asset('css/global.css') }}">
+<link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
 
 <div class="modal-overlay" id="logoutModal">
     <div class="logout">

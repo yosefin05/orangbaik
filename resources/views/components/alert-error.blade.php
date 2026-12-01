@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="{{ asset('css/alert-error.css') }}">
-<link rel="stylesheet" href="{{ asset('css/global.css') }}">
+<link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
 @if ($errors->any())
     <div class="alert-error">
         <div class="alert-error-header">

@@ -99,13 +99,13 @@
     --card-padding-lg: 32px;
 }
 
-/* Mobile-only initial splash. Desktop keeps the existing page paint. */
+/* Mobile-only initial splash for installed standalone apps. */
 .mobile-splash {
     display: none;
 }
 
 @media (max-width: 767px) {
-    .mobile-splash {
+    .mobile-splash.is-visible {
         position: fixed;
         inset: 0;
         z-index: 10000;

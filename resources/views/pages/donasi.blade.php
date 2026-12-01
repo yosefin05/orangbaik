@@ -46,9 +46,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $kategoriAktif?->nama_kategori ?? 'Donasi' }} - OrangBaik</title>
 
-    <link rel="stylesheet" href="{{ asset('css/global.css') }}">
+    @include('components.pwa-head')
+    <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 </head>
 
 <body>
@@ -600,10 +601,10 @@
 
                 @if ($campaigns->isNotEmpty())
 
-                    <div class="list-campaign">
+                    <div class="campaign-grid">
 
                         @foreach ($campaigns as $campaign)
-                            <x-campaign-card :campaign="$campaign" variant="list" />
+                            <x-campaign-card :campaign="$campaign" />
                         @endforeach
 
                     </div>

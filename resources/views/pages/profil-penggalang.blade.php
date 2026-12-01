@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Penggalang Dana - Orang Baik</title>
 
-    <link rel="stylesheet" href="{{ asset('css/global.css') }}">
+    @include('components.pwa-head')
+    <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/profil-penggalang.css') }}">
 </head>
