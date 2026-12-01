@@ -238,6 +238,11 @@ return response()->json(array_merge([
                 'channel_id' => $channelId,
                 'campaign'   => $campaign->id,
             ]);
+            if (get_class($e) === \RuntimeException::class) {
+                Log::error('Donasi store runtime exception', [
+                    'message' => $e->getMessage(),
+                ]);
+            }
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal memproses pembayaran. Silakan coba lagi atau hubungi admin.',

@@ -166,7 +166,8 @@
                             // untuk produksi sebaiknya diganti aset resmi dari tiap penyedia.
                             $logoMap = [
                                 'gopay' => 'gopay',
-                                'ovo' => 'ovo-new',
+                                'ovo' => 'ovo',
+                                'danamon' => 'danamon',
                                 'dana' => 'dana',
                                 'shopeepay' => 'shopee-pay',
                                 'shopee pay' => 'shopee-pay',
@@ -181,7 +182,6 @@
                                 'bri' => 'bri',
                                 'permata' => 'permata',
                                 'cimb' => 'cimb-niaga',
-                                'danamon' => 'danamon',
                                 'bsi' => 'bsi',
                                 'btn' => 'btn',
                                 'jago' => 'jago',

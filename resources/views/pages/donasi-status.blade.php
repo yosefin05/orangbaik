@@ -16,10 +16,6 @@
 
 <main class="status-page">
 
-    {{-- Dekorasi background --}}
-    <div class="status-blob status-blob--1"></div>
-    <div class="status-blob status-blob--2"></div>
-
     <div class="ob-card status-card status-card--{{ $status }}">
 
         {{-- STEP TRACKER --}}
@@ -66,12 +62,6 @@
                 </section>
             @endif
 
-            @if (!empty($kwitansiUrl))
-                <a href="{{ $kwitansiUrl }}" class="status-btn status-btn--primary">
-                    <i class="bi bi-receipt"></i> Lihat Kwitansi
-                </a>
-            @endif
-
             <a href="/" class="status-btn status-btn--primary">
                 <i class="bi bi-house-door-fill"></i> Kembali ke Beranda
             </a>
@@ -83,7 +73,7 @@
             @if (!empty($kwitansiUrl))
                 <div class="status-receipt-sticky">
                     <a href="{{ $kwitansiUrl }}" class="status-btn status-btn--primary">
-                        <i class="bi bi-receipt"></i> Lihat Kwitansi
+                        <i class="bi bi-receipt"></i> Lihat E-Kwitansi
                     </a>
                 </div>
             @endif

@@ -342,7 +342,7 @@ class FlipService
         $data = json_decode($response->body(), true, 512, JSON_BIGINT_AS_STRING);
         $linkId = data_get($data, 'link_id');
         $paymentId = data_get($data, 'bill_payment.id');
-        $paymentUrl = data_get($data, 'payment_url');
+        $paymentUrl = $this->normalizePaymentUrl(data_get($data, 'payment_url'));
 
         if (!is_array($data) || blank($linkId) || blank($paymentId) || blank($paymentUrl)) {
             Log::error('Flip Direct API v3 returned an incomplete bill response', [
@@ -431,6 +431,19 @@ class FlipService
             'unique_code' => $uniqueCode,
             'expired_date' => data_get($data, 'expired_date'),
         ];
+    }
+
+    private function normalizePaymentUrl(mixed $paymentUrl): ?string
+    {
+        if (!is_string($paymentUrl) || trim($paymentUrl) === '') {
+            return null;
+        }
+
+        $paymentUrl = trim($paymentUrl);
+
+        return preg_match('/^[a-z][a-z0-9+.-]*:\/\//i', $paymentUrl)
+            ? $paymentUrl
+            : 'https://' . $paymentUrl;
     }
 
     /**

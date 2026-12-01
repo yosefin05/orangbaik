@@ -988,6 +988,64 @@ class PaymentChannelTest extends TestCase
         );
     }
 
+    public function test_flip_direct_api_v3_creates_dana_payment_and_normalizes_url(): void
+    {
+        $flip = PaymentGateway::where('code', 'flip')->firstOrFail();
+        $flip->update([
+            'config' => PaymentGateway::secureConfigForStorage([
+                'credential_mode' => 'staging',
+                'staging_api_key' => 'test-staging-secret',
+                'staging_webhook_token' => 'test-staging-webhook',
+                'staging_base_url' => 'https://staging.flip.id',
+            ]),
+        ]);
+
+        $channel = PaymentChannel::create([
+            'payment_gateway_id' => $flip->id,
+            'name' => 'DANA',
+            'channel_code' => ' DANA ',
+            'payment_type' => 'instant',
+            'sort_order' => 99,
+            'is_active' => false,
+        ]);
+        $channel->load('gateway');
+
+        $donasi = $this->createDonasi();
+        $pembayaran = Pembayaran::create([
+            'donasi_id' => $donasi->id,
+            'payment_channel_id' => $channel->id,
+            'payment_gateway_id' => $flip->id,
+            'payment_token' => (string) \Illuminate\Support\Str::uuid(),
+            'order_id' => 'OB-FLIP-DANA-' . uniqid(),
+            'payment_type' => 'instant',
+            'transaction_status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://staging.flip.id/big_api/v3/pwf/bill' => Http::response([
+                'link_id' => '2502091430251230007',
+                'payment_url' => 'checkout.flip.example.test/dana/123',
+                'bill_payment' => [
+                    'id' => 'PGPWF10117309708599318551',
+                    'amount' => 50000,
+                    'unique_code' => 0,
+                    'receiver_bank_account' => [
+                        'account_number' => null,
+                        'account_holder' => 'Budi Santoso',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(FlipService::class)->createEwalletDirectApiV3($donasi, $pembayaran, $channel);
+
+        $this->assertSame('https://checkout.flip.example.test/dana/123', $result['redirect_url']);
+        $this->assertSame('https://checkout.flip.example.test/dana/123', data_get($pembayaran->fresh()->gateway_response, 'payment_url'));
+        Http::assertSent(fn ($request) => $request['sender_bank'] === 'dana'
+            && $request['sender_bank_type'] === 'wallet_account'
+            && $request['step'] === 'direct_api');
+    }
+
     public function test_flip_direct_api_v3_creates_qris_payment_with_staging_credentials(): void
     {
         $flip = PaymentGateway::where('code', 'flip')->firstOrFail();

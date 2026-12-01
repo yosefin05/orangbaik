@@ -11,7 +11,7 @@
     $isLandingPage = request()->is('/');
     $isDonationPage = request()->is('donasi', 'donasi/*');
     $isNewsPage = request()->is('berita', 'berita/*');
-    $isCalculatorPage = request()->is('kalkulator', 'kalkulator/*');
+    $isCalculatorPage = request()->is('kalkulator', 'kalkulator/*', 'kalkulator-zakat', 'kalkulator-zakat/*');
     $isProfilePage = request()->routeIs('profile.user');
 
 
@@ -41,6 +41,8 @@
         'berita/*',
         'kalkulator',
         'kalkulator/*',
+        'kalkulator-zakat',
+        'kalkulator-zakat/*',
         'profil',
         'profil/*'
     )

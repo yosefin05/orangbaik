@@ -906,7 +906,7 @@ class Batch2PendingPaymentRecoveryTest extends TestCase
 
         $statusResponse = $this->get($response->headers->get('Location'));
         $statusResponse->assertOk();
-        $statusResponse->assertSee('Lihat Kwitansi');
+        $statusResponse->assertSee('Lihat E-Kwitansi');
         $statusResponse->assertSee('status-receipt-sticky', false);
         $statusResponse->assertDontSee('Lanjutkan Pembayaran');
     }
