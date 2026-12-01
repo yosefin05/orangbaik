@@ -7,7 +7,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-status.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/donasi-status.css') }}?v={{ filemtime(public_path('css/donasi-status.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -68,7 +68,7 @@
 
             @if (!empty($kwitansiUrl))
                 <a href="{{ $kwitansiUrl }}" class="status-btn status-btn--primary">
-                    <i class="bi bi-receipt"></i> Lihat E-Kwitansi
+                    <i class="bi bi-receipt"></i> Lihat Kwitansi
                 </a>
             @endif
 
@@ -79,6 +79,14 @@
             <button type="button" class="status-btn status-btn--ghost" id="shareBtn">
                 <i class="bi bi-share-fill"></i> Ajak Teman Berdonasi Juga
             </button>
+
+            @if (!empty($kwitansiUrl))
+                <div class="status-receipt-sticky">
+                    <a href="{{ $kwitansiUrl }}" class="status-btn status-btn--primary">
+                        <i class="bi bi-receipt"></i> Lihat Kwitansi
+                    </a>
+                </div>
+            @endif
 
         @elseif($status == 'pending')
             <div class="status-icon-badge status-icon-badge--warning">

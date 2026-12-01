@@ -292,6 +292,31 @@
 
 .status-trust i { color: var(--success, #16a34a); }
 
+.status-receipt-sticky {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .status-receipt-sticky {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 20;
+        display: flex;
+        justify-content: flex-end;
+        padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--border-soft);
+        background: var(--bg);
+    }
+
+    .status-receipt-sticky .status-btn {
+        width: auto;
+        min-width: 170px;
+        margin: 0;
+    }
+}
+
 @media (max-width: 480px) {
     .status-card {
         padding: var(--space-8, 30px) var(--space-5, 20px);

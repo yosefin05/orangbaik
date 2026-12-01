@@ -282,6 +282,18 @@ return response()->json(array_merge([
             }
         }
 
+        if (
+            $pembayaran->transaction_status === 'settlement'
+            && !auth()->user()?->isAdmin()
+            && filled($pembayaran->payment_token)
+        ) {
+            return redirect()->route('donasi.status', [
+                'status' => 'sukses',
+                'pembayaran' => $pembayaran->id,
+                'token' => $pembayaran->payment_token,
+            ]);
+        }
+
         return view('pages.donasi-instruksi', compact('pembayaran', 'donasi'));
     }
 

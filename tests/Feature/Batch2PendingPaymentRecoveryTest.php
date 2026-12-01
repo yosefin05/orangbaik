@@ -872,4 +872,153 @@ class Batch2PendingPaymentRecoveryTest extends TestCase
         $this->assertEquals(0, $this->campaign->getTotalDonasiSuccess());
         $this->assertEquals(0, $this->campaign->getDonaturCount());
     }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function settled_guest_is_redirected_to_success_status_and_receipt_is_available()
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => null,
+            'nama_donatur' => 'Guest Settled',
+            'no_hp'        => '081200000001',
+            'nominal'      => 50000,
+        ]);
+        $token = (string) Str::uuid();
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => $token,
+            'order_id'           => 'OB-SETTLED-GUEST',
+            'transaction_status' => 'settlement',
+            'payment_type'       => 'transfer',
+        ]);
+
+        $response = $this->get(route('donasi.bayar.instruksi', [
+            'pembayaran' => $pembayaran->id,
+            'token'      => $token,
+        ]));
+
+        $response->assertRedirect(route('donasi.status', [
+            'status' => 'sukses',
+            'pembayaran' => $pembayaran->id,
+            'token' => $token,
+        ]));
+
+        $statusResponse = $this->get($response->headers->get('Location'));
+        $statusResponse->assertOk();
+        $statusResponse->assertSee('Lihat Kwitansi');
+        $statusResponse->assertSee('status-receipt-sticky', false);
+        $statusResponse->assertDontSee('Lanjutkan Pembayaran');
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function settled_owner_is_redirected_to_success_status()
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => $this->userA->id,
+            'nama_donatur' => $this->userA->name,
+            'no_hp'        => '081200000002',
+            'nominal'      => 50000,
+        ]);
+        $token = (string) Str::uuid();
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => $token,
+            'order_id'           => 'OB-SETTLED-OWNER',
+            'transaction_status' => 'settlement',
+            'payment_type'       => 'transfer',
+        ]);
+
+        $response = $this->actingAs($this->userA)->get(route('donasi.bayar.instruksi', $pembayaran->id));
+
+        $response->assertRedirect(route('donasi.status', [
+            'status' => 'sukses',
+            'pembayaran' => $pembayaran->id,
+            'token' => $token,
+        ]));
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function pending_guest_stays_on_instruction_without_receipt()
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => null,
+            'nama_donatur' => 'Guest Pending',
+            'no_hp'        => '081200000003',
+            'nominal'      => 50000,
+        ]);
+        $token = (string) Str::uuid();
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => $token,
+            'order_id'           => 'OB-PENDING-INSTRUCTION',
+            'transaction_status' => 'pending',
+            'payment_type'       => 'transfer',
+        ]);
+
+        $response = $this->get(route('donasi.bayar.instruksi', [
+            'pembayaran' => $pembayaran->id,
+            'token'      => $token,
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('Instruksi Pembayaran');
+        $response->assertDontSee('Lihat Kwitansi');
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function admin_viewing_someone_elses_settled_payment_stays_on_instruction()
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => $this->userA->id,
+            'nama_donatur' => $this->userA->name,
+            'no_hp'        => '081200000004',
+            'nominal'      => 50000,
+        ]);
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => (string) Str::uuid(),
+            'order_id'           => 'OB-SETTLED-ADMIN',
+            'transaction_status' => 'settlement',
+            'payment_type'       => 'transfer',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('donasi.bayar.instruksi', $pembayaran->id));
+
+        $response->assertOk();
+        $response->assertSee('Instruksi Pembayaran');
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function settled_guest_with_wrong_token_remains_forbidden()
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => null,
+            'nama_donatur' => 'Guest Wrong Token',
+            'no_hp'        => '081200000005',
+            'nominal'      => 50000,
+        ]);
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => (string) Str::uuid(),
+            'order_id'           => 'OB-SETTLED-WRONG-TOKEN',
+            'transaction_status' => 'settlement',
+            'payment_type'       => 'transfer',
+        ]);
+
+        $response = $this->get(route('donasi.bayar.instruksi', [
+            'pembayaran' => $pembayaran->id,
+            'token'      => 'wrong-token',
+        ]));
+
+        $response->assertForbidden();
+    }
 }

@@ -8,7 +8,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v=16">
+    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v=17">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -22,6 +22,16 @@
             ?? $pembayaran->gateway_response['link_url']
             ?? null;
         $hasSnapPay = !empty($pembayaran->snap_token) && $pembayaran->transaction_status === 'pending';
+        $isSettlement = $pembayaran->transaction_status === 'settlement';
+        $isFailed = in_array($pembayaran->transaction_status, ['failed', 'expired', 'expire'], true);
+        $paymentExpiresAt = $pembayaran->payment_expires_at;
+        $qrCodeData = data_get($pembayaran->gateway_response ?? [], 'qr_code_data');
+        $qrCodeData = is_string($qrCodeData) ? $qrCodeData : null;
+        $qrCodeSrc = $qrCodeData
+            ? (str_starts_with($qrCodeData, 'data:') || filter_var($qrCodeData, FILTER_VALIDATE_URL)
+                ? $qrCodeData
+                : 'data:image/png;base64,' . $qrCodeData)
+            : null;
 
         // presentasi saja: kelompokkan status ke 3 varian tampilan
         $statusKey = match ($pembayaran->transaction_status) {
@@ -90,13 +100,18 @@
 
             <div class="pay-layout">
 
-                {{-- ============ HERO: STATUS + NOMINAL ============ --}}
+                {{-- ============ RINGKASAN STATUS + NOMINAL ============ --}}
                 <section class="pay-hero pay-hero--{{ $statusKey }}">
 
                     <div class="hero-top">
                         <span class="hero-pill"><i class="bi {{ $statusIcon }}"></i> {{ $statusLabel }}</span>
                         <span class="hero-order">{{ $pembayaran->order_id }}</span>
                     </div>
+
+                    <p class="hero-hint" id="payment-live-note" aria-live="polite">{{ $statusNote }}</p>
+                    @if ($paymentExpiresAt && $statusKey === 'pending')
+                        <p class="payment-deadline"><i class="bi bi-hourglass-split"></i> Bayar sebelum {{ $paymentExpiresAt->translatedFormat('d M Y, H:i') }}</p>
+                    @endif
 
                     <span class="hero-label">Total yang perlu dibayar</span>
                     <div class="hero-amount-row">
@@ -105,15 +120,6 @@
                             <i class="bi bi-clipboard"></i> <span>Salin</span>
                         </button>
                     </div>
-                    <p class="hero-hint" id="payment-live-note" aria-live="polite">{{ $statusNote }}</p>
-
-                    <div class="hero-campaign">
-                        <i class="bi bi-heart-fill"></i>
-                        <div>
-                            <small>Donasi untuk</small>
-                            <strong>{{ $donasi->campaign->judul ?? 'Campaign' }}</strong>
-                        </div>
-                    </div>
 
                     {{-- CTA desktop (mobile/tablet pakai bar bawah) --}}
                     @if ($hasSnapPay)
@@ -121,10 +127,20 @@
                             <i class="bi bi-lightning-charge-fill"></i>
                             <span>Donasi Sekarang</span>
                         </button>
-                    @elseif ($flipPaymentUrl)
+                    @elseif ($flipPaymentUrl && !$isFailed && !$isSettlement)
                         <a href="{{ $flipPaymentUrl }}" target="_blank" rel="noopener noreferrer" class="cta-main">
                             <i class="bi bi-box-arrow-up-right"></i>
                             <span>Lanjutkan ke Halaman Pembayaran</span>
+                        </a>
+                    @elseif ($isSettlement)
+                        <a href="{{ route('donasi.status', ['status' => 'sukses', 'pembayaran' => $pembayaran->id, 'token' => request()->query('token')]) }}" class="cta-main">
+                            <i class="bi bi-receipt"></i>
+                            <span>Lihat Kwitansi</span>
+                        </a>
+                    @elseif ($isFailed && !empty($donasi->campaign?->slug))
+                        <a href="{{ route('campaign.show', $donasi->campaign->slug) }}" class="cta-main">
+                            <i class="bi bi-arrow-repeat"></i>
+                            <span>Donasi Lagi</span>
                         </a>
                     @endif
                 </section>
@@ -159,6 +175,14 @@
                             {{-- elemen ini tetap ada agar JS copyRekening tidak error --}}
                             <span id="rekening-val" hidden>-</span>
                         @endif
+
+                        @if ($qrCodeSrc)
+                            <div class="qr-payment">
+                                <span class="account-label">QR pembayaran</span>
+                                <img src="{{ $qrCodeSrc }}" alt="QR pembayaran" class="qr-image">
+                                <span class="upload-hint">Pindai QR dengan aplikasi pembayaranmu.</span>
+                            </div>
+                        @endif
                     </section>
 
                     {{-- CARA BAYAR --}}
@@ -177,11 +201,19 @@
                                 <li>Klik tombol <strong>Donasi Sekarang</strong>.</li>
                                 <li>Pilih metode pembayaran (GoPay, ShopeePay, QRIS, Virtual Account, dll).</li>
                                 <li>Selesaikan pembayaran sesuai instruksi di layar. Status donasi terverifikasi otomatis.</li>
-                            @else
+                            @elseif ($nomorRekening)
                                 <li>Transfer sejumlah <strong>Rp {{ $nominalFormatted }}</strong> ke rekening di atas.</li>
                                 <li>Simpan bukti transfer (struk atau screenshot).</li>
                                 <li>Unggah bukti transfer pada formulir di bawah.</li>
                                 <li>Tim OrangBaik memverifikasi dalam 1x24 jam.</li>
+                            @elseif ($qrCodeSrc)
+                                <li>Buka aplikasi pembayaran yang mendukung QRIS.</li>
+                                <li>Pindai QR di atas dan periksa nominal donasi.</li>
+                                <li>Selesaikan pembayaran, lalu tunggu konfirmasi otomatis.</li>
+                            @else
+                                <li>Buka halaman pembayaran melalui tombol di atas.</li>
+                                <li>Pilih metode pembayaran yang tersedia.</li>
+                                <li>Selesaikan pembayaran sesuai instruksi pada halaman tersebut.</li>
                             @endif
                         </ol>
                     </details>
@@ -231,10 +263,17 @@
                     @endif
 
                 </div>
+
+                <section class="pay-summary">
+                    <span class="summary-eyebrow"><i class="bi bi-heart"></i> Ringkasan donasi</span>
+                    <strong>{{ $donasi->campaign->judul ?? 'Campaign' }}</strong>
+                    <span>Nomor donasi: {{ $pembayaran->order_id }}</span>
+                    <p>Terima kasih sudah ikut menyisihkan kebaikan untuk campaign ini.</p>
+                </section>
             </div>
 
             {{-- spacer biar konten terakhir ga ketutup sticky bar mobile --}}
-            @if ($hasSnapPay || $flipPaymentUrl)
+            @if ($hasSnapPay || ($flipPaymentUrl && !$isSettlement && !$isFailed) || $isSettlement || ($isFailed && !empty($donasi->campaign?->slug)))
                 <div class="sticky-cta-spacer"></div>
             @endif
 
@@ -254,7 +293,7 @@
                 </button>
             </div>
         </div>
-    @elseif ($flipPaymentUrl)
+    @elseif ($flipPaymentUrl && !$isSettlement && !$isFailed)
         <div class="sticky-cta">
             <div class="sticky-cta-inner">
                 <div class="sticky-cta-amount">
@@ -263,6 +302,30 @@
                 </div>
                 <a href="{{ $flipPaymentUrl }}" target="_blank" rel="noopener noreferrer" class="cta-main cta-main--sticky">
                     <i class="bi bi-box-arrow-up-right"></i> Lanjutkan Bayar
+                </a>
+            </div>
+        </div>
+    @elseif ($isSettlement)
+        <div class="sticky-cta">
+            <div class="sticky-cta-inner">
+                <div class="sticky-cta-amount">
+                    <small>Total</small>
+                    <strong>Rp {{ $nominalFormatted }}</strong>
+                </div>
+                <a href="{{ route('donasi.status', ['status' => 'sukses', 'pembayaran' => $pembayaran->id, 'token' => request()->query('token')]) }}" class="cta-main cta-main--sticky">
+                    <i class="bi bi-receipt"></i> Lihat Kwitansi
+                </a>
+            </div>
+        </div>
+    @elseif ($isFailed && !empty($donasi->campaign?->slug))
+        <div class="sticky-cta">
+            <div class="sticky-cta-inner">
+                <div class="sticky-cta-amount">
+                    <small>Campaign</small>
+                    <strong>Donasi kembali</strong>
+                </div>
+                <a href="{{ route('campaign.show', $donasi->campaign->slug) }}" class="cta-main cta-main--sticky">
+                    <i class="bi bi-arrow-repeat"></i> Donasi Lagi
                 </a>
             </div>
         </div>
