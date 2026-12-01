@@ -8,7 +8,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/kwitansi.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/kwitansi.css') }}?v={{ filemtime(public_path('css/kwitansi.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -65,25 +65,20 @@
             : route('riwayat.donasi');
     @endphp
 
-    {{-- TOPBAR (sama dengan halaman donasi-bayar & instruksi; tidak ikut print) --}}
-    <header class="payment-topbar no-print" id="payment-topbar">
-        <div class="payment-topbar-inner">
-            <a class="payment-topbar-back" href="{{ $backUrl }}" aria-label="Kembali">
-                <i class="bi bi-chevron-left"></i>
+    {{-- TOPBAR (tidak ikut print) --}}
+    <header class="kw-topbar no-print" id="kw-topbar">
+        <div class="kw-topbar-inner">
+            <a class="kw-back" href="{{ $backUrl }}" aria-label="Kembali">
+                <i class="bi bi-arrow-left"></i>
             </a>
-            <div class="payment-topbar-text">
-                <h1 class="payment-topbar-title">Bukti Donasi</h1>
-            </div>
-            <button type="button" class="topbar-print" onclick="window.print()" aria-label="Simpan bukti donasi">
-                <i class="bi bi-download"></i> <span>Simpan</span>
-            </button>
+            <h1 class="kw-topbar-title">Bukti Donasi</h1>
         </div>
     </header>
 
     <main class="kw-page is-{{ $statusKey }}">
 
-        {{-- ============ LEMBAR KWITANSI ============ --}}
-        <article class="kw-paper" id="kwitansiDoc">
+        {{-- ============ KWITANSI ============ --}}
+        <article class="kw-doc" id="kwitansiDoc">
 
             <div class="kw-head">
                 <div class="kw-brand">
@@ -93,19 +88,56 @@
                 <span class="kw-doc-label">E-Kwitansi</span>
             </div>
 
-            <section class="kw-hero">
-                <div class="kw-status-icon"><i class="bi {{ $statusIcon }}"></i></div>
-                <p class="kw-status">{{ $statusLabel }}</p>
+            {{-- RINGKASAN --}}
+            <section class="kw-summary">
+                <div class="kw-ref">
+                    <span class="kw-ref-number">
+                        <i class="bi bi-receipt" aria-hidden="true"></i>
+                        <span class="kw-sr-only">Nomor Donasi</span>
+                        {{ $donasi->pembayaran->order_id ?? '-' }}
+                    </span>
+                    <span class="kw-status"><i class="bi {{ $statusIcon }}" aria-hidden="true"></i> {{ $statusLabel }}</span>
+                </div>
                 <div class="kw-amount">Rp{{ number_format($donasi->nominal, 0, ',', '.') }}</div>
                 <p class="kw-amount-note">Tanpa biaya layanan</p>
+
+                <dl class="kw-meta">
+                    <div>
+                        <dt>Tanggal Donasi</dt>
+                        <dd>{{ $tanggalDonasi->translatedFormat('d F Y, H:i') }} WIB</dd>
+                    </div>
+                    <div>
+                        <dt>Metode Pembayaran</dt>
+                        <dd>{{ $metode }}</dd>
+                    </div>
+                </dl>
             </section>
 
-            <div class="kw-divider" aria-hidden="true"></div>
+            {{-- DONATUR --}}
+            <section class="kw-card">
+                <h2 class="kw-card-title">Data Donatur</h2>
+                <div class="kw-donor">
+                    <span class="kw-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+                    <dl class="kw-donor-info">
+                        <div>
+                            <dt class="kw-sr-only">Nama</dt>
+                            <dd class="kw-donor-name">{{ $isAnon ? 'Hamba Allah (Anonim)' : $namaDonatur }}</dd>
+                        </div>
+                        <div>
+                            <dt class="kw-sr-only">Email</dt>
+                            <dd class="kw-donor-email">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <span>{{ $emailDonatur }}</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
 
-            <div class="kw-content">
-
-                {{-- CAMPAIGN --}}
-                <section class="kw-campaign">
+            {{-- CAMPAIGN --}}
+            <section class="kw-card">
+                <h2 class="kw-card-title">Rincian Donasi</h2>
+                <div class="kw-campaign">
                     @if($donasi->campaign && $donasi->campaign->thumbnail)
                         <img src="{{ asset('storage/' . $donasi->campaign->thumbnail) }}"
                             alt="{{ $donasi->campaign->judul }}">
@@ -114,47 +146,13 @@
                     @endif
                     <div class="kw-campaign-text">
                         <span class="kw-eyebrow">Donasi untuk</span>
-                        <h2>{{ $donasi->campaign->judul ?? 'Campaign tidak ditemukan' }}</h2>
+                        <h3>{{ $donasi->campaign->judul ?? 'Campaign tidak ditemukan' }}</h3>
                         @if($donasi->campaign && $donasi->campaign->penggalangDana)
                             <p>Oleh {{ $donasi->campaign->penggalangDana->nama_penggalang }}</p>
                         @endif
                     </div>
-                </section>
-
-                {{-- RINCIAN --}}
-                <section class="kw-block">
-                    <h2 class="kw-block-title">Rincian Donasi</h2>
-                    <dl class="kw-list">
-                        <div>
-                            <dt>Nomor Donasi</dt>
-                            <dd>{{ $donasi->pembayaran->order_id ?? '-' }}</dd>
-                        </div>
-                        <div>
-                            <dt>Tanggal Donasi</dt>
-                            <dd>{{ $tanggalDonasi->translatedFormat('d F Y, H:i') }} WIB</dd>
-                        </div>
-                        <div>
-                            <dt>Metode Pembayaran</dt>
-                            <dd>{{ $metode }}</dd>
-                        </div>
-                    </dl>
-                </section>
-
-                {{-- DONATUR --}}
-                <section class="kw-block">
-                    <h2 class="kw-block-title">Data Donatur</h2>
-                    <dl class="kw-list">
-                        <div>
-                            <dt>Nama</dt>
-                            <dd>{{ $isAnon ? 'Hamba Allah (Anonim)' : $namaDonatur }}</dd>
-                        </div>
-                        <div>
-                            <dt>Email</dt>
-                            <dd>{{ $emailDonatur }}</dd>
-                        </div>
-                    </dl>
-                </section>
-            </div>
+                </div>
+            </section>
 
             {{-- ============ FOOTER ============ --}}
             <footer class="kw-footer">
@@ -169,7 +167,7 @@
         </article>
 
         {{-- ============ TERIMA KASIH & DOA ============ --}}
-        <section class="kw-thanks">
+        <section class="kw-card kw-thanks">
             <div class="kw-thanks-icon"><i class="bi bi-heart-fill"></i></div>
 
             @if($statusKey === 'selesai')
@@ -185,17 +183,23 @@
                 <p>Selesaikan pembayaranmu agar kebaikan ini sampai. Terima kasih sudah mau peduli dan berbagi.</p>
                 <p class="kw-doa">&ldquo;Semoga Allah memudahkan urusanmu dan membalas niat baikmu dengan kebaikan yang lebih besar. Aamiin.&rdquo;</p>
             @endif
-
-            <a href="{{ url('/donasi') }}" class="kw-cta no-print">
-                Lanjutkan Berbagi Kebaikan <i class="bi bi-arrow-right"></i>
-            </a>
         </section>
+
+        {{-- ============ TOMBOL AKSI (tidak ikut print) ============ --}}
+        <div class="kw-actions no-print">
+            <button type="button" class="kw-btn kw-btn--soft" onclick="window.print()" aria-label="Simpan bukti donasi">
+                <i class="bi bi-download" aria-hidden="true"></i> <span>Simpan</span>
+            </button>
+            <a href="{{ url('/donasi') }}" class="kw-btn kw-btn--primary">
+                <span>Lanjutkan Berbagi Kebaikan</span> <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
     </main>
 
     <script>
-        // Bayangan topbar saat halaman di-scroll
+        // Garis pemisah topbar saat halaman di-scroll
         (function () {
-            const bar = document.getElementById('payment-topbar');
+            const bar = document.getElementById('kw-topbar');
             if (!bar) return;
             const onScroll = () => bar.classList.toggle('is-scrolled', window.scrollY > 4);
             onScroll();
