@@ -77,36 +77,50 @@
                         <h2>Pilih Nominal Donasi</h2>
                     </div>
 
-                    <div class="amount-grid" role="radiogroup" aria-label="Pilih nominal donasi">
-                        @forelse ($campaign->packages as $index => $package)
-                            <label class="amount-chip">
-                                <input
-                                    type="radio"
-                                    name="nominal"
-                                    value="{{ $package->nominal }}"
-                                    {{ $index === 0 ? 'checked' : '' }}
-                                >
-                                <span>Rp {{ number_format($package->nominal, 0, ',', '.') }}</span>
-                            </label>
-                        @empty
-                            <label class="amount-chip">
-                                <input type="radio" name="nominal" value="10000" checked>
-                                <span>Rp10.000</span>
-                            </label>
-                            <label class="amount-chip">
-                                <input type="radio" name="nominal" value="25000">
-                                <span>Rp25.000</span>
-                            </label>
-                            <label class="amount-chip">
-                                <input type="radio" name="nominal" value="50000">
-                                <span>Rp50.000</span>
-                            </label>
-                            <label class="amount-chip">
-                                <input type="radio" name="nominal" value="100000">
-                                <span>Rp100.000</span>
-                            </label>
-                        @endforelse
-                    </div>
+                    @php
+                        $selectablePackages = $campaign->selectablePackages();
+                    @endphp
+
+                    @if ($selectablePackages->isNotEmpty())
+                        <input type="hidden" name="campaign_package_id" id="campaign_package_id" value="{{ old('campaign_package_id', $selectablePackages->first()->id) }}">
+
+                        <div class="package-list" role="radiogroup" aria-label="Pilih package donasi">
+                            @foreach ($selectablePackages as $index => $package)
+                                <label class="package-card">
+                                    <input
+                                        type="radio"
+                                        name="nominal"
+                                        value="{{ $package->nominal }}"
+                                        data-package-id="{{ $package->id }}"
+                                        {{ (int) old('campaign_package_id', $selectablePackages->first()->id) === $package->id ? 'checked' : '' }}
+                                    >
+                                    <span class="package-card-body">
+                                        @if ($package->gambar)
+                                            <img class="package-card-image" src="{{ asset('storage/' . $package->gambar) }}" alt="" loading="lazy">
+                                        @else
+                                            <span class="package-card-emoji" aria-hidden="true">{{ $package->emoji }}</span>
+                                        @endif
+                                        <span class="package-card-text">
+                                            <strong>{{ $package->judul ?: 'Package' }}</strong>
+                                            @if ($package->deskripsi)
+                                                <small>{{ \Illuminate\Support\Str::limit($package->deskripsi, 90) }}</small>
+                                            @endif
+                                        </span>
+                                        <span class="package-card-price">Rp {{ number_format($package->nominal, 0, ',', '.') }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="amount-grid" role="radiogroup" aria-label="Pilih nominal donasi">
+                            @foreach ([10000, 25000, 50000, 100000] as $i => $preset)
+                                <label class="amount-chip">
+                                    <input type="radio" name="nominal" value="{{ $preset }}" {{ $i === 0 ? 'checked' : '' }}>
+                                    <span>Rp{{ number_format($preset, 0, ',', '.') }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <label class="custom-amount-label" for="nominal_lainnya">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i> Atau masukkan nominal lainnya
@@ -127,6 +141,7 @@
                     </div>
                     <p class="custom-amount-hint">Minimal donasi sebesar Rp {{ number_format($campaign->minimal_donasi ?? 1000, 0, ',', '.') }}</p>
                     <div id="error-nominal" class="error-text" role="alert" style="display:none;"></div>
+                    <div id="error-campaign_package_id" class="error-text" role="alert" style="display:none;"></div>
                 </section>
 
                 {{-- 2. METODE PEMBAYARAN --}}
@@ -430,6 +445,7 @@
         const summaryMetodeEl = document.getElementById('summary-metode');
         const nominalRadios = document.querySelectorAll('input[name="nominal"]');
         const nominalLainnya = document.getElementById('nominal_lainnya');
+        const packageInput = document.getElementById('campaign_package_id');
         const channelRadios = document.querySelectorAll('input[name="payment_channel_id"]');
         const channelGroups = document.querySelectorAll('.channel-group');
         const charCounter = document.getElementById('charCount');
@@ -508,9 +524,18 @@
             });
         });
 
+        // Package aktif hanya selama salah satu package terpilih; nominal lain mengosongkannya.
+        // (Backend tetap mengambil nominal dari database berdasarkan package id.)
+        function syncPackageId() {
+            if (!packageInput) return;
+            const checked = document.querySelector('input[name="nominal"]:checked');
+            packageInput.value = checked && checked.dataset.packageId ? checked.dataset.packageId : '';
+        }
+
         nominalRadios.forEach(function (radio) {
             radio.addEventListener('change', function () {
                 if (this.checked) nominalLainnya.value = '';
+                syncPackageId();
                 updateTotal();
             });
         });
@@ -531,6 +556,7 @@
             this.setSelectionRange(nextCursor, nextCursor);
 
             if (getNominal() > 0) nominalRadios.forEach(function (r) { r.checked = false; });
+            syncPackageId();
             updateTotal();
         });
 

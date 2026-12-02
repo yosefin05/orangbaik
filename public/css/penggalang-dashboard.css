@@ -1,0 +1,403 @@
+/* ===================================================================
+   DASHBOARD PENGGALANG DANA (private)
+   Token-based (global.css). Prefix: pd-
+   Mobile-first: satu kolom; dua kolom (campaign + sidebar) mulai 960px.
+   =================================================================== */
+
+.pd-body { background: var(--bg-soft); color: var(--text); }
+
+.pd-page {
+    padding-block: var(--space-6) var(--space-12);
+}
+
+/* ---------- HERO ---------- */
+.pd-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+}
+
+.pd-hero-id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.pd-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: var(--fs-lg);
+}
+.pd-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.pd-eyebrow {
+    margin-bottom: var(--space-1);
+    color: var(--primary);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.pd-hero h1 {
+    color: var(--text-dark);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.pd-hero-sub {
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+}
+
+.pd-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* ---------- BUTTON & LINK ---------- */
+.pd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+.pd-btn:active { transform: scale(.98); }
+.pd-btn:focus-visible,
+.pd-link:focus-visible,
+.pd-quick a:focus-visible,
+.pd-campaign h3 a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.pd-btn-primary { background: var(--primary); color: var(--bg); }
+.pd-btn-primary:hover { background: var(--primary-hover); }
+
+.pd-btn-outline { border-color: var(--border); background: var(--bg); color: var(--text-dark); }
+.pd-btn-outline:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+.pd-btn-sm { min-height: 36px; padding: 0 var(--space-4); font-size: var(--fs-xxs); }
+
+.pd-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--primary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+}
+.pd-link:hover { text-decoration: underline; }
+
+/* ---------- STATISTIK ---------- */
+.pd-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.pd-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow-card);
+}
+
+.pd-stat-main,
+.pd-stat:last-child { grid-column: 1 / -1; }
+
+.pd-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: var(--fs-rg);
+}
+
+.pd-stat-body { min-width: 0; }
+
+.pd-stat-label { color: var(--muted); font-size: var(--fs-xs); }
+
+.pd-stat-value {
+    margin-top: var(--space-1);
+    color: var(--text-dark);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+.pd-stat-main .pd-stat-value { font-size: var(--fs-lg); }
+
+.pd-stat-note {
+    margin-top: var(--space-2);
+    color: var(--muted);
+    font-size: var(--fs-xxs);
+    line-height: 1.4;
+}
+
+/* ---------- PROGRESS ---------- */
+.pd-progress {
+    height: 8px;
+    margin-top: var(--space-2);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--border-soft);
+}
+.pd-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+}
+
+/* ---------- LAYOUT ---------- */
+.pd-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+.pd-side { display: grid; gap: var(--space-5); }
+
+/* ---------- PANEL ---------- */
+.pd-panel {
+    padding: var(--space-5);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow-card);
+}
+
+.pd-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+.pd-panel-head h2 {
+    color: var(--text-dark);
+    font-size: var(--fs-rg);
+    font-weight: var(--fw-bold);
+    letter-spacing: -.01em;
+}
+.pd-hint { color: var(--muted); font-size: var(--fs-xxs); }
+
+/* ---------- CAMPAIGN ---------- */
+.pd-campaign {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--border-soft);
+}
+.pd-panel-head + .pd-campaign { border-top: 0; padding-top: 0; }
+
+.pd-campaign-thumb {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--bg-soft);
+}
+.pd-campaign-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.pd-campaign-main { min-width: 0; }
+
+.pd-campaign-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+.pd-campaign-type { color: var(--muted); font-size: var(--fs-xxs); }
+
+.pd-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-semibold);
+}
+.pd-badge.is-success { background: var(--success-light); color: var(--success); }
+.pd-badge.is-warning { background: var(--warning-light); color: var(--secondary-hover); }
+.pd-badge.is-danger  { background: var(--danger-light); color: var(--danger); }
+.pd-badge.is-muted   { background: var(--border-soft); color: var(--muted); }
+
+.pd-campaign h3 {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.pd-campaign h3 a { color: var(--text-dark); text-decoration: none; }
+.pd-campaign h3 a:hover { color: var(--primary); }
+
+.pd-campaign-funds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-3);
+}
+.pd-campaign-funds strong { color: var(--text-dark); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.pd-campaign-funds span { color: var(--muted); font-size: var(--fs-xxs); }
+
+.pd-campaign-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--fs-xxs);
+}
+.pd-campaign-meta i { margin-right: var(--space-1); }
+
+.pd-campaign-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+/* ---------- AKSES CEPAT ---------- */
+.pd-quick { display: grid; gap: var(--space-1); }
+.pd-quick a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--text-dark);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+    transition: background-color .15s ease;
+}
+.pd-quick a:hover { background: var(--primary-light); }
+.pd-quick a > i:first-child { color: var(--primary); font-size: var(--fs-rg); }
+.pd-quick a > i:last-child { color: var(--muted-light); font-size: var(--fs-xxs); }
+
+/* ---------- DONASI TERBARU ---------- */
+.pd-donation {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border-soft);
+}
+.pd-panel-head + .pd-donation { border-top: 0; padding-top: 0; }
+
+.pd-donation-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: var(--fs-xs);
+}
+.pd-donation-body { min-width: 0; }
+.pd-donation-name { color: var(--text-dark); font-size: var(--fs-xs); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.pd-donation-campaign,
+.pd-donation-time { color: var(--muted); font-size: var(--fs-xxs); line-height: 1.4; }
+.pd-donation-amount { color: var(--success); font-size: var(--fs-xs); font-weight: var(--fw-bold); white-space: nowrap; }
+
+/* ---------- KABAR ---------- */
+.pd-update { padding-block: var(--space-3); border-top: 1px solid var(--border-soft); }
+.pd-panel-head + .pd-update { border-top: 0; padding-top: 0; }
+.pd-update-title { color: var(--text-dark); font-size: var(--fs-xs); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.pd-update-meta { margin-top: var(--space-1); color: var(--muted); font-size: var(--fs-xxs); }
+
+/* ---------- EMPTY STATE ---------- */
+.pd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+}
+.pd-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-full);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: var(--fs-lg);
+}
+.pd-empty h3 { color: var(--text-dark); font-size: var(--fs-rg); font-weight: var(--fw-bold); }
+.pd-empty p { max-width: 38ch; color: var(--muted); font-size: var(--fs-xs); line-height: 1.6; }
+.pd-empty .pd-btn { margin-top: var(--space-2); }
+.pd-empty-note { color: var(--muted); font-size: var(--fs-xs); line-height: 1.6; }
+
+/* ---------- TABLET ---------- */
+@media (min-width: 640px) {
+    .pd-page { padding-block: var(--space-8) var(--space-16); }
+
+    .pd-hero { flex-direction: row; align-items: center; justify-content: space-between; }
+    .pd-hero h1 { font-size: var(--fs-lg); }
+
+    .pd-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pd-stat:last-child { grid-column: auto; }
+
+    .pd-campaign { grid-template-columns: 200px minmax(0, 1fr); }
+    .pd-campaign-thumb { aspect-ratio: 4 / 3; align-self: start; }
+}
+
+/* ---------- DESKTOP: sinkron dengan breakpoint layout halaman publik ---------- */
+@media (min-width: 960px) {
+    .pd-stats { grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); }
+    .pd-stat-main { grid-column: auto; }
+
+    .pd-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-6); }
+    .pd-side { position: sticky; top: var(--space-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pd-btn, .pd-quick a { transition: none; }
+}

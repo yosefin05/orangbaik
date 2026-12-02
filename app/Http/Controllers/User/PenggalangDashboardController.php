@@ -66,6 +66,33 @@ class PenggalangDashboardController extends Controller
             ->take(10)
             ->get();
 
+        // Ringkasan per campaign dari relasi yang sudah di-load (tanpa query tambahan per baris).
+        $isSettled = fn ($d) => $d->pembayaran && $d->pembayaran->transaction_status === 'settlement';
+
+        $campaignStats = $campaigns->mapWithKeys(function ($campaign) use ($isSettled) {
+            $settled = $campaign->donasi->filter($isSettled);
+            $terkumpul = (int) $settled->sum('nominal');
+            $target = (int) $campaign->target_donasi;
+
+            return [$campaign->id => [
+                'terkumpul' => $terkumpul,
+                'donatur' => Campaign::countUniqueSettlementDonors($settled),
+                'progress' => $target > 0 ? min(100, ($terkumpul / $target) * 100) : 0,
+                'status' => $campaign->getStatusText(),
+            ]];
+        });
+
+        $totalTarget = (int) $campaigns->sum('target_donasi');
+
+        $danaBulanIni = (int) Donasi::whereIn('campaign_id', $campaignIds)
+            ->whereHas('pembayaran', fn($q) => $q->where('transaction_status', 'settlement'))
+            ->where('created_at', '>=', now()->startOfMonth())
+            ->sum('nominal');
+
+        $donasiMenunggu = Donasi::whereIn('campaign_id', $campaignIds)
+            ->whereHas('pembayaran', fn($q) => $q->where('transaction_status', 'pending'))
+            ->count();
+
         // Kabar Terbaru / Updates
         $recentUpdates = Campaign_Update::whereIn('campaign_id', $campaignIds)
             ->with('campaign')
@@ -81,6 +108,10 @@ class PenggalangDashboardController extends Controller
             'totalDanaTerkumpul',
             'totalDonatur',
             'totalFundraiser',
+            'campaignStats',
+            'totalTarget',
+            'danaBulanIni',
+            'donasiMenunggu',
             'recentDonations',
             'recentUpdates'
         ));

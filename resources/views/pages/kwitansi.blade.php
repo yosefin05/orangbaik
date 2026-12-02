@@ -82,8 +82,7 @@
 
             <div class="kw-head">
                 <div class="kw-brand">
-                    <img src="{{ asset('favicon.ico') }}" alt="">
-                    <span>OrangBaik.id</span>
+                    <img src="{{ asset('assets/logo-biru.png') }}" alt="OrangBaik.id" width="300" height="300">
                 </div>
                 <span class="kw-doc-label">E-Kwitansi</span>
             </div>

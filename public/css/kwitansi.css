@@ -93,7 +93,16 @@ body {
     color: var(--text-dark);
     font-weight: var(--fw-bold);
 }
-.kw-brand img { width: 24px; height: 24px; border-radius: var(--radius-sm); object-fit: contain; }
+/* logo-biru.png: 300x300 (JPEG, latar putih, sudah memuat wordmark) — proporsi dijaga,
+   multiply meleburkan latar putih ke latar halaman agar tidak tampak kotak */
+.kw-brand img {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin: calc(var(--space-4) * -1) 0 calc(var(--space-4) * -1) calc(var(--space-3) * -1);
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
 .kw-doc-label { color: var(--muted); font-size: var(--fs-xxs); font-weight: var(--fw-medium); }
 
 /* ---------- RINGKASAN ---------- */
@@ -354,6 +363,7 @@ body {
 
     .kw-page { max-width: 150mm; padding: 0; }
     .kw-head { margin-bottom: var(--space-4); }
+    .kw-brand img { width: 72px; height: 72px; }
     .kw-summary { padding-bottom: var(--space-4); }
     .kw-meta { margin-top: var(--space-4); }
     .kw-card { margin-top: var(--space-3); padding: var(--space-4); }
