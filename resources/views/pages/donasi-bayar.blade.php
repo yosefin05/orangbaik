@@ -122,6 +122,7 @@
                         </div>
                     @endif
 
+                    @if ($selectablePackages->isEmpty())
                     <label class="custom-amount-label" for="nominal_lainnya">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i> Atau masukkan nominal lainnya
                     </label>
@@ -140,6 +141,7 @@
                         >
                     </div>
                     <p class="custom-amount-hint">Minimal donasi sebesar Rp {{ number_format($campaign->minimal_donasi ?? 1000, 0, ',', '.') }}</p>
+                    @endif
                     <div id="error-nominal" class="error-text" role="alert" style="display:none;"></div>
                     <div id="error-campaign_package_id" class="error-text" role="alert" style="display:none;"></div>
                 </section>
@@ -466,7 +468,7 @@
 
         // ----- Nominal & ringkasan -----
         function getRawCustomNominal() {
-            return String(nominalLainnya.value || '').replace(/\D/g, '');
+            return nominalLainnya ? String(nominalLainnya.value || '').replace(/\D/g, '') : '';
         }
 
         function formatCustomNominal(value) {
@@ -481,7 +483,7 @@
             return selectedRadio ? (parseInt(selectedRadio.value, 10) || 0) : 0;
         }
 
-        nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
+        if (nominalLainnya) nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
 
         function updateTotal() {
             const formatted = 'Rp ' + getNominal().toLocaleString('id-ID');
@@ -534,13 +536,13 @@
 
         nominalRadios.forEach(function (radio) {
             radio.addEventListener('change', function () {
-                if (this.checked) nominalLainnya.value = '';
+                if (this.checked && nominalLainnya) nominalLainnya.value = '';
                 syncPackageId();
                 updateTotal();
             });
         });
 
-        nominalLainnya.addEventListener('input', function () {
+        nominalLainnya?.addEventListener('input', function () {
             const currentValue = this.value;
             const cursor = this.selectionStart ?? currentValue.length;
             const digitsBeforeCursor = currentValue.slice(0, cursor).replace(/\D/g, '').length;
@@ -665,10 +667,10 @@
 
             const form = document.getElementById('donasiForm');
             // FormData mengirim angka murni tanpa titik agar validasi backend tetap numerik.
-            const formattedCustomValue = nominalLainnya.value;
-            nominalLainnya.value = getRawCustomNominal();
+            const formattedCustomValue = nominalLainnya?.value;
+            if (nominalLainnya) nominalLainnya.value = getRawCustomNominal();
             const formData = new FormData(form);
-            nominalLainnya.value = formattedCustomValue;
+            if (nominalLainnya) nominalLainnya.value = formattedCustomValue;
 
             setLoading(true);
 
