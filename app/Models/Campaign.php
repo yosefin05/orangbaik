@@ -101,6 +101,14 @@ class Campaign extends Model
         return $this->hasMany(Campaign_Package::class);
     }
 
+    /**
+     * Package yang boleh dipilih donatur (aktif & nominal > 0).
+     */
+    public function selectablePackages()
+    {
+        return $this->packages->filter(fn ($package) => $package->is_selectable)->values();
+    }
+
     public function urlAliases()
     {
         return $this->hasMany(Campaign_Url_Alias::class);

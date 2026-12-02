@@ -12,6 +12,11 @@ class Donasi extends Model
         return $this->belongsTo(Campaign::class);
     }
 
+    public function package()
+    {
+        return $this->belongsTo(Campaign_Package::class, 'campaign_package_id');
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -31,6 +36,7 @@ class Donasi extends Model
 
     protected $fillable = [
         'campaign_id',
+        'campaign_package_id',
         'fundraiser_id',
         'user_id',
         'nama_donatur',

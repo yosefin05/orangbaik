@@ -40,5 +40,24 @@ class Campaign_Package extends Model
         'deskripsi',
         'nominal',
         'gambar',
+        'is_active',
     ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function donasi()
+    {
+        return $this->hasMany(Donasi::class, 'campaign_package_id');
+    }
+
+    /**
+     * Package tampil/bisa dipilih bila aktif dan bernominal > 0.
+     * Baris lama (sebelum kolom is_active ada) dianggap aktif.
+     */
+    public function getIsSelectableAttribute(): bool
+    {
+        return ($this->attributes['is_active'] ?? true) && (int) $this->nominal > 0;
+    }
 }

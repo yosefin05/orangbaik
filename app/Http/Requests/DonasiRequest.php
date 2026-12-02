@@ -3,11 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Models\Campaign;
+use App\Models\Campaign_Package;
 use Illuminate\Foundation\Http\FormRequest;
 
 class DonasiRequest extends FormRequest
 {
     private ?int $resolvedMinimumDonation = null;
+
+    private ?Campaign_Package $resolvedPackage = null;
 
     /**
      * Tentukan apakah user diizinkan membuat request ini.
@@ -34,10 +37,51 @@ class DonasiRequest extends FormRequest
         // is_anonim = true jika salah satu checkbox anonymous dicentang
         $isAnonim = $this->boolean('anonymous_donor') || $this->boolean('anonymous_message');
 
+        // Package: nominal SELALU diambil dari database, bukan dari frontend.
+        // Package harus milik campaign pada URL, aktif, dan bernominal > 0.
+        $packageId = (int) $this->input('campaign_package_id', 0);
+        if ($packageId > 0) {
+            $package = $this->resolvePackage($packageId);
+
+            if ($package) {
+                $effectiveNominal = (int) $package->nominal;
+                $this->merge(['nominal_lainnya' => null]);
+            } else {
+                // Memicu error validasi pada rules() (exists gagal).
+                $this->merge(['campaign_package_id' => -1]);
+            }
+        } else {
+            $this->merge(['campaign_package_id' => null]);
+        }
+
         $this->merge([
             'nominal'   => $effectiveNominal > 0 ? $effectiveNominal : null,
             'is_anonim' => $isAnonim,
         ]);
+    }
+
+    public function package(): ?Campaign_Package
+    {
+        return $this->resolvedPackage;
+    }
+
+    private function resolvePackage(int $packageId): ?Campaign_Package
+    {
+        $campaignId = Campaign::query()
+            ->where('slug', $this->route('slug'))
+            ->orWhere('custom_slug', $this->route('slug'))
+            ->value('id');
+
+        if (!$campaignId) {
+            return null;
+        }
+
+        $package = Campaign_Package::query()
+            ->where('id', $packageId)
+            ->where('campaign_id', $campaignId)
+            ->first();
+
+        return $this->resolvedPackage = ($package && $package->is_selectable) ? $package : null;
     }
 
     /**
@@ -49,6 +93,7 @@ class DonasiRequest extends FormRequest
 
         return [
             'payment_channel_id' => 'required|integer|exists:payment_channels,id',
+            'campaign_package_id' => 'nullable|integer|min:1',
             'nominal'            => 'required|integer|min:' . $minDonasi,
             'nominal_lainnya'    => 'nullable|integer|min:' . $minDonasi,
             'nama_donatur'       => 'nullable|string|max:100',
@@ -69,6 +114,7 @@ class DonasiRequest extends FormRequest
         return [
             'payment_channel_id.required' => 'Silakan pilih metode pembayaran.',
             'payment_channel_id.exists'   => 'Metode pembayaran tidak valid.',
+            'campaign_package_id.min'     => 'Package yang dipilih tidak tersedia. Silakan pilih ulang.',
             'nominal.required'            => 'Silakan masukkan nominal donasi.',
             'nominal.min'                 => 'Minimal donasi ' . $minimumLabel . '.',
             'nominal_lainnya.min'         => 'Minimal donasi ' . $minimumLabel . '.',

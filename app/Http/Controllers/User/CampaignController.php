@@ -685,6 +685,10 @@ class CampaignController extends Controller
                             'nominal' => $packageData['nominal'],
                         ];
 
+                        if (\Schema::hasColumn('campaign_package', 'is_active')) {
+                            $updateData['is_active'] = true;
+                        }
+
                         // Replace package image hanya ketika ada image baru
                         if ($imagePath) {
                             $oldPackageImage = $package->gambar;

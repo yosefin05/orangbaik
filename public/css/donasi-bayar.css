@@ -376,7 +376,7 @@
     justify-content: center;
     min-height: var(--control-h);
     padding: 0 var(--space-2);
-    border: 0,5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--bg);
     text-align: center;
@@ -420,6 +420,91 @@
 }
 
 .amount-chip:has(input:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ---------- PACKAGE DONASI ---------- */
+.package-list {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.package-card {
+    position: relative;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.package-card input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.package-card-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+}
+
+.package-card-image,
+.package-card-emoji {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+}
+
+.package-card-image { object-fit: cover; }
+
+.package-card-emoji {
+    display: grid;
+    place-items: center;
+    font-size: var(--fs-lg);
+}
+
+.package-card-text { display: grid; gap: var(--space-1); min-width: 0; }
+
+.package-card-text strong {
+    color: var(--text-dark);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    overflow-wrap: anywhere;
+}
+
+.package-card-text small {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+}
+
+.package-card-price {
+    color: var(--text-dark);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+}
+
+.package-card:hover { border-color: var(--primary); }
+
+.package-card:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.package-card:has(input:checked) .package-card-price { color: var(--primary); }
+
+.package-card:has(input:focus-visible) {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }

@@ -194,6 +194,7 @@ class DonasiController extends Controller
         try {
             $donasi = Donasi::create([
                 'campaign_id'  => $campaign->id,
+                'campaign_package_id' => $request->package()?->id,
                 'fundraiser_id'=> $fundraiserId,
                 'user_id'      => auth()->id(),
                 'nama_donatur' => $namaDonatur,
