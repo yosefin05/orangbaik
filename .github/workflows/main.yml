@@ -80,6 +80,12 @@ jobs:
             PREVIOUS_COMMIT="$(git rev-parse HEAD)"
             BUILD_SWAPPED=0
             REPAIR_CREATED=0
+            LOG_OFFSET=""
+            DEPLOY_STARTED_AT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            DEPLOY_STARTED_LOCAL="$(date '+%Y-%m-%d %H:%M:%S %z')"
+            HEALTH_MAX_ATTEMPTS=5
+            HEALTH_RETRY_DELAY=5
+            HEALTH_REQUEST_TIMEOUT=20
 
             if [ ! -f "$BUILD_STAGE/manifest.json" ]; then
               echo "Frontend build artifact is missing; refusing deployment."
@@ -99,21 +105,58 @@ jobs:
             }
             $action = (string) ($_POST['action'] ?? 'clear');
             header('Content-Type: application/json');
+            $logPath = dirname(__DIR__) . '/storage/logs/laravel.log';
+            if ($action === 'mark') {
+                // Baseline taken before the first request of this deployment:
+                // only log bytes appended after this offset belong to it.
+                clearstatcache(true, $logPath);
+                echo json_encode(['log_size' => is_file($logPath) ? (int) filesize($logPath) : 0], JSON_THROW_ON_ERROR);
+                exit;
+            }
             if ($action === 'diagnose') {
-                $logPath = dirname(__DIR__) . '/storage/logs/laravel.log';
-                $summary = 'No readable Laravel log or no recent ERROR entry.';
+                $offsetRaw = (string) ($_POST['offset'] ?? '');
+                $verified = ctype_digit($offsetRaw);
+                $offset = $verified ? (int) $offsetRaw : 0;
+                $result = [
+                    'baseline_verified' => $verified,
+                    'error_time' => null,
+                    'last_error_summary' => 'Laravel log is not readable.',
+                ];
                 if (is_readable($logPath)) {
-                    $lines = file($logPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-                    foreach (array_reverse($lines ?: []) as $line) {
-                        if (preg_match('/\\.(?:ERROR|CRITICAL):\\s*([^\\r\\n]+)/', $line, $match)) {
-                            $summary = preg_replace('/\\s*\\{.*$/', '', $match[1]);
-                            $summary = preg_replace('/(password|token|secret|api[_-]?key)\\s*[:=]\\s*[^, ]+/i', '$1=[redacted]', $summary);
-                            $summary = substr($summary, 0, 240);
+                    clearstatcache(true, $logPath);
+                    $size = (int) filesize($logPath);
+                    if ($verified && $size < $offset) {
+                        $offset = 0; // log was rotated or truncated: the whole file is new
+                    }
+                    $length = $size - $offset;
+                    if ($length > 2097152) {
+                        $offset = $size - 2097152;
+                        $length = 2097152;
+                    }
+                    $chunk = '';
+                    if ($length > 0 && ($handle = fopen($logPath, 'rb')) !== false) {
+                        fseek($handle, $offset);
+                        $chunk = (string) fread($handle, $length);
+                        fclose($handle);
+                    }
+                    $result['new_log_bytes'] = $verified ? $length : null;
+                    $result['last_error_summary'] = $verified
+                        ? 'No new ERROR/CRITICAL entry in laravel.log since this deployment started; older entries were ignored.'
+                        : 'No ERROR/CRITICAL entry found in laravel.log.';
+                    foreach (array_reverse(preg_split('/\r?\n/', $chunk, -1, PREG_SPLIT_NO_EMPTY) ?: []) as $line) {
+                        if (preg_match('/^\[([^\]]+)\]\s+\S*?\.(?:ERROR|CRITICAL|ALERT|EMERGENCY):\s*([^\r\n]+)/', $line, $match)) {
+                            $summary = preg_replace('/\s*\{.*$/', '', $match[2]);
+                            $summary = preg_replace('/(password|token|secret|api[_-]?key)\s*[:=]\s*[^, ]+/i', '$1=[redacted]', $summary);
+                            $result['error_time'] = $match[1];
+                            $result['last_error_summary'] = substr($summary, 0, 240);
+                            if (!$verified) {
+                                $result['note'] = 'Log baseline unavailable: this entry may predate the deployment; compare error_time with the deployment start time.';
+                            }
                             break;
                         }
                     }
                 }
-                echo json_encode(['last_error_summary' => $summary], JSON_THROW_ON_ERROR);
+                echo json_encode($result, JSON_THROW_ON_ERROR);
                 exit;
             }
             $cacheDir = dirname(__DIR__) . '/bootstrap/cache';
@@ -131,6 +174,11 @@ jobs:
             PHP
               sed -i "s/__REPAIR_TOKEN__/$REPAIR_TOKEN/" "$REPAIR_SCRIPT"
               chmod 0644 "$REPAIR_SCRIPT"
+              if [ -z "$LOG_OFFSET" ]; then
+                MARK_RESPONSE="$(curl --silent --show-error --max-time 30 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=mark" "https://staging.orangbaik.id/$REPAIR_NAME" || true)"
+                LOG_OFFSET="$(printf '%s' "$MARK_RESPONSE" | php -r '$d = json_decode((string) stream_get_contents(STDIN), true); echo (is_array($d) && isset($d["log_size"])) ? (int) $d["log_size"] : "";' 2>/dev/null || true)"
+                echo "Laravel log baseline offset: ${LOG_OFFSET:-unavailable}"
+              fi
               RESPONSE="$(curl --fail --silent --show-error --max-time 30 -X POST --data-urlencode "token=$REPAIR_TOKEN" "https://staging.orangbaik.id/$REPAIR_NAME")"
               echo "Laravel cache repair response: $RESPONSE"
               case "$RESPONSE" in
@@ -156,7 +204,7 @@ jobs:
               fi
               if [ "$REPAIR_CREATED" -eq 1 ]; then rm -f "$REPAIR_SCRIPT" || true; fi
               rm -rf "$BUILD_STAGE" || true
-              rm -f "$COMPOSER_PHAR" || true
+              rm -f "$COMPOSER_PHAR" /tmp/orangbaik-up-response /tmp/orangbaik-home-response || true
               exit "$status"
             }
             trap rollback_on_failure EXIT
@@ -184,27 +232,50 @@ jobs:
 
             clear_laravel_runtime_cache
 
+            print_laravel_diagnosis() {
+              echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
+              DIAGNOSTIC="$(curl --fail --silent --show-error --max-time 30 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=diagnose" --data-urlencode "offset=$LOG_OFFSET" "https://staging.orangbaik.id/$REPAIR_NAME" || true)"
+              echo "Laravel error diagnosis (only entries written after deployment start): $DIAGNOSTIC"
+            }
+
+            # Retry an endpoint until it returns HTTP 200 (no redirects followed).
+            check_endpoint() {
+              label="$1"
+              url="$2"
+              body="$3"
+              attempt=1
+              code="000"
+              rm -f "$body"
+              while [ "$attempt" -le "$HEALTH_MAX_ATTEMPTS" ]; do
+                code="$(curl --silent --show-error --max-time "$HEALTH_REQUEST_TIMEOUT" -o "$body" -w '%{http_code}' "$url" || true)"
+                [ -n "$code" ] || code="000"
+                echo "$label attempt $attempt/$HEALTH_MAX_ATTEMPTS: HTTP $code"
+                if [ "$code" = "200" ]; then
+                  return 0
+                fi
+                if [ "$attempt" -lt "$HEALTH_MAX_ATTEMPTS" ]; then
+                  sleep "$HEALTH_RETRY_DELAY"
+                fi
+                attempt=$((attempt + 1))
+              done
+              echo "$label failed after $HEALTH_MAX_ATTEMPTS attempts; last HTTP status: $code"
+              echo "$label response preview: $(head -c 400 "$body" 2>/dev/null | tr '\n' ' ' || true)"
+              return 1
+            }
+
             # First request rebuilds Laravel package manifests as the web user;
             # verify both the framework health endpoint and the actual homepage.
-            UP_STATUS="$(curl --silent --show-error --max-time 45 -o /tmp/orangbaik-up-response -w '%{http_code}' https://staging.orangbaik.id/up || true)"
-            echo "Staging health endpoint HTTP status: $UP_STATUS"
-            if [ "$UP_STATUS" != "200" ]; then
-              DIAGNOSTIC="$(curl --fail --silent --show-error --max-time 30 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=diagnose" "https://staging.orangbaik.id/$REPAIR_NAME" || true)"
-              echo "Laravel error summary: $DIAGNOSTIC"
-              echo "Health response preview: $(head -c 400 /tmp/orangbaik-up-response 2>/dev/null | tr '\\n' ' ' || true)"
+            if ! check_endpoint "Staging health endpoint /up" "https://staging.orangbaik.id/up" /tmp/orangbaik-up-response; then
+              print_laravel_diagnosis
               exit 1
             fi
 
-            HOME_STATUS="$(curl --silent --show-error --max-time 45 -o /tmp/orangbaik-home-response -w '%{http_code}' https://staging.orangbaik.id/ || true)"
-            echo "Staging homepage HTTP status: $HOME_STATUS"
-            if [ "$HOME_STATUS" != "200" ]; then
-              DIAGNOSTIC="$(curl --fail --silent --show-error --max-time 30 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=diagnose" "https://staging.orangbaik.id/$REPAIR_NAME" || true)"
-              echo "Laravel error summary: $DIAGNOSTIC"
-              echo "Homepage response preview: $(head -c 400 /tmp/orangbaik-home-response 2>/dev/null | tr '\\n' ' ' || true)"
+            if ! check_endpoint "Staging homepage /" "https://staging.orangbaik.id/" /tmp/orangbaik-home-response; then
+              print_laravel_diagnosis
               exit 1
             fi
 
             trap - EXIT
             rm -rf "$BUILD_STAGE" "$PREVIOUS_BUILD" || true
-            rm -f "$COMPOSER_PHAR" "$REPAIR_SCRIPT" || true
+            rm -f "$COMPOSER_PHAR" "$REPAIR_SCRIPT" /tmp/orangbaik-up-response /tmp/orangbaik-home-response || true
             echo "Staging deployed and health endpoint plus homepage returned HTTP success at $DEPLOYED_COMMIT"
