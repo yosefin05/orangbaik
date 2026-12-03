@@ -61,6 +61,7 @@ class PreLaunchHardeningTest extends TestCase
             'tanggal_berakhir'   => now()->addDays(30),
             'target_donasi'      => 10000000,
             'minimal_donasi'     => 10000,
+            'enable_custom_nominal' => true,
             'is_active'          => true,
             'campaign_type'      => 'regular',
             'approval_status'    => 'approved',

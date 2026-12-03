@@ -7,7 +7,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-bayar.css') }}?v=16">
+    <link rel="stylesheet" href="{{ asset('css/donasi-bayar.css') }}?v=17">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -106,7 +106,10 @@
                                                 <small>{{ \Illuminate\Support\Str::limit($package->deskripsi, 90) }}</small>
                                             @endif
                                         </span>
-                                        <span class="package-card-price">Rp {{ number_format($package->nominal, 0, ',', '.') }}</span>
+                                        <span class="package-card-price-wrap">
+                                            <strong class="package-card-price">Rp {{ number_format($package->nominal, 0, ',', '.') }}</strong>
+                                            <small class="package-card-select"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pilih paket</small>
+                                        </span>
                                     </span>
                                 </label>
                             @endforeach
@@ -122,7 +125,25 @@
                         </div>
                     @endif
 
-                    @if ($selectablePackages->isEmpty())
+                    @if ($campaign->enable_quantity && $selectablePackages->isNotEmpty())
+                        <div class="package-quantity-control" id="packageQuantityControl">
+                            <div>
+                                <strong>Jumlah package</strong>
+                                <small>Atur jumlah paket yang ingin didonasikan</small>
+                            </div>
+                            <div class="quantity-stepper">
+                                <button type="button" id="quantityMinus" aria-label="Kurangi jumlah"><i class="bi bi-dash"></i></button>
+                                <input type="number" name="package_quantity" id="package_quantity"
+                                    min="1" max="99" step="1"
+                                    value="{{ old('package_quantity', $campaign->default_quantity ?: 1) }}"
+                                    inputmode="numeric" aria-label="Jumlah package">
+                                <button type="button" id="quantityPlus" aria-label="Tambah jumlah"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div id="error-package_quantity" class="error-text" role="alert" style="display:none;"></div>
+                    @endif
+
+                    @if ($campaign->enable_custom_nominal)
                     <label class="custom-amount-label" for="nominal_lainnya">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i> Atau masukkan nominal lainnya
                     </label>
@@ -295,17 +316,16 @@
                             </select>
                             <div id="error-sapaan" class="error-text" role="alert" style="display:none;"></div>
                         </div>
-                        <div>
-                            <label for="nama_donatur" class="field-label">Nama Lengkap</label>
+                        <div class="donor-name-field" @if(!$campaign->enable_nama_donatur) hidden @endif>
+                            <label for="nama_donatur" class="field-label">Nama Pekurban / Donatur</label>
                             <input
                                 class="field-input"
                                 type="text"
                                 name="nama_donatur"
                                 id="nama_donatur"
                                 autocomplete="name"
-                                placeholder="Masukkan Nama Lengkap"
+                                placeholder="Masukkan Nama Pekurban / Donatur"
                                 value="{{ old('nama_donatur', auth()->check() ? auth()->user()->name : '') }}"
-                                {{ auth()->check() ? 'readonly' : '' }}
                             >
                             <div id="error-nama_donatur" class="error-text" role="alert" style="display:none;"></div>
                         </div>
@@ -379,6 +399,10 @@
                             <span>Nominal Donasi</span>
                             <strong id="summary-nominal">Rp0</strong>
                         </div>
+                        <div class="summary-row" id="summary-quantity-row" hidden>
+                            <span>Jumlah Package</span>
+                            <strong id="summary-quantity">1</strong>
+                        </div>
                         <div class="summary-row">
                             <span>Metode Pembayaran</span>
                             <strong id="summary-metode">Belum dipilih</strong>
@@ -448,6 +472,10 @@
         const nominalRadios = document.querySelectorAll('input[name="nominal"]');
         const nominalLainnya = document.getElementById('nominal_lainnya');
         const packageInput = document.getElementById('campaign_package_id');
+        const quantityInput = document.getElementById('package_quantity');
+        const quantityControl = document.getElementById('packageQuantityControl');
+        const quantitySummaryRow = document.getElementById('summary-quantity-row');
+        const quantitySummary = document.getElementById('summary-quantity');
         const channelRadios = document.querySelectorAll('input[name="payment_channel_id"]');
         const channelGroups = document.querySelectorAll('.channel-group');
         const charCounter = document.getElementById('charCount');
@@ -483,13 +511,35 @@
             return selectedRadio ? (parseInt(selectedRadio.value, 10) || 0) : 0;
         }
 
+        function getQuantity() {
+            const selectedRadio = document.querySelector('input[name="nominal"]:checked');
+            if (!quantityInput || !selectedRadio?.dataset.packageId) return 1;
+            const value = parseInt(quantityInput.value, 10) || 1;
+            return Math.max(1, Math.min(99, value));
+        }
+
+        function getTotalNominal() {
+            return getNominal() * getQuantity();
+        }
+
+        function updatePackageQuantityUI() {
+            const selectedRadio = document.querySelector('input[name="nominal"]:checked');
+            const packageSelected = Boolean(selectedRadio?.dataset.packageId);
+            if (quantityControl) quantityControl.hidden = !packageSelected;
+            if (quantitySummaryRow) quantitySummaryRow.hidden = !packageSelected || !quantityInput;
+            if (quantitySummary) quantitySummary.textContent = String(getQuantity());
+        }
+
         if (nominalLainnya) nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
+        if (getRawCustomNominal() > 0) nominalRadios.forEach(function (radio) { radio.checked = false; });
+        if (quantityInput) quantityInput.value = String(getQuantity());
 
         function updateTotal() {
-            const formatted = 'Rp ' + getNominal().toLocaleString('id-ID');
+            const formatted = 'Rp ' + getTotalNominal().toLocaleString('id-ID');
             totalEl.textContent = formatted;
             ctaTotalEl.textContent = formatted;
             summaryNominalEl.textContent = formatted;
+            updatePackageQuantityUI();
         }
 
         function updateMetodeSummary() {
@@ -532,6 +582,7 @@
             if (!packageInput) return;
             const checked = document.querySelector('input[name="nominal"]:checked');
             packageInput.value = checked && checked.dataset.packageId ? checked.dataset.packageId : '';
+            updatePackageQuantityUI();
         }
 
         nominalRadios.forEach(function (radio) {
@@ -541,6 +592,26 @@
                 updateTotal();
             });
         });
+
+        if (quantityInput) {
+            const minusButton = document.getElementById('quantityMinus');
+            const plusButton = document.getElementById('quantityPlus');
+
+            function setQuantity(value) {
+                quantityInput.value = String(Math.max(1, Math.min(99, parseInt(value, 10) || 1)));
+                updateTotal();
+            }
+
+            minusButton?.addEventListener('click', function () {
+                setQuantity(getQuantity() - 1);
+            });
+            plusButton?.addEventListener('click', function () {
+                setQuantity(getQuantity() + 1);
+            });
+            quantityInput.addEventListener('change', function () {
+                setQuantity(this.value);
+            });
+        }
 
         nominalLainnya?.addEventListener('input', function () {
             const currentValue = this.value;
@@ -569,6 +640,7 @@
         }
         textarea.addEventListener('input', updateCharCount);
 
+        syncPackageId();
         updateMetodeSummary();
         updateGroupSelectedLabels();
         updateTotal();
@@ -656,7 +728,7 @@
                 el.textContent = '';
             });
 
-            if (!validateNominal(getNominal())) return;
+            if (!validateNominal(getTotalNominal())) return;
 
             const noHpInput = document.getElementById('no_hp');
             if (!noHpInput.value.trim()) {

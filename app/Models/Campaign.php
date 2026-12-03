@@ -24,6 +24,7 @@ class Campaign extends Model
         'verified_by',
         'verified_at',
         'enable_quantity',
+        'default_quantity',
         'enable_nama_donatur',
         'enable_custom_nominal',
         'campaign_type',
@@ -39,6 +40,7 @@ class Campaign extends Model
         'approved_at' => 'datetime',
         'tanggal_mulai' => 'datetime',
         'tanggal_berakhir' => 'datetime',
+        'default_quantity' => 'integer',
     ];
 
     // ============================================================

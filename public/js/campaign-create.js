@@ -254,67 +254,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // === PACKAGE FEATURES ===
     function renderPackageFeature() {
-        const quantityChecked = toggleQuantity?.checked || false;
-        const donaturChecked = toggleDonatur?.checked || false;
-        const nominalChecked = toggleNominal?.checked || false;
-
+        // Feature toggles apply to the whole campaign and are rendered at checkout.
+        // Do not inject per-package inputs that the backend does not persist.
         document.querySelectorAll(".package-extra-feature").forEach(function (feature) {
             feature.innerHTML = "";
-
-            if (donaturChecked) {
-                feature.insertAdjacentHTML(
-                    "beforeend",
-                    `
-                    <div class="campaign-field compact">
-                        <label>Nama Pekurban</label>
-                        <div class="campaign-input-wrap">
-                            <input type="text" placeholder="Masukkan Nama Pekurban" name="donatur_name">
-                            <i class="bi bi-pencil-fill"></i>
-                        </div>
-                    </div>
-                `
-                );
-            }
-
-            let html = '<div class="package-price-row">';
-
-            if (nominalChecked) {
-                html += `
-                    <div class="campaign-field compact custom-nominal">
-                        <label>Nominal Lainnya</label>
-                        <div class="campaign-money-wrap">
-                            <span>Rp</span>
-                            <input type="text" placeholder="0" inputmode="numeric" data-money name="custom_nominal">
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (quantityChecked) {
-                html += `
-                    <div class="package-quantity">
-                        <label>Jumlah</label>
-                        <div class="feature-counter">
-                            <button type="button" class="minus" onclick="this.nextElementSibling.textContent = Math.max(1, parseInt(this.nextElementSibling.textContent) - 1)">
-                                <i class="bi bi-dash"></i>
-                            </button>
-                            <span>1</span>
-                            <button type="button" class="plus" onclick="this.previousElementSibling.textContent = parseInt(this.previousElementSibling.textContent) + 1">
-                                <i class="bi bi-plus"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            html += "</div>";
-            feature.insertAdjacentHTML("beforeend", html);
-        });
-
-        document.querySelectorAll("[data-money]").forEach(function (input) {
-            input.addEventListener("input", function () {
-                formatMoneyInput(input);
-            });
         });
     }
 
@@ -322,6 +265,44 @@ document.addEventListener("DOMContentLoaded", function () {
     if (toggleQuantity) toggleQuantity.addEventListener("change", renderPackageFeature);
     if (toggleDonatur) toggleDonatur.addEventListener("change", renderPackageFeature);
     if (toggleNominal) toggleNominal.addEventListener("change", renderPackageFeature);
+
+    // Persist the default package quantity selected by the campaign owner.
+    const campaignQuantityCounter = document.querySelector(".feature-row .feature-counter");
+    if (campaignQuantityCounter && toggleQuantity) {
+        const minusButton = campaignQuantityCounter.querySelector(".minus");
+        const plusButton = campaignQuantityCounter.querySelector(".plus");
+        const quantityLabel = campaignQuantityCounter.querySelector(".qty");
+        let quantityInput = campaignQuantityCounter.querySelector('input[name="default_quantity"]');
+
+        if (!quantityInput) {
+            quantityInput = document.createElement("input");
+            quantityInput.type = "hidden";
+            quantityInput.name = "default_quantity";
+            campaignQuantityCounter.appendChild(quantityInput);
+        }
+
+        function setDefaultQuantity(value) {
+            const quantity = Math.max(1, Math.min(99, parseInt(value, 10) || 1));
+            quantityLabel.textContent = String(quantity);
+            quantityInput.value = String(quantity);
+        }
+
+        minusButton?.addEventListener("click", function () {
+            if (toggleQuantity.checked) setDefaultQuantity(Number(quantityLabel.textContent) - 1);
+        });
+        plusButton?.addEventListener("click", function () {
+            if (toggleQuantity.checked) setDefaultQuantity(Number(quantityLabel.textContent) + 1);
+        });
+        toggleQuantity.addEventListener("change", function () {
+            minusButton.disabled = !this.checked;
+            plusButton.disabled = !this.checked;
+            if (!this.checked) setDefaultQuantity(1);
+        });
+
+        setDefaultQuantity(quantityLabel.textContent);
+        minusButton.disabled = !toggleQuantity.checked;
+        plusButton.disabled = !toggleQuantity.checked;
+    }
 
     // === ADD PACKAGE ===
     if (addPackageButton && packageList) {
