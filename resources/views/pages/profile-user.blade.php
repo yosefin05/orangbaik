@@ -34,15 +34,14 @@
         $jumlahDonasi = $donasiSettlement->count();
 
         // Statistik sebagai fundraiser dihitung terpisah dari donasi pribadi.
-        $fundraiserDonations = Donasi::whereHas('fundraiser', function ($q) use ($user) {
+        $fundraiserDonationsQuery = Donasi::whereHas('fundraiser', function ($q) use ($user) {
                 $q->where('user_id', $user->id);
             })
             ->whereHas('pembayaran', function ($q) {
                 $q->where('transaction_status', 'settlement');
-            })
-            ->get();
+            });
 
-        $totalDonasiFundraiser = $fundraiserDonations->sum('nominal');
+        $totalDonasiFundraiser = (clone $fundraiserDonationsQuery)->sum('nominal');
         $jumlahCampaignFundraiser = Campaign_Fundraiser::where('user_id', $user->id)
             ->where('status', 'active')
             ->distinct('campaign_id')
