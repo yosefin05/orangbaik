@@ -7,7 +7,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-bayar.css') }}?v=16">
+    <link rel="stylesheet" href="{{ asset('css/donasi-bayar.css') }}?v=17">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -106,7 +106,10 @@
                                                 <small>{{ \Illuminate\Support\Str::limit($package->deskripsi, 90) }}</small>
                                             @endif
                                         </span>
-                                        <span class="package-card-price">Rp {{ number_format($package->nominal, 0, ',', '.') }}</span>
+                                        <span class="package-card-price-wrap">
+                                            <strong class="package-card-price">Rp {{ number_format($package->nominal, 0, ',', '.') }}</strong>
+                                            <small class="package-card-select"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pilih paket</small>
+                                        </span>
                                     </span>
                                 </label>
                             @endforeach
@@ -122,7 +125,25 @@
                         </div>
                     @endif
 
-                    @if ($selectablePackages->isEmpty())
+                    @if ($campaign->enable_quantity && $selectablePackages->isNotEmpty())
+                        <div class="package-quantity-control" id="packageQuantityControl">
+                            <div>
+                                <strong>Jumlah package</strong>
+                                <small>Atur jumlah paket yang ingin didonasikan</small>
+                            </div>
+                            <div class="quantity-stepper">
+                                <button type="button" id="quantityMinus" aria-label="Kurangi jumlah"><i class="bi bi-dash"></i></button>
+                                <input type="number" name="package_quantity" id="package_quantity"
+                                    min="1" max="99" step="1"
+                                    value="{{ old('package_quantity', $campaign->default_quantity ?: 1) }}"
+                                    inputmode="numeric" aria-label="Jumlah package">
+                                <button type="button" id="quantityPlus" aria-label="Tambah jumlah"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div id="error-package_quantity" class="error-text" role="alert" style="display:none;"></div>
+                    @endif
+
+                    @if ($campaign->enable_custom_nominal)
                     <label class="custom-amount-label" for="nominal_lainnya">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i> Atau masukkan nominal lainnya
                     </label>
@@ -295,7 +316,7 @@
                             </select>
                             <div id="error-sapaan" class="error-text" role="alert" style="display:none;"></div>
                         </div>
-                        <div>
+                        <div class="donor-name-field" @if(!$campaign->enable_nama_donatur) hidden @endif>
                             <label for="nama_donatur" class="field-label">Nama Lengkap</label>
                             <input
                                 class="field-input"
@@ -378,6 +399,10 @@
                         <div class="summary-row">
                             <span>Nominal Donasi</span>
                             <strong id="summary-nominal">Rp0</strong>
+                        </div>
+                        <div class="summary-row" id="summary-quantity-row" hidden>
+                            <span>Jumlah Package</span>
+                            <strong id="summary-quantity">1</strong>
                         </div>
                         <div class="summary-row">
                             <span>Metode Pembayaran</span>
