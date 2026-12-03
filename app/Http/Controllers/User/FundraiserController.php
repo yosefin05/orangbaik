@@ -32,11 +32,8 @@ class FundraiserController extends Controller
             return back()->with('error', 'Anda sudah menjadi fundraiser untuk campaign ini.');
         }
 
-        // Cek apakah user punya penggalang_dana
-        $penggalang = Auth::user()->penggalangDana;
-        if (!$penggalang) {
-            return back()->with('error', 'Anda harus memiliki profil penggalang dana terlebih dahulu.');
-        }
+        // Fundraiser adalah peran/partisipasi yang berdiri sendiri.
+        // Tidak mensyaratkan akun memiliki profil Penggalang Dana.
 
         // Generate referral code yang unik
         $referralCode = 'REF-' . strtoupper(Str::random(8));
