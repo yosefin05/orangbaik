@@ -20,8 +20,10 @@
         $penggalangStatus = $penggalang?->status;
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
-        // Data donasi pengguna (hanya status settlement)
+        // Statistik donasi pribadi (hanya transaksi settlement).
         use App\Models\Donasi;
+        use App\Models\Campaign_Fundraiser;
+
         $donasiSettlement = Donasi::where('user_id', $user->id)
             ->whereHas('pembayaran', function ($q) {
                 $q->where('transaction_status', 'settlement');
@@ -30,6 +32,21 @@
 
         $totalDonasi = $donasiSettlement->sum('nominal');
         $jumlahDonasi = $donasiSettlement->count();
+
+        // Statistik sebagai fundraiser dihitung terpisah dari donasi pribadi.
+        $fundraiserDonations = Donasi::whereHas('fundraiser', function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })
+            ->whereHas('pembayaran', function ($q) {
+                $q->where('transaction_status', 'settlement');
+            })
+            ->get();
+
+        $totalDonasiFundraiser = $fundraiserDonations->sum('nominal');
+        $jumlahCampaignFundraiser = Campaign_Fundraiser::where('user_id', $user->id)
+            ->where('status', 'active')
+            ->distinct('campaign_id')
+            ->count('campaign_id');
 
     @endphp
 
@@ -67,6 +84,14 @@
                         <div class="profile-stat-item">
                             <span>Jumlah Donasi</span>
                             <strong>{{ number_format($jumlahDonasi ?? 0, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="profile-stat-item">
+                            <span>Total Donasi Didapatkan sebagai Fundraiser</span>
+                            <strong>Rp{{ number_format($totalDonasiFundraiser ?? 0, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="profile-stat-item">
+                            <span>Campaign yang Diikuti sebagai Fundraiser</span>
+                            <strong>{{ number_format($jumlahCampaignFundraiser ?? 0, 0, ',', '.') }}</strong>
                         </div>
                     </div>
 
