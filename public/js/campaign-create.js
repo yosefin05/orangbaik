@@ -129,7 +129,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // === PACKAGE MANAGEMENT ===
-    let packageIndex = 1;
+    // Continue from the highest existing index so adding packages on the
+    // edit page never overwrites an already-rendered package input.
+    const existingPackageIndexes = Array.from(
+        packageList?.querySelectorAll('[name^="packages["]') || []
+    )
+        .map((input) => Number(input.name.match(/^packages\[(\d+)\]/)?.[1]))
+        .filter(Number.isInteger);
+    let packageIndex = existingPackageIndexes.length
+        ? Math.max(...existingPackageIndexes) + 1
+        : 0;
 
     function refreshPackageTitle() {
         const items = packageList.querySelectorAll("[data-package-item]");
