@@ -483,21 +483,34 @@
 
 .package-card-body {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    min-height: 104px;
     padding: var(--space-3) var(--space-4);
 }
 
 .package-card-image,
 .package-card-emoji {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-sm);
+    width: 76px;
+    height: 76px;
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
     background: var(--bg-soft);
 }
 
-.package-card-image { object-fit: cover; }
+.package-card-image {
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+.package-card-emoji {
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+}
 
 .package-card-emoji {
     display: grid;
