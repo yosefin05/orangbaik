@@ -114,6 +114,71 @@ class CampaignPackageDonationTest extends TestCase
             ->assertSee('Rp10.000');
     }
 
+    public function test_checkout_renders_enabled_quantity_and_custom_nominal_features_with_packages(): void
+    {
+        $this->campaign->update([
+            'enable_quantity' => true,
+            'enable_custom_nominal' => true,
+        ]);
+        $this->package($this->campaign, 50000, ['judul' => 'Paket Berbagi']);
+
+        $this->get(route('donasi.create', $this->campaign->slug))
+            ->assertOk()
+            ->assertSee('id="package_quantity"', false)
+            ->assertSee('id="nominal_lainnya"', false)
+            ->assertSee('Paket Berbagi');
+    }
+
+    public function test_checkout_hides_custom_nominal_when_campaign_feature_is_disabled(): void
+    {
+        $this->campaign->update(['enable_custom_nominal' => false]);
+        $this->package($this->campaign, 50000);
+
+        $this->get(route('donasi.create', $this->campaign->slug))
+            ->assertOk()
+            ->assertDontSee('id="nominal_lainnya"', false);
+    }
+
+    public function test_package_quantity_multiplies_database_price_and_is_persisted(): void
+    {
+        $this->campaign->update([
+            'enable_quantity' => true,
+            'default_quantity' => 1,
+        ]);
+        $package = $this->package($this->campaign, 50000);
+
+        $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
+            'campaign_package_id' => $package->id,
+            'package_quantity' => 3,
+            'nominal' => 50000,
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('donasi', [
+            'campaign_id' => $this->campaign->id,
+            'campaign_package_id' => $package->id,
+            'package_quantity' => 3,
+            'nominal' => 150000,
+        ]);
+    }
+
+    public function test_custom_nominal_can_be_used_alongside_packages_when_enabled(): void
+    {
+        $this->campaign->update(['enable_custom_nominal' => true]);
+        $this->package($this->campaign, 50000);
+
+        $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
+            'nominal' => 10000,
+            'nominal_lainnya' => 125000,
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('donasi', [
+            'campaign_id' => $this->campaign->id,
+            'campaign_package_id' => null,
+            'package_quantity' => 1,
+            'nominal' => 125000,
+        ]);
+    }
+
     public function test_package_nominal_comes_from_database_not_from_frontend(): void
     {
         $package = $this->package($this->campaign, 50000);
@@ -161,6 +226,7 @@ class CampaignPackageDonationTest extends TestCase
 
     public function test_regular_donation_without_package_is_unaffected(): void
     {
+        $this->campaign->update(['enable_custom_nominal' => true]);
         $this->package($this->campaign, 50000);
 
         $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
