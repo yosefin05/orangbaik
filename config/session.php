@@ -32,7 +32,7 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    'lifetime' => max(720, (int) env('SESSION_LIFETIME', 720)), // Keep users signed in through a normal workday.
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
