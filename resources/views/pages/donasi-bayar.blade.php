@@ -473,6 +473,10 @@
         const nominalRadios = document.querySelectorAll('input[name="nominal"]');
         const nominalLainnya = document.getElementById('nominal_lainnya');
         const packageInput = document.getElementById('campaign_package_id');
+        const quantityInput = document.getElementById('package_quantity');
+        const quantityControl = document.getElementById('packageQuantityControl');
+        const quantitySummaryRow = document.getElementById('summary-quantity-row');
+        const quantitySummary = document.getElementById('summary-quantity');
         const channelRadios = document.querySelectorAll('input[name="payment_channel_id"]');
         const channelGroups = document.querySelectorAll('.channel-group');
         const charCounter = document.getElementById('charCount');
@@ -508,13 +512,33 @@
             return selectedRadio ? (parseInt(selectedRadio.value, 10) || 0) : 0;
         }
 
+        function getQuantity() {
+            const selectedRadio = document.querySelector('input[name="nominal"]:checked');
+            if (!quantityInput || !selectedRadio?.dataset.packageId) return 1;
+            const value = parseInt(quantityInput.value, 10) || 1;
+            return Math.max(1, Math.min(99, value));
+        }
+
+        function getTotalNominal() {
+            return getNominal() * getQuantity();
+        }
+
+        function updatePackageQuantityUI() {
+            const selectedRadio = document.querySelector('input[name="nominal"]:checked');
+            const packageSelected = Boolean(selectedRadio?.dataset.packageId);
+            if (quantityControl) quantityControl.hidden = !packageSelected;
+            if (quantitySummaryRow) quantitySummaryRow.hidden = !packageSelected || !quantityInput;
+            if (quantitySummary) quantitySummary.textContent = String(getQuantity());
+        }
+
         if (nominalLainnya) nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
 
         function updateTotal() {
-            const formatted = 'Rp ' + getNominal().toLocaleString('id-ID');
+            const formatted = 'Rp ' + getTotalNominal().toLocaleString('id-ID');
             totalEl.textContent = formatted;
             ctaTotalEl.textContent = formatted;
             summaryNominalEl.textContent = formatted;
+            updatePackageQuantityUI();
         }
 
         function updateMetodeSummary() {
@@ -557,6 +581,7 @@
             if (!packageInput) return;
             const checked = document.querySelector('input[name="nominal"]:checked');
             packageInput.value = checked && checked.dataset.packageId ? checked.dataset.packageId : '';
+            updatePackageQuantityUI();
         }
 
         nominalRadios.forEach(function (radio) {
@@ -566,6 +591,26 @@
                 updateTotal();
             });
         });
+
+        if (quantityInput) {
+            const minusButton = document.getElementById('quantityMinus');
+            const plusButton = document.getElementById('quantityPlus');
+
+            function setQuantity(value) {
+                quantityInput.value = String(Math.max(1, Math.min(99, parseInt(value, 10) || 1)));
+                updateTotal();
+            }
+
+            minusButton?.addEventListener('click', function () {
+                setQuantity(getQuantity() - 1);
+            });
+            plusButton?.addEventListener('click', function () {
+                setQuantity(getQuantity() + 1);
+            });
+            quantityInput.addEventListener('change', function () {
+                setQuantity(this.value);
+            });
+        }
 
         nominalLainnya?.addEventListener('input', function () {
             const currentValue = this.value;
@@ -594,6 +639,7 @@
         }
         textarea.addEventListener('input', updateCharCount);
 
+        syncPackageId();
         updateMetodeSummary();
         updateGroupSelectedLabels();
         updateTotal();
@@ -681,7 +727,7 @@
                 el.textContent = '';
             });
 
-            if (!validateNominal(getNominal())) return;
+            if (!validateNominal(getTotalNominal())) return;
 
             const noHpInput = document.getElementById('no_hp');
             if (!noHpInput.value.trim()) {
