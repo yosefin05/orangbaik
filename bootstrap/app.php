@@ -32,10 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 419);
             }
 
-            $fallbackRoute = $request->is('login') ? route('login') : ($request->is('register') ? route('register') : route('home'));
-
-            return redirect()->back(fallback: $fallbackRoute)
-                ->withInput($request->except('password', 'password_confirmation', '_token'))
-                ->with('error', 'Sesi Anda telah kedaluwarsa atau token keamanan tidak valid. Halaman telah diperbarui, silakan coba kembali.');
+            // Jangan tampilkan halaman error 419 atau mengarahkan pengguna ke /logout.
+            // Token yang tidak valid tidak boleh di-bypass; arahkan ke halaman aman
+            // agar pengguna dapat memuat ulang halaman dan mengirim form dengan token baru.
+            return redirect()->route('home')
+                ->with('error', 'Sesi atau token keamanan telah kedaluwarsa. Silakan buka kembali halaman dan coba lagi.');
         });
     })->create();
