@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 title.textContent = "Package " + (index + 1);
             }
             if (removeButton) {
-                removeButton.hidden = items.length === 1;
+                removeButton.hidden = false;
             }
         });
     }
@@ -156,11 +156,11 @@ document.addEventListener("DOMContentLoaded", function () {
         const removeButton = item.querySelector("[data-remove-package]");
         if (removeButton) {
             removeButton.addEventListener("click", function () {
-                if (packageList.querySelectorAll("[data-package-item]").length > 1) {
-                    item.remove();
-                    refreshPackageTitle();
-                    renderPreview();
-                }
+                // Pengguna boleh menghapus semua package, termasuk Package 1.
+                // Tanpa package, halaman donasi memakai pilihan nominal default.
+                item.remove();
+                refreshPackageTitle();
+                renderPreview();
             });
         }
 
