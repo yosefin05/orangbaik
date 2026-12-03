@@ -170,7 +170,28 @@ jobs:
                 }
             }
             if (function_exists('opcache_reset')) { @opcache_reset(); }
-            echo json_encode(['cleared' => $cleared, 'failed' => $failed], JSON_THROW_ON_ERROR);
+            $payload = ['cleared' => $cleared, 'failed' => $failed];
+            if ($failed !== []) {
+                // Read-only facts to show why PHP-FPM could not remove the manifests.
+                $posix = function_exists('posix_getpwuid') && function_exists('posix_getgrgid');
+                $describe = static function (string $path) use ($posix): string {
+                    $owner = @fileowner($path);
+                    $group = @filegroup($path);
+                    $perms = @fileperms($path);
+                    if ($owner === false || $group === false || $perms === false) { return 'unreadable'; }
+                    $ownerName = $posix ? (posix_getpwuid($owner)['name'] ?? (string) $owner) : (string) $owner;
+                    $groupName = $posix ? (posix_getgrgid($group)['name'] ?? (string) $group) : (string) $group;
+                    return sprintf('%s:%s %04o', $ownerName, $groupName, $perms & 07777);
+                };
+                $phpUser = function_exists('posix_geteuid') && $posix ? (posix_getpwuid(posix_geteuid())['name'] ?? 'unknown') : get_current_user();
+                $payload['diagnostics'] = [
+                    'php_user' => $phpUser,
+                    'cache_dir' => $describe($cacheDir),
+                    'cache_dir_writable' => is_writable($cacheDir),
+                    'failed_files' => array_combine($failed, array_map(static fn (string $n): string => $describe($cacheDir . '/' . $n), $failed)),
+                ];
+            }
+            echo json_encode($payload, JSON_THROW_ON_ERROR);
             PHP
               sed -i "s/__REPAIR_TOKEN__/$REPAIR_TOKEN/" "$REPAIR_SCRIPT"
               chmod 0644 "$REPAIR_SCRIPT"
@@ -210,7 +231,11 @@ jobs:
             trap rollback_on_failure EXIT
 
             git fetch origin main
-            git pull --ff-only origin main
+            if ! git pull --ff-only origin main; then
+              echo "git pull failed. Deploy user: $(id -un). Owner/permissions of paths git must write:"
+              stat -c '%A %U:%G %n' bootstrap bootstrap/app.php bootstrap/cache .git public 2>&1 || true
+              exit 1
+            fi
 
             EXPECTED_COMMIT="$(git rev-parse origin/main)"
             DEPLOYED_COMMIT="$(git rev-parse HEAD)"
