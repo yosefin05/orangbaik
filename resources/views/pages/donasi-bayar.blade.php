@@ -532,6 +532,7 @@
         }
 
         if (nominalLainnya) nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
+        if (getRawCustomNominal() > 0) nominalRadios.forEach(function (radio) { radio.checked = false; });
 
         function updateTotal() {
             const formatted = 'Rp ' + getTotalNominal().toLocaleString('id-ID');
