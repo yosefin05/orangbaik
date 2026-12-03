@@ -34,7 +34,6 @@ class DonasiRequest extends FormRequest
                 'package_quantity',
                 $campaign->default_quantity ?: 1
             );
-            $quantity = max(1, min(99, $quantity));
         }
         $this->resolvedPackageQuantity = $quantity;
 
@@ -48,7 +47,7 @@ class DonasiRequest extends FormRequest
 
         if ($packageId > 0) {
             if ($package) {
-                $effectiveNominal = (int) $package->nominal * $quantity;
+                $effectiveNominal = (int) $package->nominal * max(1, min(99, $quantity));
                 $this->merge(['nominal_lainnya' => null]);
             } else {
                 $this->merge(['campaign_package_id' => -1]);
