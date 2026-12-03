@@ -32,9 +32,21 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 419);
             }
 
-            // Jangan tampilkan halaman error 419 atau mengarahkan pengguna ke /logout.
-            // Token yang tidak valid tidak boleh di-bypass; arahkan ke halaman aman
-            // agar pengguna dapat memuat ulang halaman dan mengirim form dengan token baru.
+            // Logout tetap harus bisa diselesaikan meskipun sesi/token CSRF sudah
+            // kedaluwarsa. Logout hanya mengakhiri sesi saat ini; tidak membuka akses
+            // ke aksi lain dan tidak menonaktifkan proteksi CSRF untuk route lain.
+            if ($request->isMethod('POST') && $request->routeIs('logout')) {
+                \Illuminate\Support\Facades\Auth::guard('web')->logout();
+
+                if ($request->hasSession()) {
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+
+                return redirect()->route('home')
+                    ->with('success', 'Anda berhasil keluar dari akun.');
+            }
+
             return redirect()->route('home')
                 ->with('error', 'Sesi atau token keamanan telah kedaluwarsa. Silakan buka kembali halaman dan coba lagi.');
         });
