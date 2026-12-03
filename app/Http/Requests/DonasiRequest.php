@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Requests;
+namespace App\Http\Requests;
 
-use App\\Models\\Campaign;
-use App\\Models\\Campaign_Package;
-use Illuminate\\Foundation\\Http\\FormRequest;
+use App\Models\Campaign;
+use App\Models\Campaign_Package;
+use Illuminate\Foundation\Http\FormRequest;
 
 class DonasiRequest extends FormRequest
 {
