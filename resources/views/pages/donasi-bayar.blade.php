@@ -317,16 +317,15 @@
                             <div id="error-sapaan" class="error-text" role="alert" style="display:none;"></div>
                         </div>
                         <div class="donor-name-field" @if(!$campaign->enable_nama_donatur) hidden @endif>
-                            <label for="nama_donatur" class="field-label">Nama Lengkap</label>
+                            <label for="nama_donatur" class="field-label">Nama Pekurban / Donatur</label>
                             <input
                                 class="field-input"
                                 type="text"
                                 name="nama_donatur"
                                 id="nama_donatur"
                                 autocomplete="name"
-                                placeholder="Masukkan Nama Lengkap"
+                                placeholder="Masukkan Nama Pekurban / Donatur"
                                 value="{{ old('nama_donatur', auth()->check() ? auth()->user()->name : '') }}"
-                                {{ auth()->check() ? 'readonly' : '' }}
                             >
                             <div id="error-nama_donatur" class="error-text" role="alert" style="display:none;"></div>
                         </div>
