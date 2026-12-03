@@ -37,6 +37,7 @@ class Donasi extends Model
     protected $fillable = [
         'campaign_id',
         'campaign_package_id',
+        'package_quantity',
         'fundraiser_id',
         'user_id',
         'nama_donatur',
@@ -50,6 +51,7 @@ class Donasi extends Model
 
     protected $casts = [
         'is_anonim' => 'boolean',
+        'package_quantity' => 'integer',
     ];
 
     public function getSapaanAttribute($value): string
