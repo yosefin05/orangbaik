@@ -53,7 +53,7 @@
 
                             <label class="campaign-upload-large" for="thumbnail">
                                 <input type="file" id="thumbnail" name="thumbnail"
-                                    accept="image/png,image/jpeg,image/jpg" hidden>
+                                    accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
                                 <img src="{{ $campaign->thumbnail ? asset('storage/' . $campaign->thumbnail) : '' }}"
                                     alt="Thumbnail Campaign" class="campaign-upload-preview" data-preview="thumbnail" {{ $campaign->thumbnail ? '' : 'hidden' }}>
                                 <span class="campaign-upload-placeholder" {{ $campaign->thumbnail ? 'hidden' : '' }}>
@@ -297,7 +297,7 @@
 
                                             <label class="package-image-upload">
                                                 <input type="file" name="packages[{{ $index }}][image]"
-                                                    accept="image/png,image/jpeg,image/jpg" hidden>
+                                                    accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
                                                 @if($package->gambar)
                                                     <img src="{{ asset('storage/' . $package->gambar) }}" alt="Package Image">
                                                 @else
@@ -348,7 +348,7 @@
                                         </div>
                                         <label class="package-image-upload">
                                             <input type="file" name="packages[0][image]"
-                                                accept="image/png,image/jpeg,image/jpg" hidden>
+                                                accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
                                             <span><i class="bi bi-image"></i></span>
                                             <small>Tambahkan Gambar</small>
                                         </label>
