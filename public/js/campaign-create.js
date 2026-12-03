@@ -199,7 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
             </div>
 
             <label class="package-image-upload">
-                <input type="file" name="packages[${packageIndex}][image]" accept="image/png,image/jpeg,image/jpg" hidden>
+                <input type="file" name="packages[${packageIndex}][image]" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
                 <span>
                     <i class="bi bi-image"></i>
                 </span>
