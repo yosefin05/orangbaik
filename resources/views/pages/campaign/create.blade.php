@@ -37,7 +37,7 @@
                             </div>
                             <label class="campaign-upload-large" for="thumbnail">
                                 <input type="file" id="thumbnail" name="thumbnail"
-                                    accept="image/png,image/jpeg,image/jpg" hidden required>
+                                    accept="image/png,image/jpeg,image/jpg,image/webp" hidden required>
                                 <img src="" alt="" class="campaign-upload-preview" data-preview="thumbnail" hidden>
                                 <span class="campaign-upload-placeholder">
                                     <i class="bi bi-image"></i>
@@ -246,7 +246,7 @@
                                     </div>
                                     <label class="package-image-upload">
                                         <input type="file" name="packages[0][image]"
-                                            accept="image/png,image/jpeg,image/jpg" hidden>
+                                            accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
                                         <span>
                                             <i class="bi bi-image"></i>
                                         </span>
