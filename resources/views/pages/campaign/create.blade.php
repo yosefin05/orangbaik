@@ -240,7 +240,7 @@
                                 <div class="campaign-package-item" data-package-item>
                                     <div class="campaign-package-title">
                                         <strong>Package 1</strong>
-                                        <button type="button" data-remove-package hidden>
+                                        <button type="button" data-remove-package>
                                             <i class="bi bi-trash-fill"></i>
                                         </button>
                                     </div>
