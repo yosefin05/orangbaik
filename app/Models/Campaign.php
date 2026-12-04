@@ -352,20 +352,27 @@ class Campaign extends Model
 
     public function getStatusText(): string
     {
-        if (!$this->is_active) {
-            return 'Tidak Aktif';
+        // Approval/rejection is a workflow state and must not be hidden by
+        // is_active, which is recalculated separately from dates and approval.
+        if ($this->approval_status === 'rejected') {
+            return 'Ditolak';
         }
 
-        if (!$this->isApproved()) {
-            return 'Menunggu Persetujuan';
-        }
-
-        if ($this->tanggal_mulai->isFuture()) {
-            return 'Akan Datang';
+        if (in_array($this->campaign_type, ['emergency', 'sustainable'], true)
+            && $this->approval_status === 'pending') {
+            return 'Menunggu Persetujuan Admin';
         }
 
         if ($this->tanggal_berakhir && $this->tanggal_berakhir->isPast()) {
-            return 'Berakhir';
+            return 'Kedaluwarsa';
+        }
+
+        if ($this->tanggal_mulai && $this->tanggal_mulai->isFuture()) {
+            return 'Akan Datang';
+        }
+
+        if (!$this->is_active) {
+            return 'Tidak Aktif';
         }
 
         return 'Aktif';
@@ -373,14 +380,12 @@ class Campaign extends Model
 
     public function getStatusColor(): string
     {
-        $status = $this->getStatusText();
-
-        return match ($status) {
+        return match ($this->getStatusText()) {
             'Aktif' => 'success',
-            'Menunggu Persetujuan' => 'warning',
+            'Menunggu Persetujuan Admin' => 'warning',
             'Akan Datang' => 'info',
-            'Berakhir' => 'secondary',
-            'Tidak Aktif' => 'danger',
+            'Kedaluwarsa' => 'secondary',
+            'Ditolak', 'Tidak Aktif' => 'danger',
             default => 'secondary'
         };
     }
