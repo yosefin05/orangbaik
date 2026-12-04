@@ -79,21 +79,95 @@ class CampaignController extends Controller
         return back()->with('success', 'Alias pendek fundraiser berhasil diperbarui.');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $campaign = Campaign::with([
+        $now = now();
+
+        $stats = [
+            'active' => Campaign::where('is_active', true)
+                ->where('tanggal_mulai', '<=', $now)
+                ->where(function ($query) use ($now) {
+                    $query->whereNull('tanggal_berakhir')
+                        ->orWhere('tanggal_berakhir', '>=', $now);
+                })
+                ->where(function ($query) {
+                    $query->where('campaign_type', 'regular')
+                        ->orWhere('approval_status', 'approved');
+                })
+                ->count(),
+            'pending' => Campaign::whereIn('campaign_type', ['emergency', 'sustainable'])
+                ->where('approval_status', 'pending')
+                ->count(),
+            'expired' => Campaign::whereNotNull('tanggal_berakhir')
+                ->where('tanggal_berakhir', '<', $now)
+                ->count(),
+            'rejected' => Campaign::where('approval_status', 'rejected')->count(),
+        ];
+
+        $query = Campaign::with([
             'kategori',
             'penggalangDana',
             'campaignFilter',
-            'campaignUpdates'
-        ])
-            ->latest()
-            ->paginate(10);
+            'campaignUpdates',
+        ]);
 
-        return view(
-            'admin.campaign.index',
-            compact('campaign')
-        );
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($builder) use ($search) {
+                $builder->where('judul', 'like', '%' . $search . '%')
+                    ->orWhereHas('penggalangDana', function ($relation) use ($search) {
+                        $relation->where('nama_penggalang', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        if ($request->filled('type') && in_array($request->input('type'), ['regular', 'emergency', 'sustainable'], true)) {
+            $query->where('campaign_type', $request->input('type'));
+        }
+
+        switch ($request->input('status')) {
+            case 'active':
+                $query->where('is_active', true)
+                    ->where('tanggal_mulai', '<=', $now)
+                    ->where(function ($builder) use ($now) {
+                        $builder->whereNull('tanggal_berakhir')
+                            ->orWhere('tanggal_berakhir', '>=', $now);
+                    })
+                    ->where(function ($builder) {
+                        $builder->where('campaign_type', 'regular')
+                            ->orWhere('approval_status', 'approved');
+                    });
+                break;
+            case 'pending':
+                $query->whereIn('campaign_type', ['emergency', 'sustainable'])
+                    ->where('approval_status', 'pending');
+                break;
+            case 'expired':
+                $query->whereNotNull('tanggal_berakhir')
+                    ->where('tanggal_berakhir', '<', $now);
+                break;
+            case 'rejected':
+                $query->where('approval_status', 'rejected');
+                break;
+            case 'upcoming':
+                $query->where('tanggal_mulai', '>', $now);
+                break;
+            case 'inactive':
+                $query->where('is_active', false)
+                    ->where(function ($builder) {
+                        $builder->whereNull('tanggal_berakhir')
+                            ->orWhere('tanggal_berakhir', '>=', now());
+                    })
+                    ->where(function ($builder) {
+                        $builder->whereNull('approval_status')
+                            ->orWhereNotIn('approval_status', ['pending', 'rejected']);
+                    });
+                break;
+        }
+
+        $campaign = $query->latest()->paginate(15)->withQueryString();
+
+        return view('admin.campaign.index', compact('campaign', 'stats'));
     }
 
     public function show(Campaign $campaign)
@@ -122,7 +196,6 @@ class CampaignController extends Controller
     {
         $pendingCampaigns = Campaign::whereIn('campaign_type', ['emergency', 'sustainable'])
             ->where('approval_status', 'pending')
-            ->where('is_active', true)
             ->with(['penggalangDana', 'kategori'])
             ->latest()
             ->get();
