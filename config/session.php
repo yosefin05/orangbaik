@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\\Support\\Str;
+use Illuminate\Support\Str;
 
 $appUrlHost = parse_url((string) env('APP_URL', ''), PHP_URL_HOST);
 $sessionCookieName = Str::slug((string) env('APP_NAME', 'laravel'));
