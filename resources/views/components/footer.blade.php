@@ -41,7 +41,7 @@
         <div class="footer-col">
             <h4>Jejaring Layanan</h4>
             <a href="https://dompetalquran.or.id/">Dompet Al-Qur'an Indonesia</a>
-            <a href="https://wakafdq.com/">Wakaf Quran</a>
+            <a href="https://wakafdq.com/">Wakaf DQ</a>
         </div>
 
         <div class="footer-col">
@@ -54,28 +54,24 @@
 
         <div class="footer-col">
             <h4>Kontak Kami</h4>
-
-            <a href="tel:+628994991155">
-                <i class="bi bi-telephone"></i>
-                +62 899-4991-155
-            </a>
-
-            <a href="https://wa.me/6281385002300" target="_blank">
+            <a href="https://wa.me/628998031318" target="_blank">
                 <i class="bi bi-whatsapp"></i>
-                +62 813-8500-2300
+                +62 899-8031-318
             </a>
 
-            <a href="mailto:info@dompetalquran.or.id">
+            <a href="mailto:orangbaikofficialdotid@gmail.com">
                 <i class="bi bi-envelope"></i>
-                info@dompetalquran.or.id
+                orangbaikofficialdotid@gmail.com
             </a>
         </div>
 
     </div>
 
     <div class="footer-bottom">
-        <div class="container footer-bottom-inner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-            <p style="margin:0;">Copyright © {{ date('Y') }} OrangBaik.id (Yayasan Dompet Al-Qur'an Indonesia). All Rights Reserved.</p>
+        <div class="container footer-bottom-inner"
+            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <p style="margin:0;">Copyright © {{ date('Y') }} orangbaik.id (Yayasan Dompet Al-Qur'an Indonesia). All
+                Rights Reserved.</p>
         </div>
     </div>
 </footer>
