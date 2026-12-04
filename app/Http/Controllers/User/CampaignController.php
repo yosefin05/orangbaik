@@ -591,8 +591,8 @@ class CampaignController extends Controller
                 // Recalculate visibility when extending an expired campaign:
                 // regular campaigns go live immediately when their dates are valid,
                 // while emergency/sustainable campaigns stay hidden until approved.
-                'is_active' => \\Carbon\\Carbon::parse($validated['tanggal_mulai'])->lte(now())
-                    && (empty($validated['tanggal_berakhir']) || \\Carbon\\Carbon::parse($validated['tanggal_berakhir'])->gte(now()))
+                'is_active' => \Carbon\Carbon::parse($validated['tanggal_mulai'])->lte(now())
+                    && (empty($validated['tanggal_berakhir']) || \Carbon\Carbon::parse($validated['tanggal_berakhir'])->gte(now()))
                     && ($campaignType === 'regular' || $approvalStatus === 'approved'),
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
