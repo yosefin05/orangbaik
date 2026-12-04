@@ -80,7 +80,7 @@ class DonasiController extends Controller
         })->count();
 
         $donasi    = $query->latest()->paginate(20)->withQueryString();
-        $campaigns = Campaign::where('is_active', true)->orderBy('judul')->get();
+        $campaigns = Campaign::orderBy('judul')->get();
         $statuses  = ['pending', 'settlement', 'failed', 'expired'];
 
         return view('admin.donasi.index', compact(
