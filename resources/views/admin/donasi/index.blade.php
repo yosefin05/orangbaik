@@ -14,7 +14,7 @@
             <i class="bi bi-wallet2"></i>
         </div>
         <div>
-            <p class="donasi-stat-label">Total Leads</p>
+            <p class="donasi-stat-label">Total Transaksi</p>
             <h3 class="donasi-stat-value text-blue">{{ number_format($totalDonasiCount ?? $donasi->total(), 0, ',', '.') }}</h3>
         </div>
     </div>
@@ -25,7 +25,7 @@
         </div>
         <div>
             <p class="donasi-stat-label">Total Terkumpul (Settlement)</p>
-            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>
+            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>\n            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
         </div>
     </div>
 
@@ -34,7 +34,7 @@
             <i class="bi bi-check-circle"></i>
         </div>
         <div>
-            <p class="donasi-stat-label">Berhasil (Settlement)</p>
+            <p class="donasi-stat-label">Donasi Berhasil</p>
             <h3 class="donasi-stat-value text-green">{{ number_format($settlementCount ?? 0, 0, ',', '.') }}</h3>
         </div>
     </div>
@@ -44,9 +44,9 @@
             <i class="bi bi-graph-up-arrow"></i>
         </div>
         <div>
-            <p class="donasi-stat-label">Tingkat Keberhasilan</p>
+            <p class="donasi-stat-label">Rasio Pembayaran Berhasil</p>
             <h3 class="donasi-stat-value text-blue">{{ number_format($paymentSuccessRate ?? 0, 1, ',', '.') }}%</h3>
-            <small class="text-muted">Dari {{ number_format($totalDonasiCount ?? 0, 0, ',', '.') }} total leads/donasi</small>
+            <small class="text-muted">Dari seluruh transaksi pada hasil filter</small>
         </div>
     </div>
 
@@ -65,7 +65,7 @@
             <i class="bi bi-calendar-x"></i>
         </div>
         <div>
-            <p class="donasi-stat-label">Kadaluarsa (Expired)</p>
+            <p class="donasi-stat-label">Kedaluwarsa</p>
             <h3 class="donasi-stat-value text-red">{{ number_format($expireCount ?? 0, 0, ',', '.') }}</h3>
         </div>
     </div>
@@ -119,7 +119,7 @@
                     <option value="">Semua Status</option>
                     @foreach($statuses as $status)
                         <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                            {{ ucfirst($status) }}
+                            {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa', default => ucfirst($status) } }}
                         </option>
                     @endforeach
                 </select>
@@ -235,7 +235,7 @@
                             <td>
                                 <span class="badge {{ $badgeClass }}">
                                     <i class="bi {{ $icon }}"></i>
-                                    {{ in_array($status, ['expired', 'expire'], true) ? 'Kedaluwarsa' : ucfirst($status) }}
+                                    {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired', 'expire' => 'Kedaluwarsa', default => ucfirst($status) } }}
                                 </span>
                             </td>
 
