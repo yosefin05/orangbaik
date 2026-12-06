@@ -1,4 +1,4 @@
-# Audit Review OrangBaik — 23 November 2026
+# Audit Review orangbaik — 23 November 2026
 
 ## Status pemeriksaan
 
@@ -31,7 +31,7 @@ Ini adalah audit statis berbasis source code branch `main` dan dokumentasi QA ya
 | P2 | Bukti transfer lama | Endpoint bukti transfer mengizinkan fallback ke disk `public` untuk file legacy. | Perlu inventarisasi file lama dan memastikan tidak ada URL publik langsung yang masih dapat diakses tanpa otorisasi. Migrasikan file legacy ke private storage dan uji akses langsung. |
 | P2 | UX admin donasi | Sebelum perubahan branch ini, UI menampilkan Edit dan Hapus. View Edit/Create yang dipanggil controller tidak ada di tree repository, sedangkan Hapus menghapus record donasi beserta relasi pembayaran. | Link yang rusak dan penghapusan transaksi finansial berisiko. Branch ini menghapus route/UI yang tidak tersedia dan menghindari hard-delete melalui panel. |
 | P3 | Copywriting / footer | Footer memiliki tautan YouTube `href="#"`; tombol WhatsApp footer membuka tab baru tanpa `rel="noopener noreferrer"`. Daftar donasi admin menampilkan tombol WA di kolom nomor dan kolom aksi sekaligus. | Perbaiki tautan sosial yang mati, hardening link tab baru, dan kurangi aksi duplikat agar tabel lebih ringkas. |
-| P3 | Riwayat donor | Field organizer pada data riwayat saat ini memakai fallback literal “Orang Baik”, bukan nama penggalang dana campaign. | Tampilkan nama penggalang yang benar agar donatur mengenali penerima manfaat/pengelola campaign. |
+| P3 | Riwayat donor | Field organizer pada data riwayat saat ini memakai fallback literal “orangbaik”, bukan nama penggalang dana campaign. | Tampilkan nama penggalang yang benar agar donatur mengenali penerima manfaat/pengelola campaign. |
 
 ## Pemeriksaan per peran
 
