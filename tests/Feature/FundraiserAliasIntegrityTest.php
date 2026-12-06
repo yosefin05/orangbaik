@@ -449,10 +449,11 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertOk()
             ->assertSee('Informasi Pribadi')
             ->assertSee('Ubah Profil')
-            ->assertSee('Total Donasi Pribadi')
-            ->assertSee('Campaign Didukung')
-            ->assertDontSee('Donasi Terkumpul sebagai Fundraiser')
-            ->assertDontSee('Campaign Fundraiser Aktif');
+            ->assertSee('Aktivitas Pribadi')
+            ->assertSee('Total donasi')
+            ->assertSee('Campaign didukung')
+            ->assertDontSee('Ruang Fundraiser')
+            ->assertDontSee('Donasi terkumpul');
     }
 
     public function test_profile_shows_personal_donation_and_active_fundraiser_statistics_separately(): void
@@ -509,13 +510,15 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->get('/profil')
             ->assertOk()
             ->assertSee('Informasi Pribadi')
-            ->assertSee('Total Donasi Pribadi')
+            ->assertSee('Aktivitas Pribadi')
+            ->assertSee('Total donasi')
             ->assertSee('Rp60.000')
-            ->assertSee('Campaign Didukung')
+            ->assertSee('Campaign didukung')
             ->assertSee('>2</strong>', false)
-            ->assertSee('Donasi Terkumpul sebagai Fundraiser')
+            ->assertSee('Ruang Fundraiser')
+            ->assertSee('Donasi terkumpul')
             ->assertSee('Rp125.000')
-            ->assertSee('Campaign Fundraiser Aktif')
+            ->assertSee('Campaign diikuti')
             ->assertSee('>1</strong>', false)
             ->assertDontSee('Rp1.025.000');
     }
