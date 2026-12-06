@@ -365,6 +365,7 @@
 
                     {{-- Dampak fundraiser campaign: donatur unik dan nominal settlement. --}}
                     <section class="campaign-fundraiser-impact" aria-labelledby="campaignFundraiserImpactTitle">
+                        @if ($fundraiserStats->isNotEmpty())
                             <div class="campaign-fundraiser-impact-heading">
                                 <span class="campaign-fundraiser-impact-icon" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
                                 <div>
