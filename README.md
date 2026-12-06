@@ -1,4 +1,4 @@
-# OrangBaik.id — Platform Crowdfunding & Kebaikan
+# orangbaik.id — Platform Crowdfunding & Kebaikan
 
 Platform crowdfunding dan donasi terpercaya yang dikelola oleh **Dompet Al-Qur'an Sidoarjo**, memfasilitasi penggalangan dana kemanusiaan, sosial, keagamaan, dan pendidikan dengan sistem pembayaran multi-gateway modern, verifikasi legalitas ketat, serta perlindungan privasi donatur dan penggalang dana.
 
