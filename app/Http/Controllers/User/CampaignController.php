@@ -333,9 +333,15 @@ class CampaignController extends Controller
             'donasi.pembayaran',
             'campaignFundraisers' => function ($query) {
                 $query->where('status', 'active')
-                    ->with(['user', 'donasis.pembayaran']);
+                    ->with([
+                        'user',
+                        'donasis' => function ($donasiQuery) {
+                            $donasiQuery
+                                ->whereHas('pembayaran', fn ($paymentQuery) => $paymentQuery->where('transaction_status', 'settlement'))
+                                ->with('pembayaran');
+                        },
+                    ]);
             },
-            'fundraisers',
             'campaignUpdates',
             'kategori',
             'filter'
@@ -367,13 +373,11 @@ class CampaignController extends Controller
         $campaign->terkumpul = $totalTerkumpul;
         $campaign->donasi_count = $totalDonatur;
 
-        // Ringkasan dampak setiap fundraiser aktif pada campaign ini.
-        // Hanya transaksi settlement yang dihitung; donatur dihitung unik.
+        // Hanya fundraiser aktif milik campaign ini yang ditampilkan.
+        // Relasi donasis sudah dibatasi ke pembayaran settlement pada eager load.
         $fundraiserStats = $campaign->campaignFundraisers
             ->map(function ($fundraiser) {
-                $settledDonations = $fundraiser->donasis->filter(
-                    fn ($donasi) => $donasi->pembayaran?->transaction_status === 'settlement'
-                );
+                $settledDonations = $fundraiser->donasis;
 
                 return [
                     'name' => $fundraiser->user?->name ?: 'Fundraiser',
