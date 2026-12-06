@@ -66,9 +66,14 @@ class Campaign_Fundraiser extends Model
 
         return [
             'required', 'string', 'alpha_dash', 'min:3', 'max:120', $unique,
-            function (string $attribute, mixed $value, \Closure $fail): void {
-                if (Campaign_Fundraiser_Alias::where('alias', $value)->exists()) {
-                    $fail('Alias tersebut pernah digunakan dan tidak dapat dipakai ulang.');
+            function (string $attribute, mixed $value, \\Closure $fail) use ($ignoreId): void {
+                $usedAsShortAlias = self::where('short_alias', $value)
+                    ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
+                    ->exists();
+                $reserved = Campaign_Fundraiser_Alias::where('alias', $value)->exists();
+
+                if ($usedAsShortAlias || $reserved) {
+                    $fail('Alias tersebut sudah digunakan atau pernah dipakai sebagai alias pendek.');
                 }
             },
         ];
@@ -122,12 +127,15 @@ class Campaign_Fundraiser extends Model
                 $conflictsWithFundraiserAlias = self::where('alias', $value)
                     ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
                     ->exists();
+                $conflictsWithReferralAlias = self::where('alias', $value)
+                    ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
+                    ->exists();
                 $reserved = Campaign_Fundraiser_Alias::where('alias', $value)->exists();
                 $campaignSlug = Campaign::where('slug', $value)->orWhere('custom_slug', $value)->exists();
                 $oldCampaignSlug = Campaign_Url_Alias::where('custom_slug', $value)->exists();
                 $reservedRoute = in_array(strtolower($value), Campaign::reservedCustomSlugs(), true);
 
-                if ($conflictsWithFundraiserAlias || $reserved || $campaignSlug || $oldCampaignSlug || $reservedRoute) {
+                if ($conflictsWithFundraiserAlias || $conflictsWithReferralAlias || $reserved || $campaignSlug || $oldCampaignSlug || $reservedRoute) {
                     $fail('Alias pendek sudah digunakan atau merupakan URL yang dicadangkan.');
                 }
             },
