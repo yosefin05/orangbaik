@@ -21,8 +21,8 @@
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
         // Statistik fundraiser hanya menghitung donasi dengan pembayaran settlement.
-        use App\\Models\\Donasi;
-        use App\\Models\\Campaign_Fundraiser;
+        use App\Models\Donasi;
+        use App\Models\Campaign_Fundraiser;
 
         $fundraiserDonationsQuery = Donasi::whereHas('fundraiser', function ($q) use ($user) {
                 $q->where('user_id', $user->id);
