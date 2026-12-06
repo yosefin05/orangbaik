@@ -69,7 +69,7 @@ class FundraiserController extends Controller
                 'alias' => $validated['alias'] ?? null,
                 'status' => 'active',
             ]));
-        } catch (\\Illuminate\\Database\\QueryException $exception) {
+        } catch (\Illuminate\Database\QueryException $exception) {
             $existingFundraiser = Campaign_Fundraiser::where('campaign_id', $campaign->id)
                 ->where('user_id', Auth::id())
                 ->first();
