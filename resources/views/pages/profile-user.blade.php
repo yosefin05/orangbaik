@@ -90,7 +90,7 @@
                                 <span>Donasi pribadi</span>
                             </div>
                             <div class="profile-quick-stat">
-                                <span>Total donasi berhasil</span>
+                                <span>Total donasi</span>
                                 <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
                             </div>
                             <div class="profile-quick-stat">
@@ -104,15 +104,15 @@
                         @if ($isActiveFundraiser)
                             <div class="profile-quick-group is-fundraiser">
                                 <div class="profile-quick-group-title">
-                                    <span>Fundraiser</span>
+                                    <span>Ruang Fundraiser</span>
                                     <span class="profile-quick-status"><span></span> Aktif</span>
                                 </div>
                                 <div class="profile-quick-stat">
-                                    <span>Donasi referral</span>
+                                    <span>Donasi terkumpul dari referral</span>
                                     <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
                                 </div>
                                 <div class="profile-quick-stat">
-                                    <span>Campaign aktif</span>
+                                    <span>Campaign diikuti</span>
                                     <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
                                 </div>
                                 <a href="{{ route('fundraiser.dashboard') }}" class="profile-quick-link">
