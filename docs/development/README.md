@@ -1,4 +1,4 @@
-# Development Standards & Guidelines — OrangBaik.id
+# Development Standards & Guidelines — orangbaik.id
 
 ## 1. Standar Penulisan & Konvensi Kode
 
