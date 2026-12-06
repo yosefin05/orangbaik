@@ -8,7 +8,7 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/profile-user.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/profile-user.css') }}?v={{ filemtime(public_path('css/profile-user.css')) }}">
 </head>
 
 <body>
