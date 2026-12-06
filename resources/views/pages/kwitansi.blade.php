@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>E-Kwitansi Donasi - OrangBaik.id</title>
+    <title>E-Kwitansi Donasi - orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -82,7 +82,7 @@
 
             <div class="kw-head">
                 <div class="kw-brand">
-                    <img src="{{ asset('assets/logo-biru.png') }}" alt="OrangBaik.id" width="300" height="300">
+                    <img src="{{ asset('assets/logo-biru.png') }}" alt="orangbaik.id" width="300" height="300">
                 </div>
                 <span class="kw-doc-label">E-Kwitansi</span>
             </div>
@@ -157,9 +157,9 @@
             <footer class="kw-footer">
                 @if($statusKey === 'selesai')
                     <div class="kw-verified"><i class="bi bi-patch-check-fill"></i> Terverifikasi</div>
-                    <p>Bukti donasi resmi dari <strong>OrangBaik.id</strong></p>
+                    <p>Bukti donasi resmi dari <strong>orangbaik.id</strong></p>
                 @else
-                    <p>Dokumen status donasi dari <strong>OrangBaik.id</strong></p>
+                    <p>Dokumen status donasi dari <strong>orangbaik.id</strong></p>
                 @endif
                 <p>Diterbitkan {{ now()->translatedFormat('d F Y, H:i') }} WIB</p>
             </footer>
@@ -171,7 +171,7 @@
 
             @if($statusKey === 'selesai')
                 <h2>Terima kasih, {{ $namaSapaan }}!</h2>
-                <p>Kebaikanmu hari ini menjadi harapan baru bagi mereka yang membutuhkan. Kamu tidak sendiri, banyak orang baik yang berjalan bersamamu di OrangBaik.id.</p>
+                <p>Kebaikanmu hari ini menjadi harapan baru bagi mereka yang membutuhkan. Kamu tidak sendiri, banyak orang baik yang berjalan bersamamu di orangbaik.id.</p>
                 <p class="kw-doa">&ldquo;Semoga Allah membalas kebaikanmu dengan berlipat ganda, melapangkan rezekimu, menjaga kesehatan dan kebahagiaan keluargamu, serta menjadikan setiap langkahmu penuh keberkahan. Aamiin.&rdquo;</p>
             @elseif($statusKey === 'gagal')
                 <h2>Niat baikmu tetap berharga, {{ $namaSapaan }}</h2>
