@@ -1,8 +1,8 @@
-# Architecture & Design System — OrangBaik.id
+# Architecture & Design System — orangbaik.id
 
 ## 1. Ikhtisar Arsitektur
 
-OrangBaik.id dibangun menggunakan **Laravel 12** dan PHP 8.2+ dengan pola arsitektur **Clean MVC + Action/Service Layer**:
+orangbaik.id dibangun menggunakan **Laravel 12** dan PHP 8.2+ dengan pola arsitektur **Clean MVC + Action/Service Layer**:
 
 ```
 [ HTTP Requests ]
