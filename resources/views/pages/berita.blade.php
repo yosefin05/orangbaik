@@ -90,7 +90,7 @@
 
                                     <span class="berita-publisher-avatar">
                                         @if ($fotoPenerbit)
-                                            <img src="{{ $fotoPenerbit }}" alt="Logo orangbaik" loading="lazy" decoding="async" onerror="this.remove()">
+                                            <img src="{{ $fotoPenerbit }}" alt="Logo orangbaik.id" loading="lazy" decoding="async" onerror="this.remove()">
                                         @else
                                             {{ $inisialPenerbit }}
                                         @endif
