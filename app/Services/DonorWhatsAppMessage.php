@@ -92,7 +92,7 @@ class DonorWhatsAppMessage
 
             $message = "Assalamu'alaikum, {$greeting} \n\n";
 
-            $message .= "Terima kasih telah memilih untuk berdonasi melalui orangbaik.\n\n";
+            $message .= "Terima kasih telah memilih untuk berdonasi melalui orangbaik.id.\n\n";
 
             $message .= "Kami ingin mengingatkan bahwa pembayaran donasi Kakak untuk program *{$campaign}* sebesar *{$nominal}* masih menunggu penyelesaian.\n\n";
 
@@ -105,11 +105,11 @@ class DonorWhatsAppMessage
                 $message .= "Silakan gunakan instruksi pembayaran yang telah diberikan sebelumnya.\n\n";
             }
 
-            $message .= "Jika Kakak sudah melakukan pembayaran, silakan abaikan pesan ini. Apabila mengalami kendala, tim orangbaik siap membantu.\n\n";
+            $message .= "Jika Kakak sudah melakukan pembayaran, silakan abaikan pesan ini. Apabila mengalami kendala, tim orangbaik.id.id siap membantu.\n\n";
 
             $message .= "Terima kasih telah menjadi bagian dari kebaikan!\n\n";
 
-            $message .= "*orangbaik — Bersama Menebar Kebaikan.*";
+            $message .= "*orangbaik.id.id — Bersama Menebar Kebaikan.*";
 
             return $message;
         }
@@ -132,7 +132,7 @@ class DonorWhatsAppMessage
 
         $message .= "Alhamdulillah, donasi Kakak untuk program *{$campaign}* sebesar *{$nominal}* telah berhasil kami terima.\n\n";
 
-        $message .= "Terima kasih telah mempercayakan kebaikan Kakak melalui orangbaik. Semoga donasi ini menjadi amal jariyah dan membawa manfaat bagi banyak orang. Aamiin.\n\n";
+        $message .= "Terima kasih telah mempercayakan kebaikan Kakak melalui orangbaik.id. Semoga donasi ini menjadi amal jariyah dan membawa manfaat bagi banyak orang. Aamiin.\n\n";
 
         $message .= "Sebagai bukti transaksi, berikut e-kwitansi resmi donasi Kakak:\n\n";
 
@@ -141,7 +141,7 @@ class DonorWhatsAppMessage
 
         $message .= "Terima kasih telah ikut menghadirkan kebaikan bersama orangbaik!\n\n";
 
-        $message .= "*orangbaik — Bersama Menebar Kebaikan.*";
+        $message .= "*orangbaik.id.id — Bersama Menebar Kebaikan.*";
 
         return $message;
     }
