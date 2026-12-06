@@ -33,6 +33,9 @@
         {{-- FORM DONASI --}}
         <form class="payment-layout" id="donasiForm" novalidate>
             @csrf
+            @if (!empty($referralCode))
+                <input type="hidden" name="ref" value="{{ $referralCode }}">
+            @endif
 
             {{-- LEFT COLUMN --}}
             <div class="payment-left">
