@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Donasi;
+use App\Support\IndonesianPhoneNumber;
 use Illuminate\Support\Facades\URL;
 
 class DonorWhatsAppMessage
@@ -12,24 +13,7 @@ class DonorWhatsAppMessage
      */
     public static function normalizeIndonesianPhone(?string $phone): ?string
     {
-        if ($phone === null || trim($phone) === '') {
-            return null;
-        }
-
-        $digits = preg_replace('/\D+/', '', $phone);
-
-        if (str_starts_with($digits, '0062')) {
-            $digits = substr($digits, 2);
-        } elseif (str_starts_with($digits, '0')) {
-            $digits = '62' . substr($digits, 1);
-        } elseif (str_starts_with($digits, '8')) {
-            $digits = '62' . $digits;
-        }
-
-        // Nomor seluler Indonesia: 628 + 7 sampai 11 digit.
-        return preg_match('/^628[0-9]{7,11}$/', $digits)
-            ? $digits
-            : null;
+        return IndonesianPhoneNumber::toInternational($phone);
     }
 
     /**
