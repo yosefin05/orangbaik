@@ -363,6 +363,31 @@
                         @endif
                     </div>
 
+                    {{-- Dampak fundraiser campaign: donatur unik dan nominal settlement. --}}
+                    @if ($fundraiserStats->isNotEmpty())
+                        <section class="campaign-fundraiser-impact" aria-labelledby="campaignFundraiserImpactTitle">
+                            <div class="campaign-fundraiser-impact-heading">
+                                <span class="campaign-fundraiser-impact-icon" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
+                                <div>
+                                    <h2 id="campaignFundraiserImpactTitle">Fundraiser Aktif</h2>
+                                    <p>Terima kasih kepada para penggerak kebaikan yang membantu campaign ini.</p>
+                                </div>
+                            </div>
+                            <div class="campaign-fundraiser-impact-list">
+                                @foreach ($fundraiserStats as $stat)
+                                    <article class="campaign-fundraiser-impact-item">
+                                        <span class="campaign-fundraiser-impact-name">{{ $stat['name'] }}</span>
+                                        <p>
+                                            Mengajak <strong>{{ number_format($stat['donor_count'], 0, ',', '.') }} orang</strong>
+                                            berdonasi dan mengumpulkan
+                                            <strong class="campaign-fundraiser-impact-amount">Rp{{ number_format($stat['total_amount'], 0, ',', '.') }}</strong>
+                                        </p>
+                                    </article>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
+
                     {{-- ========================================================== --}}
                     {{-- FUNDRAISER SECTION --}}
                     {{-- ========================================================== --}}
