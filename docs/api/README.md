@@ -1,4 +1,4 @@
-# API & Webhook Specifications — OrangBaik.id
+# API & Webhook Specifications — orangbaik.id
 
 ## 1. Webhook Endpoints (Payment Gateways)
 
