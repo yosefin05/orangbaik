@@ -1,6 +1,6 @@
-# CHANGELOG AUDIT & HARDENING — ORANGBAIK.ID
+# CHANGELOG AUDIT & HARDENING — orangbaik.id
 
-Dokumen audit, perbaikan keamanan, hardening arsitektur, dan status testing untuk platform crowdfunding **OrangBaik.id** (Dompet Al-Qur'an Sidoarjo).
+Dokumen audit, perbaikan keamanan, hardening arsitektur, dan status testing untuk platform crowdfunding **orangbaik.id** (Dompet Al-Qur'an Sidoarjo).
 
 ---
 
@@ -76,7 +76,7 @@ Dokumen audit, perbaikan keamanan, hardening arsitektur, dan status testing untu
 - **Modul**: Dokumentasi Teknis & Feature Test
 - **Status**: FIXED & VERIFIED
 - **Deliverables**:
-  - `README.md`: Deskripsi lengkap proyek OrangBaik.id, tech stack, instalasi lokal, dan panduan kontribusi.
+  - `README.md`: Deskripsi lengkap proyek orangbaik.id, tech stack, instalasi lokal, dan panduan kontribusi.
   - `docs/security/README.md`: Data classification, authorization matrix, document storage policy, payment security, and webhook security.
   - `docs/architecture/README.md`: Arsitektur MVC, Action/Service layering, flow diagram, dan dependency mapping.
   - `docs/database/README.md`: Schema tables, relasi ERD, integrity rules, dan transaction status definition.
