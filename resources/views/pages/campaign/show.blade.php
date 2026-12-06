@@ -382,7 +382,7 @@
                                         <span class="campaign-fundraiser-impact-avatar" aria-hidden="true">{{ strtoupper(substr($stat['name'], 0, 1)) }}</span>
                                         <div class="campaign-fundraiser-impact-person">
                                             <strong class="campaign-fundraiser-impact-name">{{ $stat['name'] }}</strong>
-                                            <span>{{ number_format($stat['donor_count'], 0, ',', '.') }} donatur berhasil diajak</span>
+                                            <span>{{ number_format($stat['donor_count'], 0, ',', '.') }} orang berhasil diajak</span>
                                         </div>
                                         <div class="campaign-fundraiser-impact-total">
                                             <strong>Rp{{ number_format($stat['total_amount'], 0, ',', '.') }}</strong>
