@@ -1,4 +1,4 @@
-# Production Deployment & Readiness Checklist — OrangBaik.id
+# Production Deployment & Readiness Checklist — orangbaik.id
 
 ## 1. Persyaratan Lingkungan (Environment Requirements)
 
