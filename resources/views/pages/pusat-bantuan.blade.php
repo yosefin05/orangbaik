@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pusat Bantuan - OrangBaik.id</title>
+    <title>Pusat Bantuan - orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -22,7 +22,7 @@
     @php
         $contacts = [
             [
-                'title' => 'Hubungi Hotline OrangBaik.id',
+                'title' => 'Hubungi Hotline orangbaik.id',
                 'desc' => 'Respons cepat untuk pertanyaan, saran, atau kendalamu.',
                 'url' => 'https://wa.me/6281385002300',
                 'icon' => 'bi bi-whatsapp',
@@ -55,7 +55,7 @@
                 <div class="help-hero-content">
                     <div class="help-pill">
                         <i class="bi bi-stars" aria-hidden="true"></i>
-                        <span>OrangBaik.id Official Chatbot</span>
+                        <span>orangbaik.id Official Chatbot</span>
                     </div>
 
                     <h1>
@@ -65,12 +65,12 @@
                         </span>
                         Chatbot Cerdas untuk
                         <br>
-                        Pertanyaan Seputar <strong>OrangBaik.id</strong>
+                        Pertanyaan Seputar <strong>orangbaik.id</strong>
                     </h1>
 
                     <p>
                         Chatbot interaktif yang siap membantu menjawab pertanyaan seputar donasi,
-                        penggalangan dana, transaksi, dan layanan OrangBaik.id lainnya — kapan saja kamu butuhkan.
+                        penggalangan dana, transaksi, dan layanan orangbaik.id lainnya — kapan saja kamu butuhkan.
                     </p>
 
                     <div class="help-trust-row">
@@ -82,7 +82,7 @@
                     <!-- ===== CHATBOX (id & struktur tetep, JS gak berubah) ===== -->
                     <div class="chatbox" id="help-ai-form">
                         <textarea id="help-ai-input" class="chatbox-input"
-                            placeholder="Tanyakan sesuatu tentang OrangBaik.id..." aria-label="Tulis pertanyaan"
+                            placeholder="Tanyakan sesuatu tentang orangbaik.id..." aria-label="Tulis pertanyaan"
                             required></textarea>
 
                         <div class="chatbox-bottom">
@@ -100,10 +100,10 @@
 
                     <div class="chat-preview" id="help-ai-chat">
                         <div class="chat-message bot" id="welcome-message">
-                            <strong>OrangBaik.id Assistant</strong>
+                            <strong>orangbaik.id Assistant</strong>
                             <p>
                                 Halo, saya siap membantu menjawab pertanyaan seputar donasi,
-                                penggalang dana, transaksi, e-kwitansi, dan layanan OrangBaik.id.
+                                penggalang dana, transaksi, e-kwitansi, dan layanan orangbaik.id.
                             </p>
                         </div>
                     </div>
@@ -168,7 +168,7 @@
                 <div class="help-faq-intro">
                     <span class="help-section-label">FAQ</span>
                     <h2>Pertanyaan yang Sering Diajukan</h2>
-                    <p>Beberapa pertanyaan umum seputar OrangBaik.id, donasi, penggalangan dana, transaksi, dan laporan
+                    <p>Beberapa pertanyaan umum seputar orangbaik.id, donasi, penggalangan dana, transaksi, dan laporan
                         program.</p>
                     <div class="tc-faq-help">
                         <p>Masih ada pertanyaan lain?</p>
@@ -235,7 +235,7 @@
                 loadingMsg.className = 'chat-message bot loading';
                 loadingMsg.id = 'loading-indicator';
                 loadingMsg.innerHTML = `
-                    <strong>OrangBaik.id Assistant</strong>
+                    <strong>orangbaik.id Assistant</strong>
                     <p>Mengetik...</p>
                 `;
                 chatContainer.appendChild(loadingMsg);
@@ -260,7 +260,7 @@
                     const botMsg = document.createElement('div');
                     botMsg.className = 'chat-message bot';
                     botMsg.innerHTML = `
-                        <strong>OrangBaik.id Assistant</strong>
+                        <strong>orangbaik.id Assistant</strong>
                         <p>${escapeHtml(reply)}</p>
                     `;
                     chatContainer.appendChild(botMsg);
@@ -274,7 +274,7 @@
                     const errorMsg = document.createElement('div');
                     errorMsg.className = 'chat-message bot';
                     errorMsg.innerHTML = `
-                        <strong>OrangBaik.id Assistant</strong>
+                        <strong>orangbaik.id Assistant</strong>
                         <p>⚠️ Maaf, terjadi kesalahan. Silakan coba lagi.</p>
                     `;
                     chatContainer.appendChild(errorMsg);
