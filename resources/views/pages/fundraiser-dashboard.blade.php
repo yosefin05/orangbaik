@@ -128,7 +128,7 @@
                                     <form method="POST" action="{{ route('fundraiser.destroy', $campaign->getRouteSlug()) }}" onsubmit="return confirm('Yakin ingin berhenti menjadi fundraiser untuk campaign ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="fd-button is-subtle-danger">Berhenti</button>
+                                        <button type="submit" class="fd-button is-subtle-danger">Berhenti jadi fundraiser</button>
                                     </form>
                                 @endif
                             </div>
