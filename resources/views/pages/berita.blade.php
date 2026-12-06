@@ -62,7 +62,7 @@
                     @forelse ($beritas as $berita)
 
                         @php
-                            $namaPenerbit = 'orangbaik';
+                            $namaPenerbit = 'orangbaik.id';
 
                             $inisialPenerbit = mb_strtoupper(
                                 mb_substr($namaPenerbit, 0, 1)
