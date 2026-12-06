@@ -48,7 +48,7 @@ class FlipDriver implements PaymentDriverInterface
                 'donasi_id'      => $donasi->id,
                 'bank_name'      => $channel->name,
                 'account_number' => $vaData['account_number'] ?? null,
-                'account_name'   => $vaData['account_name'] ?? $channel->account_name ?? 'OrangBaik',
+                'account_name'   => $vaData['account_name'] ?? $channel->account_name ?? 'orangbaik',
                 'amount'         => $vaData['amount'] ?? $donasi->nominal,
                 'expired_at'     => $vaData['expired_date'] ?? null,
                 'payment_url'    => $vaData['payment_url'] ?? null,
