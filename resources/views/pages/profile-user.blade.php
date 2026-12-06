@@ -82,7 +82,7 @@
 
                     <div class="profile-quick-overview">
                         <div class="profile-quick-heading">
-                            <span class="profile-quick-eyebrow">AKTIVITAS AKUN</span>
+                            <span class="profile-quick-eyebrow">Aktivitas Pribadi</span>
                             <span class="profile-quick-caption">Ringkasan</span>
                         </div>
                         <div class="profile-quick-group">
