@@ -449,12 +449,35 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertOk()
             ->assertSee('Informasi Pribadi')
             ->assertSee('Ubah Profil')
-            ->assertDontSee('Total Donasi Terkumpul')
-            ->assertDontSee('Total Campaign Aktif');
+            ->assertSee('Total Donasi Pribadi')
+            ->assertSee('Campaign Didukung')
+            ->assertDontSee('Donasi Terkumpul sebagai Fundraiser')
+            ->assertDontSee('Campaign Fundraiser Aktif');
     }
 
-    public function test_profile_adds_only_active_fundraiser_statistics_and_settled_donations(): void
+    public function test_profile_shows_personal_donation_and_active_fundraiser_statistics_separately(): void
     {
+        $personalDonationOne = Donasi::create([
+            'campaign_id' => $this->campaign->id,
+            'user_id' => $this->yosi->id,
+            'nama_donatur' => 'Donasi Pribadi Satu',
+            'no_hp' => '08111111111',
+            'nominal' => 30000,
+            'is_anonim' => false,
+        ]);
+        $this->settle($personalDonationOne);
+
+        $supportedCampaign = $this->makeCampaign('Campaign yang Didukung');
+        $personalDonationTwo = Donasi::create([
+            'campaign_id' => $supportedCampaign->id,
+            'user_id' => $this->yosi->id,
+            'nama_donatur' => 'Donasi Pribadi Dua',
+            'no_hp' => '08111111112',
+            'nominal' => 30000,
+            'is_anonim' => false,
+        ]);
+        $this->settle($personalDonationTwo);
+
         $settled = Donasi::create([
             'campaign_id' => $this->campaign->id,
             'fundraiser_id' => $this->fundraiser->id,
@@ -486,9 +509,13 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->get('/profil')
             ->assertOk()
             ->assertSee('Informasi Pribadi')
-            ->assertSee('Total Donasi Terkumpul')
+            ->assertSee('Total Donasi Pribadi')
+            ->assertSee('Rp60.000')
+            ->assertSee('Campaign Didukung')
+            ->assertSee('>2</strong>', false)
+            ->assertSee('Donasi Terkumpul sebagai Fundraiser')
             ->assertSee('Rp125.000')
-            ->assertSee('Total Campaign Aktif')
+            ->assertSee('Campaign Fundraiser Aktif')
             ->assertSee('>1</strong>', false)
             ->assertDontSee('Rp1.025.000');
     }
@@ -496,6 +523,15 @@ class FundraiserAliasIntegrityTest extends TestCase
     public function test_campaign_detail_lists_only_active_fundraisers_for_that_campaign(): void
     {
         $activeName = $this->yosi->name;
+        $otherCampaign = $this->makeCampaign('Campaign Fundraiser Lain');
+        $otherCampaignUser = User::factory()->create(['name' => 'Fundraiser Campaign Lain']);
+        Campaign_Fundraiser::create([
+            'campaign_id' => $otherCampaign->id,
+            'user_id' => $otherCampaignUser->id,
+            'alias' => 'fundraiser-campaign-lain',
+            'status' => 'active',
+        ]);
+
         $inactiveUser = User::factory()->create(['name' => 'Fundraiser Sudah Nonaktif']);
         Campaign_Fundraiser::create([
             'campaign_id' => $this->campaign->id,
@@ -519,7 +555,8 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertSee('Fundraiser Aktif')
             ->assertSee($activeName)
             ->assertSee('Rp50.000')
-            ->assertDontSee('Fundraiser Sudah Nonaktif');
+            ->assertDontSee('Fundraiser Sudah Nonaktif')
+            ->assertDontSee('Fundraiser Campaign Lain');
     }
 
 }
