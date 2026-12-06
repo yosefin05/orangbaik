@@ -79,70 +79,56 @@
 
 
 
+
+                    <div class="profile-quick-overview">
+                        <div class="profile-quick-heading">
+                            <span class="profile-quick-eyebrow">AKTIVITAS AKUN</span>
+                            <span class="profile-quick-caption">Ringkasan</span>
+                        </div>
+                        <div class="profile-quick-group">
+                            <div class="profile-quick-group-title">
+                                <i class="bi bi-heart-fill" aria-hidden="true"></i>
+                                <span>Donasi pribadi</span>
+                            </div>
+                            <div class="profile-quick-stat">
+                                <span>Total donasi berhasil</span>
+                                <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
+                            </div>
+                            <div class="profile-quick-stat">
+                                <span>Campaign didukung</span>
+                                <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
+                            </div>
+                            <a href="{{ route('riwayat.donasi') }}" class="profile-quick-link">
+                                Riwayat donasi <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                        @if ($isActiveFundraiser)
+                            <div class="profile-quick-group is-fundraiser">
+                                <div class="profile-quick-group-title">
+                                    <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+                                    <span>Fundraiser</span>
+                                    <span class="profile-quick-status"><span></span> Aktif</span>
+                                </div>
+                                <div class="profile-quick-stat">
+                                    <span>Donasi referral</span>
+                                    <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
+                                </div>
+                                <div class="profile-quick-stat">
+                                    <span>Campaign aktif</span>
+                                    <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
+                                </div>
+                                <a href="{{ route('fundraiser.dashboard') }}" class="profile-quick-link">
+                                    Dashboard fundraiser <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
                 </aside>
 
                 {{-- ==========================================
                     MENU
                 =========================================== --}}
                 <div class="profile-sections">
-
-                    {{-- AKTIVITAS PRIBADI --}}
-                    <section class="profile-card profile-activity-card" aria-labelledby="personalActivityTitle">
-                        <div class="profile-section-heading">
-                            <div>
-                                <span class="profile-section-eyebrow">RINGKASAN AKUN</span>
-                                <h2 id="personalActivityTitle">Aktivitas Pribadi</h2>
-                                <p>Donasi yang sudah kamu lakukan.</p>
-                            </div>
-                            <span class="profile-section-icon" aria-hidden="true">
-                                @include('components.profile-icon', ['type' => 'donation'])
-                            </span>
-                        </div>
-                        <div class="profile-metric-grid profile-personal-metrics">
-                            <div class="profile-metric">
-                                <span>Donasi pribadi</span>
-                                <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
-                                <small>Berhasil</small>
-                            </div>
-                            <div class="profile-metric">
-                                <span>Campaign didukung</span>
-                                <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
-                                <small>Campaign unik</small>
-                            </div>
-                        </div>
-                        <a href="{{ route('riwayat.donasi') }}" class="profile-section-link">
-                            Lihat riwayat donasi <span aria-hidden="true">→</span>
-                        </a>
-                    </section>
-
-                    @if ($isActiveFundraiser)
-                        {{-- RUANG FUNDRAISER --}}
-                        <section class="profile-fundraiser-dashboard" aria-labelledby="fundraiserDashboardTitle">
-                            <div class="profile-fundraiser-top">
-                                <div>
-                                    <span class="profile-section-eyebrow">KONTRIBUSI KEBAIKAN</span>
-                                    <h2 id="fundraiserDashboardTitle">Ruang Fundraiser</h2>
-                                    <p>Ringkasan donasi dari ajakanmu.</p>
-                                </div>
-                                <span class="profile-active-label"><span></span> Aktif</span>
-                            </div>
-                            <div class="profile-fundraiser-metrics">
-                                <div class="profile-fundraiser-metric profile-fundraiser-total">
-                                    <span>Donasi referral</span>
-                                    <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
-                                    <small>Donasi berhasil</small>
-                                </div>
-                                <div class="profile-fundraiser-metric">
-                                    <span>Campaign aktif</span>
-                                    <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
-                                    <small>Keikutsertaanmu</small>
-                                </div>
-                            </div>
-                            <a href="{{ route('fundraiser.dashboard') }}" class="profile-fundraiser-action">
-                                Buka dashboard fundraiser <span aria-hidden="true">→</span>
-                            </a>
-                        </section>
-                    @endif
 
                     {{-- INFORMASI PRIBADI --}}
                     <section class="profile-card">
