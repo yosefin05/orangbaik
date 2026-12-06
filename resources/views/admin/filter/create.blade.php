@@ -10,7 +10,7 @@
             <div>
                 <h2>Tambah Filter</h2>
                 <p class="card-subtitle">
-                    Buat kategori filter baru untuk campaign donasi OrangBaik.id.
+                    Buat kategori filter baru untuk campaign donasi orangbaik.id.
                 </p>
             </div>
 
