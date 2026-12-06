@@ -20,20 +20,10 @@
         $penggalangStatus = $penggalang?->status;
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
-        // Statistik donasi pribadi (hanya transaksi settlement).
+        // Statistik fundraiser hanya menghitung donasi dengan pembayaran settlement.
         use App\Models\Donasi;
         use App\Models\Campaign_Fundraiser;
 
-        $donasiSettlement = Donasi::where('user_id', $user->id)
-            ->whereHas('pembayaran', function ($q) {
-                $q->where('transaction_status', 'settlement');
-            })
-            ->get();
-
-        $totalDonasi = $donasiSettlement->sum('nominal');
-        $jumlahDonasi = $donasiSettlement->count();
-
-        // Statistik sebagai fundraiser dihitung terpisah dari donasi pribadi.
         $fundraiserDonationsQuery = Donasi::whereHas('fundraiser', function ($q) use ($user) {
                 $q->where('user_id', $user->id);
             })
@@ -75,24 +65,16 @@
                         </div>
                     </div>
 
-                    <div class="profile-stats">
+                    <section class="profile-fundraiser-stats" aria-label="Statistik fundraiser">
                         <div class="profile-stat-item">
-                            <span>Nominal Donasi</span>
-                            <strong>Rp{{ number_format($totalDonasi ?? 0, 0, ',', '.') }}</strong>
-                        </div>
-                        <div class="profile-stat-item">
-                            <span>Jumlah Donasi</span>
-                            <strong>{{ number_format($jumlahDonasi ?? 0, 0, ',', '.') }}</strong>
-                        </div>
-                        <div class="profile-stat-item">
-                            <span>Total Donasi Didapatkan sebagai Fundraiser</span>
+                            <span>Total Donasi (Rp)</span>
                             <strong>Rp{{ number_format($totalDonasiFundraiser ?? 0, 0, ',', '.') }}</strong>
                         </div>
                         <div class="profile-stat-item">
-                            <span>Campaign yang Diikuti sebagai Fundraiser</span>
+                            <span>Total Campaign</span>
                             <strong>{{ number_format($jumlahCampaignFundraiser ?? 0, 0, ',', '.') }}</strong>
                         </div>
-                    </div>
+                    </section>
 
 
                 </aside>

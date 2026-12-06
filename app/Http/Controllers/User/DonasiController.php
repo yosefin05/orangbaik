@@ -56,6 +56,18 @@ class DonasiController extends Controller
         $jumlahDonatur = Campaign::countUniqueSettlementDonors($campaign->donasi
             ->filter(fn($d) => $d->pembayaran && $d->pembayaran->transaction_status === 'settlement'));
 
+        // Ikat referral aktif ke form donasi agar atribusi tidak hanya bergantung
+        // pada session browser saat checkout dikirim.
+        $referralCode = session('campaign_referral.' . $campaign->id);
+        $referralFundraiser = $referralCode
+            ? Campaign_Fundraiser::query()
+                ->where('campaign_id', $campaign->id)
+                ->where('referral_code', $referralCode)
+                ->where('status', 'active')
+                ->first()
+            : null;
+        $referralCode = $referralFundraiser?->referral_code;
+
         // Ambil payment channel aktif, urutkan berdasarkan sort_order, load gateway
         $paymentChannels = PaymentChannel::with('gateway')
             ->active()
@@ -70,7 +82,8 @@ class DonasiController extends Controller
             'campaign',
             'totalTerkumpul',
             'jumlahDonatur',
-            'paymentChannels'
+            'paymentChannels',
+            'referralCode'
         ));
     }
 
@@ -179,12 +192,18 @@ class DonasiController extends Controller
         }
 
         // Referral fundraiser
-        $referralCode = $request->input('ref')
-            ?: session('campaign_referral.' . $campaign->id);
-        $fundraiserId = Campaign_Fundraiser::where('campaign_id', $campaign->id)
-            ->where('referral_code', $referralCode)
-            ->where('status', 'active')
-            ->value('id');
+        $referralCode = trim((string) (
+            $request->input('ref') ?: session('campaign_referral.' . $campaign->id, '')
+        ));
+        $fundraiserId = null;
+
+        if ($referralCode !== '') {
+            $fundraiserId = Campaign_Fundraiser::query()
+                ->where('campaign_id', $campaign->id)
+                ->where('referral_code', $referralCode)
+                ->where('status', 'active')
+                ->value('id');
+        }
 
         // ============================================================
         // 5. BUAT DATA DONASI & PEMBAYARAN
