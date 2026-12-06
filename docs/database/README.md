@@ -1,4 +1,4 @@
-# Database Architecture & Entity Relationships — OrangBaik.id
+# Database Architecture & Entity Relationships — orangbaik.id
 
 ## 1. Schema Utama & Integritas Data
 
