@@ -3,11 +3,11 @@
 
         <div class="footer-brand">
             <a href="{{ route('home') }}" class="footer-logo">
-                <img src="{{ asset('assets/logo-header.png') }}" alt="OrangBaik.id">
+                <img src="{{ asset('assets/logo-header.png') }}" alt="orangbaik.id">
             </a>
 
             <p>
-                OrangBaik.id adalah platform donasi dan galang dana untuk membantu
+                orangbaik.id adalah platform donasi dan galang dana untuk membantu
                 sesama secara amanah, mudah, dan terpercaya.
             </p>
 
