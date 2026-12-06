@@ -365,6 +365,23 @@ class CampaignController extends Controller
         $campaign->terkumpul = $totalTerkumpul;
         $campaign->donasi_count = $totalDonatur;
 
+        // Ringkasan dampak setiap fundraiser aktif pada campaign ini.
+        // Hanya transaksi settlement yang dihitung; donatur dihitung unik.
+        $fundraiserStats = $campaign->campaignFundraisers
+            ->where('status', 'active')
+            ->map(function ($fundraiser) {
+                $settledDonations = $fundraiser->donasis->filter(
+                    fn ($donasi) => $donasi->pembayaran?->transaction_status === 'settlement'
+                );
+
+                return [
+                    'name' => $fundraiser->user?->name ?: 'Fundraiser',
+                    'donor_count' => Campaign::countUniqueSettlementDonors($settledDonations),
+                    'total_amount' => (int) $settledDonations->sum('nominal'),
+                ];
+            })
+            ->values();
+
         // ============================================================
         // 3. AMBIL PESAN DOA (HANYA SETTLEMENT + ADA PESAN)
         // ============================================================
@@ -433,7 +450,8 @@ class CampaignController extends Controller
             'totalTerkumpul',
             'totalDonatur',
             'pesanDoa',
-            'campaignLain'
+            'campaignLain',
+            'fundraiserStats'
         ));
     }
 
