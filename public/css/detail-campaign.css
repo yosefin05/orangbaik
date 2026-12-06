@@ -2935,3 +2935,79 @@ body {
 .campaign-fundraiser-impact-item strong{color:var(--text-dark);}
 .campaign-fundraiser-impact-item .campaign-fundraiser-impact-amount{color:var(--success);}
 @media(max-width:576px){.campaign-fundraiser-impact{padding:14px;margin:16px 0}.campaign-fundraiser-impact-item{padding:11px 12px}}
+
+
+/* ============================================================
+   FUNDRAISER AKTIF PADA DETAIL CAMPAIGN
+============================================================ */
+.campaign-fundraiser-impact {
+    min-width: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow-card);
+}
+.campaign-fundraiser-impact-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+.campaign-fundraiser-impact-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius);
+    color: var(--primary);
+    background: var(--primary-light);
+    font-size: 18px;
+}
+.campaign-fundraiser-impact-heading h2 {
+    margin: 0 0 var(--space-1);
+    color: var(--text-dark);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+}
+.campaign-fundraiser-impact-heading p,
+.campaign-fundraiser-impact-item p,
+.campaign-fundraiser-impact-empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+}
+.campaign-fundraiser-impact-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.campaign-fundraiser-impact-item {
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+}
+.campaign-fundraiser-impact-name {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--text-dark);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    overflow-wrap: anywhere;
+}
+.campaign-fundraiser-impact-item strong {
+    color: var(--text-dark);
+}
+.campaign-fundraiser-impact-item .campaign-fundraiser-impact-amount {
+    color: var(--primary);
+}
+.campaign-fundraiser-impact-empty {
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+}
