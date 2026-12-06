@@ -76,26 +76,7 @@
                         </div>
                     </div>
 
-                    <section class="profile-fundraiser-stats" aria-label="Ringkasan donasi dan fundraiser">
-                        <div class="profile-stat-item">
-                            <span>Total Donasi Pribadi</span>
-                            <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
-                        </div>
-                        <div class="profile-stat-item">
-                            <span>Campaign Didukung</span>
-                            <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
-                        </div>
-                        @if ($isActiveFundraiser)
-                            <div class="profile-stat-item">
-                                <span>Donasi Terkumpul sebagai Fundraiser</span>
-                                <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
-                            </div>
-                            <div class="profile-stat-item">
-                                <span>Campaign Fundraiser Aktif</span>
-                                <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
-                            </div>
-                        @endif
-                    </section>
+
 
 
                 </aside>
@@ -104,6 +85,64 @@
                     MENU
                 =========================================== --}}
                 <div class="profile-sections">
+
+                    {{-- AKTIVITAS PRIBADI --}}
+                    <section class="profile-card profile-activity-card" aria-labelledby="personalActivityTitle">
+                        <div class="profile-section-heading">
+                            <div>
+                                <span class="profile-section-eyebrow">RINGKASAN AKUN</span>
+                                <h2 id="personalActivityTitle">Aktivitas Pribadi</h2>
+                                <p>Jejak kebaikan yang kamu lakukan.</p>
+                            </div>
+                            <span class="profile-section-icon" aria-hidden="true">
+                                @include('components.profile-icon', ['type' => 'donation'])
+                            </span>
+                        </div>
+                        <div class="profile-metric-grid profile-personal-metrics">
+                            <div class="profile-metric">
+                                <span>Total donasi</span>
+                                <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
+                                <small>Donasi berhasil</small>
+                            </div>
+                            <div class="profile-metric">
+                                <span>Campaign didukung</span>
+                                <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
+                                <small>Campaign berbeda</small>
+                            </div>
+                        </div>
+                        <a href="{{ route('riwayat.donasi') }}" class="profile-section-link">
+                            Lihat riwayat donasi <span aria-hidden="true">→</span>
+                        </a>
+                    </section>
+
+                    @if ($isActiveFundraiser)
+                        {{-- RUANG FUNDRAISER --}}
+                        <section class="profile-fundraiser-dashboard" aria-labelledby="fundraiserDashboardTitle">
+                            <div class="profile-fundraiser-top">
+                                <div>
+                                    <span class="profile-section-eyebrow">KONTRIBUSI KEBAIKAN</span>
+                                    <h2 id="fundraiserDashboardTitle">Ruang Fundraiser</h2>
+                                    <p>Terima kasih sudah mengajak lebih banyak orang berbagi.</p>
+                                </div>
+                                <span class="profile-active-label"><span></span> Aktif</span>
+                            </div>
+                            <div class="profile-fundraiser-metrics">
+                                <div class="profile-fundraiser-metric profile-fundraiser-total">
+                                    <span>Donasi terkumpul</span>
+                                    <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
+                                    <small>Melalui ajakanmu</small>
+                                </div>
+                                <div class="profile-fundraiser-metric">
+                                    <span>Campaign diikuti</span>
+                                    <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
+                                    <small>Campaign aktif</small>
+                                </div>
+                            </div>
+                            <a href="{{ route('fundraiser.dashboard') }}" class="profile-fundraiser-action">
+                                Buka dashboard fundraiser <span aria-hidden="true">→</span>
+                            </a>
+                        </section>
+                    @endif
 
                     {{-- INFORMASI PRIBADI --}}
                     <section class="profile-card">
@@ -130,7 +169,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Ubah Profil</strong>
-                                    <small>Atur identitas dan foto profil kamu</small>
+                                    <small>Perbarui data dan foto akun</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -141,7 +180,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Riwayat Donasi</strong>
-                                    <small>Lihat seluruh riwayat donasi kamu</small>
+                                    <small>Pantau donasi yang pernah kamu kirim</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -153,7 +192,7 @@
                                     </span>
                                     <span class="menu-text">
                                         <strong>Daftar sebagai Penggalang Dana</strong>
-                                        <small>Mulai membuat campaign donasi</small>
+                                        <small>Ajukan akun penggalang dana</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
@@ -167,7 +206,7 @@
                                             Pengajuan
                                             <span class="badge-pending">Pending</span>
                                         </strong>
-                                        <small>Pengajuan sedang diverifikasi admin</small>
+                                        <small>Menunggu verifikasi admin</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
@@ -181,7 +220,7 @@
                                     </span>
                                     <span class="menu-text">
                                         <strong>Pengajuan Ditolak</strong>
-                                        <small>Lihat alasan penolakan</small>
+                                        <small>Periksa detail pengajuan</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
@@ -195,7 +234,7 @@
                                     </span>
                                     <span class="menu-text">
                                         <strong>Profil Penggalang Dana</strong>
-                                        <small>Kelola akun penggalang dana kamu</small>
+                                        <small>Lihat profil dan aktivitas penggalangan</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
@@ -216,7 +255,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Tentang Kami</strong>
-                                    <small>Informasi umum tentang OrangBaik.id</small>
+                                    <small>Kenali OrangBaik.id</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -227,7 +266,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Syarat & Ketentuan</strong>
-                                    <small>Aturan penggunaan OrangBaik.id</small>
+                                    <small>Baca aturan platform</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -238,7 +277,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Pusat Bantuan</strong>
-                                    <small>Tempat mendapatkan panduan dan bantuan</small>
+                                    <small>Temukan jawaban dan bantuan</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -251,7 +290,7 @@
                                     </span>
                                     <span class="menu-text">
                                         <strong>Logout</strong>
-                                        <small>Keluar dari akun kamu</small>
+                                        <small>Akhiri sesi akun</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </button>
@@ -276,7 +315,7 @@
             </span>
 
             <h2 id="penggalangTitle">Daftar Penggalang Dana</h2>
-            <p>Silakan pilih jenis akun penggalang dana yang ingin didaftarkan.</p>
+            <p>Pilih jenis akun penggalang dana.</p>
 
             <div class="modal-buttons">
                 <a href="{{ route('verifikasi.penggalang') }}" class="btn-individu">
