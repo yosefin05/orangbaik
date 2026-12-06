@@ -313,7 +313,7 @@
                             <img src="{{ asset('storage/' . ($campaign->penggalangDana->foto_profil ?? 'assets/logo-icon.png')) }}"
                                 alt="{{ $campaign->penggalangDana->nama_penggalang }}">
                             <div>
-                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'orangbaik' }}</h4>
+                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'orangbaik.id' }}</h4>
                             </div>
                         </a>
                     </div>
