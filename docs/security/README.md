@@ -1,4 +1,4 @@
-# Security Architecture & Policies — OrangBaik.id
+# Security Architecture & Policies — orangbaik.id
 
 ## 1. Klasifikasi Data & Dokumen
 
