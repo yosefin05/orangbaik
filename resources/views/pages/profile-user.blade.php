@@ -87,7 +87,6 @@
                         </div>
                         <div class="profile-quick-group">
                             <div class="profile-quick-group-title">
-                                <i class="bi bi-heart-fill" aria-hidden="true"></i>
                                 <span>Donasi pribadi</span>
                             </div>
                             <div class="profile-quick-stat">
@@ -105,7 +104,6 @@
                         @if ($isActiveFundraiser)
                             <div class="profile-quick-group is-fundraiser">
                                 <div class="profile-quick-group-title">
-                                    <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
                                     <span>Fundraiser</span>
                                     <span class="profile-quick-status"><span></span> Aktif</span>
                                 </div>
