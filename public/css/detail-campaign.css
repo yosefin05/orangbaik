@@ -2921,3 +2921,17 @@ body {
 .fundraiser-joined-copy p{margin:0;padding:0;color:var(--muted);font-size:10px}
 .detail-sidebar>.fundraiser-joined-status .btn-fundraiser-leave{padding:8px 10px;font-size:10px;white-space:nowrap}
 @media(max-width:768px){.detail-sidebar>.fundraiser-invite-card,.detail-sidebar>.fundraiser-referral-card{margin-top:var(--space-3);padding:var(--space-4);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:none}.detail-sidebar>.fundraiser-invite-card{background:linear-gradient(145deg,var(--primary-light),var(--bg))}.fundraiser-referral-heading{flex-wrap:wrap}.fundraiser-result-stats{gap:7px}.fundraiser-result-stat{padding:9px}.detail-sidebar>.fundraiser-joined-status{flex-wrap:wrap}.detail-sidebar>.fundraiser-joined-status form,.detail-sidebar>.fundraiser-joined-status .btn-fundraiser-leave{width:100%}}
+
+/* Ringkasan dampak fundraiser pada halaman detail campaign. */
+.campaign-fundraiser-impact{margin:22px 0;padding:18px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:linear-gradient(145deg,var(--primary-light),var(--bg));}
+.campaign-fundraiser-impact-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.campaign-fundraiser-impact-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--primary);color:#fff;font-size:18px;}
+.campaign-fundraiser-impact-heading h2{margin:0;color:var(--text-dark);font-size:var(--fs-md);font-weight:var(--fw-bold);}
+.campaign-fundraiser-impact-heading p{margin:4px 0 0;color:var(--muted);font-size:var(--fs-xxs);line-height:1.5;}
+.campaign-fundraiser-impact-list{display:grid;gap:9px;}
+.campaign-fundraiser-impact-item{padding:12px 14px;border:1px solid var(--border-soft);border-radius:var(--radius);background:var(--bg);}
+.campaign-fundraiser-impact-name{display:block;margin-bottom:4px;color:var(--text-dark);font-size:var(--fs-sm);font-weight:var(--fw-bold);}
+.campaign-fundraiser-impact-item p{margin:0;color:var(--muted);font-size:var(--fs-xs);line-height:1.6;}
+.campaign-fundraiser-impact-item strong{color:var(--text-dark);}
+.campaign-fundraiser-impact-item .campaign-fundraiser-impact-amount{color:var(--success);}
+@media(max-width:576px){.campaign-fundraiser-impact{padding:14px;margin:16px 0}.campaign-fundraiser-impact-item{padding:11px 12px}}
