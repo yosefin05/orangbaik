@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Email - Orang Baik</title>
+    <title>Verifikasi Email - orangbaik</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     @include('components.pwa-head')
@@ -22,7 +22,7 @@
             <div class="login-left">
 
                 <h1>Verifikasi Email Kamu</h1>
-                <p class="subtitle">Satu langkah lagi untuk mengaktifkan akun OrangBaik.id kamu.</p>
+                <p class="subtitle">Satu langkah lagi untuk mengaktifkan akun orangbaik.id kamu.</p>
 
                 @if (session('success'))
                     <div class="alert-success">{{ session('success') }}</div>

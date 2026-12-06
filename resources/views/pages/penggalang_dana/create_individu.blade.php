@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Penggalang Dana Individu - Orang Baik</title>
+    <title>Verifikasi Penggalang Dana Individu - orangbaik</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -33,7 +33,7 @@
 
                 <p>
                     Isi data diri Anda di bawah ini. Data dipakai untuk verifikasi akun dan
-                    pengelolaan campaign di OrangBaik.id. Tanda <strong>*</strong> berarti wajib diisi.
+                    pengelolaan campaign di orangbaik.id. Tanda <strong>*</strong> berarti wajib diisi.
                 </p>
 
                 <div class="reg-prepare">
@@ -255,7 +255,7 @@
                             <p class="reg-note">
                                 <i class="bi bi-shield-lock-fill"></i>
                                 <span>
-                                    Dokumen hanya diperiksa oleh admin OrangBaik untuk verifikasi identitas,
+                                    Dokumen hanya diperiksa oleh admin orangbaik untuk verifikasi identitas,
                                     disimpan secara privat, dan <strong>tidak ditampilkan kepada donatur maupun publik</strong>.
                                 </span>
                             </p>
@@ -299,7 +299,7 @@
                         <section class="reg-card" id="sec-kontak" data-reg-section>
                             <div class="reg-card-head">
                                 <h2>Kontak</h2>
-                                <p>Dipakai tim OrangBaik.id untuk menghubungi Anda saat verifikasi.</p>
+                                <p>Dipakai tim orangbaik.id untuk menghubungi Anda saat verifikasi.</p>
                             </div>
 
                             <div class="reg-grid-2">

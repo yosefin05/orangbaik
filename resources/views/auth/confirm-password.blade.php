@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Konfirmasi Password - OrangBaik.id</title>
+    <title>Konfirmasi Password - orangbaik.id</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@
                     <p class="quote-text">
                         "Privasi dan keamanan akun donasi Anda senantiasa terjaga."
                     </p>
-                    <span class="quote-author">— Tim OrangBaik.id</span>
+                    <span class="quote-author">— Tim orangbaik.id</span>
                 </div>
 
             </div>

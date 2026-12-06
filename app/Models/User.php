@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\IndonesianPhoneNumber;
+
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,6 +36,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function donasi()
     {
         return $this->hasMany(Donasi::class);
+    }
+
+    public function setNomorAttribute($value): void
+    {
+        $this->attributes['nomor'] = IndonesianPhoneNumber::toLocal($value);
     }
 
     /**

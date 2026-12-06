@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Syarat & Ketentuan - OrangBaik.id</title>
+    <title>Syarat & Ketentuan - orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -34,7 +34,7 @@
                         </p>
                     </div>
                     <div class="tc-header-illustration">
-                        <img src="{{ asset('assets/syarat.png') }}" alt="Ilustrasi customer service OrangBaik.id">
+                        <img src="{{ asset('assets/syarat.png') }}" alt="Ilustrasi customer service orangbaik.id">
                     </div>
                 </div>
             </div>
@@ -91,7 +91,7 @@
                 <div class="tc-faq-intro">
                     <span class="tc-faq-eyebrow">FAQ</span>
                     <h2>Pertanyaan yang Sering Diajukan</h2>
-                    <p>Beberapa informasi umum terkait penggunaan layanan OrangBaik.id.</p>
+                    <p>Beberapa informasi umum terkait penggunaan layanan orangbaik.id.</p>
 
                     <div class="tc-faq-help">
                         <p>Masih ada pertanyaan lain?</p>

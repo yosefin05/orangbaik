@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beranda - Orang Baik</title>
+    <title>Beranda - orangbaik</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -297,17 +297,17 @@
                         <div class="testimonial-item is-active" data-index="0">
                             <div class="testimonial-card">
                                 <div class="testimonial-head">
-                                    <img class="testimonial-avatar" src="{{ asset('assets/logo.png') }}" alt="OrangBaik.id"
+                                    <img class="testimonial-avatar" src="{{ asset('assets/logo.png') }}" alt="orangbaik.id"
                                         loading="lazy">
 
                                     <div class="testimonial-person-info">
-                                        <h3>OrangBaik.id</h3>
+                                        <h3>orangbaik.id</h3>
                                         <span>Platform Donasi</span>
                                     </div>
                                 </div>
 
                                 <p class="testimonial-description">
-                                    OrangBaik.id memudahkan kami untuk ikut berbagi dan mendukung program kebaikan.
+                                    orangbaik.id memudahkan kami untuk ikut berbagi dan mendukung program kebaikan.
                                 </p>
                             </div>
                         </div>
@@ -393,7 +393,7 @@
     {{-- FLOATING WHATSAPP BUTTON --}}
     @if (env('ENABLE_WA_FLOATING', true))
         <div class="floating-wa-container">
-            <a href="https://wa.me/{{ env('WHATSAPP_NUMBER', '628998031318') }}?text={{ urlencode(env('WHATSAPP_MESSAGE', 'Halo tim OrangBaik.id, saya mau bertanya mengenai...')) }}"
+            <a href="https://wa.me/{{ env('WHATSAPP_NUMBER', '628998031318') }}?text={{ urlencode(env('WHATSAPP_MESSAGE', 'Halo tim orangbaik.id, saya mau bertanya mengenai...')) }}"
                 target="_blank" rel="noopener noreferrer" class="floating-wa-btn"
                 aria-label="Hubungi Customer Service via WhatsApp">
                 <div class="wa-icon-wrapper">

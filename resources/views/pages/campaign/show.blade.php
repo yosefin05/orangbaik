@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $campaign->judul }} - OrangBaik.id</title>
+    <title>{{ $campaign->judul }} - orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -313,7 +313,7 @@
                             <img src="{{ asset('storage/' . ($campaign->penggalangDana->foto_profil ?? 'assets/logo-icon.png')) }}"
                                 alt="{{ $campaign->penggalangDana->nama_penggalang }}">
                             <div>
-                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'Orang Baik' }}</h4>
+                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'orangbaik' }}</h4>
                             </div>
                         </a>
                     </div>
@@ -362,6 +362,31 @@
                             <p class="text-muted">Belum ada donasi yang berhasil.</p>
                         @endif
                     </div>
+
+                    {{-- Dampak fundraiser campaign: donatur unik dan nominal settlement. --}}
+                    @if ($fundraiserStats->isNotEmpty())
+                        <section class="campaign-fundraiser-impact" aria-labelledby="campaignFundraiserImpactTitle">
+                            <div class="campaign-fundraiser-impact-heading">
+                                <span class="campaign-fundraiser-impact-icon" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
+                                <div>
+                                    <h2 id="campaignFundraiserImpactTitle">Fundraiser Aktif</h2>
+                                    <p>Terima kasih kepada para penggerak kebaikan yang membantu campaign ini.</p>
+                                </div>
+                            </div>
+                            <div class="campaign-fundraiser-impact-list">
+                                @foreach ($fundraiserStats as $stat)
+                                    <article class="campaign-fundraiser-impact-item">
+                                        <span class="campaign-fundraiser-impact-name">{{ $stat['name'] }}</span>
+                                        <p>
+                                            Mengajak <strong>{{ number_format($stat['donor_count'], 0, ',', '.') }} orang</strong>
+                                            berdonasi dan mengumpulkan
+                                            <strong class="campaign-fundraiser-impact-amount">Rp{{ number_format($stat['total_amount'], 0, ',', '.') }}</strong>
+                                        </p>
+                                    </article>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
 
                     {{-- ========================================================== --}}
                     {{-- FUNDRAISER SECTION --}}
@@ -534,8 +559,8 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
                 <div class="modal-logo">
-                    <img src="{{ asset('favicon.ico') }}" alt="OrangBaik.id">
-                    <span>OrangBaik.id</span>
+                    <img src="{{ asset('favicon.ico') }}" alt="orangbaik.id">
+                    <span>orangbaik.id</span>
                 </div>
                 <h2>🎉 Selamat!</h2>
                 <p class="subtitle">Anda berhasil menjadi Fundraiser</p>

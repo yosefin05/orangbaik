@@ -10,7 +10,7 @@
             <div>
                 <h2>Data User</h2>
                 <p class="card-subtitle">
-                    Kelola seluruh pengguna terdaftar di platform OrangBaik.id.
+                    Kelola seluruh pengguna terdaftar di platform orangbaik.id.
                 </p>
             </div>
         </div>

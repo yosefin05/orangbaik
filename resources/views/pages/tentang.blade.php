@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tentang OrangBaik.id</title>
+    <title>Tentang orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -33,11 +33,11 @@
                 <span class="about-eyebrow">Tentang Kami</span>
 
                 <h1>
-                    Siapa <span>OrangBaik.id?</span>
+                    Siapa <span>orangbaik.id?</span>
                 </h1>
 
                 <p>
-                    OrangBaik.id merupakan platform donasi dan galang dana online
+                    orangbaik.id merupakan platform donasi dan galang dana online
                     yang dikelola untuk membantu masyarakat berbagi kebaikan secara
                     mudah, aman, dan transparan.
                 </p>
@@ -58,7 +58,7 @@
             <div class="about-hero-image">
                 <img
                     src="{{ asset('assets/about-person.png') }}"
-                    alt="Relawan OrangBaik.id">
+                    alt="Relawan orangbaik.id">
 
                 <span class="about-hero-badge">
                     <i class="bi bi-patch-check-fill"></i>
@@ -175,7 +175,7 @@
                 <span class="about-section-label">Laporan Keuangan</span>
                 <h2>Transparansi Laporan Keuangan</h2>
                 <p>
-                    Lihat laporan keuangan OrangBaik.id sebagai wujud komitmen terhadap
+                    Lihat laporan keuangan orangbaik.id sebagai wujud komitmen terhadap
                     transparansi dan pengelolaan dana yang amanah.
                 </p>
             </div>
@@ -244,7 +244,7 @@
                 <h2>Kunjungi Kantor Kami</h2>
                 <p>
                     Datang langsung ke kantor kami untuk konsultasi, penyaluran donasi,
-                    atau sekadar berkenalan lebih dekat dengan tim OrangBaik.id.
+                    atau sekadar berkenalan lebih dekat dengan tim orangbaik.id.
                 </p>
             </div>
 

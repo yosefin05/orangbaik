@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Services\DonorWhatsAppMessage;
+use App\Support\IndonesianPhoneNumber;
 
 class Donasi extends Model
 {
@@ -53,6 +54,11 @@ class Donasi extends Model
         'is_anonim' => 'boolean',
         'package_quantity' => 'integer',
     ];
+
+    public function setNoHpAttribute($value): void
+    {
+        $this->attributes['no_hp'] = IndonesianPhoneNumber::toLocal($value);
+    }
 
     public function getSapaanAttribute($value): string
     {

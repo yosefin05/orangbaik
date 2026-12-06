@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Penggalang Dana Organisasi - Orang Baik</title>
+    <title>Verifikasi Penggalang Dana Organisasi - orangbaik</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -33,7 +33,7 @@
 
                 <p>
                     Isi data organisasi Anda di bawah ini. Data dipakai untuk verifikasi akun dan
-                    pengelolaan campaign di OrangBaik.id. Tanda <strong>*</strong> berarti wajib diisi.
+                    pengelolaan campaign di orangbaik.id. Tanda <strong>*</strong> berarti wajib diisi.
                 </p>
 
                 <div class="reg-prepare">
@@ -310,7 +310,7 @@
                                 <h2>Dokumen Legalitas</h2>
                                 <p>
                                     Unggah minimal satu dokumen legalitas organisasi, seperti SK atau Akta.
-                                    Dokumen hanya diperiksa oleh admin OrangBaik untuk proses verifikasi,
+                                    Dokumen hanya diperiksa oleh admin orangbaik untuk proses verifikasi,
                                     dan tidak ditampilkan kepada donatur maupun publik.
                                 </p>
                             </div>
@@ -397,7 +397,7 @@
                         <section class="reg-card" id="sec-kontak" data-reg-section>
                             <div class="reg-card-head">
                                 <h2>Kontak</h2>
-                                <p>Dipakai tim OrangBaik.id untuk menghubungi organisasi Anda saat verifikasi.</p>
+                                <p>Dipakai tim orangbaik.id untuk menghubungi organisasi Anda saat verifikasi.</p>
                             </div>
 
                             <div class="reg-grid-2">

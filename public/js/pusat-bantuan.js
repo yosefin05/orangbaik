@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const loadingMessage = appendMessage(
             "bot loading",
-            "OrangBaik.id Assistant",
+            "orangbaik.id Assistant",
             "Sedang menyiapkan jawaban"
         );
 
@@ -40,8 +40,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             appendMessage(
                 "bot",
-                "OrangBaik.id Assistant",
-                "Fitur AI sedang disiapkan oleh backend. Nantinya pertanyaan ini akan dijawab otomatis berdasarkan informasi resmi OrangBaik.id."
+                "orangbaik.id Assistant",
+                "Fitur AI sedang disiapkan oleh backend. Nantinya pertanyaan ini akan dijawab otomatis berdasarkan informasi resmi orangbaik.id."
             );
         }, 600);
     });
