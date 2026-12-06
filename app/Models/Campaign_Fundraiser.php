@@ -66,7 +66,7 @@ class Campaign_Fundraiser extends Model
 
         return [
             'required', 'string', 'alpha_dash', 'min:3', 'max:120', $unique,
-            function (string $attribute, mixed $value, \\Closure $fail) use ($ignoreId): void {
+            function (string $attribute, mixed $value, \Closure $fail) use ($ignoreId): void {
                 $usedAsShortAlias = self::where('short_alias', $value)
                     ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
                     ->exists();
