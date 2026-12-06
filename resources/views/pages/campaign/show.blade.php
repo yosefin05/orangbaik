@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $campaign->judul }} - OrangBaik.id</title>
+    <title>{{ $campaign->judul }} - orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -313,7 +313,7 @@
                             <img src="{{ asset('storage/' . ($campaign->penggalangDana->foto_profil ?? 'assets/logo-icon.png')) }}"
                                 alt="{{ $campaign->penggalangDana->nama_penggalang }}">
                             <div>
-                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'Orang Baik' }}</h4>
+                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'orangbaik' }}</h4>
                             </div>
                         </a>
                     </div>
@@ -559,8 +559,8 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
                 <div class="modal-logo">
-                    <img src="{{ asset('favicon.ico') }}" alt="OrangBaik.id">
-                    <span>OrangBaik.id</span>
+                    <img src="{{ asset('favicon.ico') }}" alt="orangbaik.id">
+                    <span>orangbaik.id</span>
                 </div>
                 <h2>🎉 Selamat!</h2>
                 <p class="subtitle">Anda berhasil menjadi Fundraiser</p>
