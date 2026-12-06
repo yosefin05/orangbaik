@@ -27,9 +27,27 @@ class FundraiserController extends Controller
 
         abort_unless($campaign->is_active && $campaign->isApproved(), 404);
 
-        // Cek apakah user sudah menjadi fundraiser
-        if ($campaign->isFundraiser(Auth::id())) {
-            return back()->with('error', 'Anda sudah menjadi fundraiser untuk campaign ini.');
+        // Satu user hanya boleh memiliki satu record fundraiser per campaign.
+        // Jika record lama nonaktif, aktifkan kembali record yang sama agar tidak membuat duplikat.
+        $existingFundraiser = Campaign_Fundraiser::where('campaign_id', $campaign->id)
+            ->where('user_id', Auth::id())
+            ->first();
+
+        if ($existingFundraiser?->status === 'active') {
+            return back()->with('error', 'Anda sudah menjadi fundraiser aktif untuk campaign ini.');
+        }
+
+        if ($existingFundraiser) {
+            $existingFundraiser->update(['status' => 'active']);
+
+            return back()->with([
+                'success' => 'Keanggotaan fundraiser kamu diaktifkan kembali.',
+                'show_fundraiser_modal' => true,
+                'referral_code' => $existingFundraiser->referral_code,
+                'referral_url' => $existingFundraiser->referral_url,
+                'fundraiser_name' => Auth::user()->name,
+                'fundraiser_avatar' => Auth::user()->foto_profil ?? 'assets/logo-icon.png',
+            ]);
         }
 
         // Fundraiser adalah peran/partisipasi yang berdiri sendiri.
@@ -42,14 +60,26 @@ class FundraiserController extends Controller
         ]);
         $validated = $request->validate(['alias' => array_merge(['nullable'], array_slice(Campaign_Fundraiser::aliasRules(), 1))]);
 
-        // Buat fundraiser
-        $fundraiser = Campaign_Fundraiser::create([
-            'campaign_id' => $campaign->id,
-            'user_id' => Auth::id(),
-            'referral_code' => $referralCode,
-            'alias' => $validated['alias'] ?? null,
-            'status' => 'active',
-        ]);
+        // Unique index campaign_id + user_id tetap menjadi pengaman terakhir saat request bersamaan.
+        try {
+            $fundraiser = DB::transaction(fn () => Campaign_Fundraiser::create([
+                'campaign_id' => $campaign->id,
+                'user_id' => Auth::id(),
+                'referral_code' => $referralCode,
+                'alias' => $validated['alias'] ?? null,
+                'status' => 'active',
+            ]));
+        } catch (QueryException $exception) {
+            $existingFundraiser = Campaign_Fundraiser::where('campaign_id', $campaign->id)
+                ->where('user_id', Auth::id())
+                ->first();
+
+            if ($existingFundraiser) {
+                return back()->with('error', 'Kamu sudah terdaftar sebagai fundraiser untuk campaign ini.');
+            }
+
+            throw $exception;
+        }
 
         // Generate QR Code
         $this->generateQr($fundraiser);
