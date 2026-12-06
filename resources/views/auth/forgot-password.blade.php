@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupa Password - OrangBaik.id</title>
+    <title>Lupa Password - orangbaik.id</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -93,7 +93,7 @@
                     <p class="quote-text">
                         "Keamanan akun Anda adalah prioritas kami."
                     </p>
-                    <span class="quote-author">— OrangBaik.id</span>
+                    <span class="quote-author">— orangbaik.id</span>
                 </div>
 
             </div>
