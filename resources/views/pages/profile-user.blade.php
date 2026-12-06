@@ -92,7 +92,7 @@
                             <div>
                                 <span class="profile-section-eyebrow">RINGKASAN AKUN</span>
                                 <h2 id="personalActivityTitle">Aktivitas Pribadi</h2>
-                                <p>Jejak kebaikan yang kamu lakukan.</p>
+                                <p>Donasi yang sudah kamu lakukan.</p>
                             </div>
                             <span class="profile-section-icon" aria-hidden="true">
                                 @include('components.profile-icon', ['type' => 'donation'])
@@ -100,14 +100,14 @@
                         </div>
                         <div class="profile-metric-grid profile-personal-metrics">
                             <div class="profile-metric">
-                                <span>Total donasi</span>
+                                <span>Donasi pribadi</span>
                                 <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
-                                <small>Donasi berhasil</small>
+                                <small>Berhasil</small>
                             </div>
                             <div class="profile-metric">
                                 <span>Campaign didukung</span>
                                 <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
-                                <small>Campaign berbeda</small>
+                                <small>Campaign unik</small>
                             </div>
                         </div>
                         <a href="{{ route('riwayat.donasi') }}" class="profile-section-link">
@@ -122,20 +122,20 @@
                                 <div>
                                     <span class="profile-section-eyebrow">KONTRIBUSI KEBAIKAN</span>
                                     <h2 id="fundraiserDashboardTitle">Ruang Fundraiser</h2>
-                                    <p>Terima kasih sudah mengajak lebih banyak orang berbagi.</p>
+                                    <p>Ringkasan donasi dari ajakanmu.</p>
                                 </div>
                                 <span class="profile-active-label"><span></span> Aktif</span>
                             </div>
                             <div class="profile-fundraiser-metrics">
                                 <div class="profile-fundraiser-metric profile-fundraiser-total">
-                                    <span>Donasi terkumpul</span>
+                                    <span>Donasi referral</span>
                                     <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
-                                    <small>Melalui ajakanmu</small>
+                                    <small>Donasi berhasil</small>
                                 </div>
                                 <div class="profile-fundraiser-metric">
-                                    <span>Campaign diikuti</span>
+                                    <span>Campaign aktif</span>
                                     <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
-                                    <small>Campaign aktif</small>
+                                    <small>Keikutsertaanmu</small>
                                 </div>
                             </div>
                             <a href="{{ route('fundraiser.dashboard') }}" class="profile-fundraiser-action">
@@ -169,7 +169,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Ubah Profil</strong>
-                                    <small>Perbarui data dan foto akun</small>
+                                    <small>Data dan foto akun</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -180,7 +180,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Riwayat Donasi</strong>
-                                    <small>Pantau donasi yang pernah kamu kirim</small>
+                                    <small>Donasi yang pernah dikirim</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -255,7 +255,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Tentang Kami</strong>
-                                    <small>Kenali OrangBaik.id</small>
+                                    <small>Tentang platform</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -266,7 +266,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Syarat & Ketentuan</strong>
-                                    <small>Baca aturan platform</small>
+                                    <small>Aturan penggunaan</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -277,7 +277,7 @@
                                 </span>
                                 <span class="menu-text">
                                     <strong>Pusat Bantuan</strong>
-                                    <small>Temukan jawaban dan bantuan</small>
+                                    <small>Jawaban dan bantuan</small>
                                 </span>
                                 <span class="menu-arrow" aria-hidden="true"></span>
                             </a>
@@ -290,7 +290,7 @@
                                     </span>
                                     <span class="menu-text">
                                         <strong>Logout</strong>
-                                        <small>Akhiri sesi akun</small>
+                                        <small>Keluar dari akun</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </button>
