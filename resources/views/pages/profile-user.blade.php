@@ -20,26 +20,30 @@
         $penggalangStatus = $penggalang?->status;
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
-        // Statistik tambahan hanya ditampilkan jika user memiliki fundraiser aktif.
-        // Donasi dihitung dari fundraiser aktif saja dan hanya pembayaran settlement.
-        use App\Models\Donasi;
-        use App\Models\Campaign_Fundraiser;
+        // Statistik donasi pribadi: hanya pembayaran yang sudah settlement.
+        $donasiPribadi = \App\Models\Donasi::where('user_id', $user->id)
+            ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'));
 
-        $activeFundraiserIds = Campaign_Fundraiser::where('user_id', $user->id)
+        $totalDonasiPribadi = (int) (clone $donasiPribadi)->sum('nominal');
+        $jumlahCampaignDidukung = (clone $donasiPribadi)
+            ->distinct()
+            ->count('campaign_id');
+
+        // Statistik fundraiser hanya berasal dari keikutsertaan yang masih aktif.
+        $activeFundraiserIds = \App\Models\Campaign_Fundraiser::where('user_id', $user->id)
             ->where('status', 'active')
             ->pluck('id');
 
         $isActiveFundraiser = $activeFundraiserIds->isNotEmpty();
 
         $totalDonasiFundraiser = $isActiveFundraiser
-            ? (int) Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
+            ? (int) \App\Models\Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
                 ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))
                 ->sum('nominal')
             : 0;
 
         $jumlahCampaignFundraiser = $isActiveFundraiser
-            ? Campaign_Fundraiser::where('user_id', $user->id)
-                ->where('status', 'active')
+            ? \App\Models\Campaign_Fundraiser::whereIn('id', $activeFundraiserIds)
                 ->distinct()
                 ->count('campaign_id')
             : 0;
@@ -72,18 +76,26 @@
                         </div>
                     </div>
 
-                    @if ($isActiveFundraiser)
-                        <section class="profile-stats" aria-label="Informasi tambahan fundraiser">
+                    <section class="profile-fundraiser-stats" aria-label="Ringkasan donasi dan fundraiser">
+                        <div class="profile-stat-item">
+                            <span>Total Donasi Pribadi</span>
+                            <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="profile-stat-item">
+                            <span>Campaign Didukung</span>
+                            <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
+                        </div>
+                        @if ($isActiveFundraiser)
                             <div class="profile-stat-item">
-                                <span>Total Donasi Terkumpul</span>
+                                <span>Donasi Terkumpul sebagai Fundraiser</span>
                                 <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
                             </div>
                             <div class="profile-stat-item">
-                                <span>Total Campaign Aktif</span>
+                                <span>Campaign Fundraiser Aktif</span>
                                 <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
                             </div>
-                        </section>
-                    @endif
+                        @endif
+                    </section>
 
 
                 </aside>
