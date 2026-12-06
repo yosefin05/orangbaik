@@ -438,4 +438,88 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertSee('Belum ada fundraiser aktif')
             ->assertDontSee('Berhenti jadi fundraiser');
     }
+
+
+    public function test_profile_keeps_regular_user_layout_without_fundraiser_statistics(): void
+    {
+        $ordinaryUser = User::factory()->create(['name' => 'Pengguna Biasa']);
+
+        $this->actingAs($ordinaryUser)
+            ->get('/profil')
+            ->assertOk()
+            ->assertSee('Informasi Pribadi')
+            ->assertSee('Ubah Profil')
+            ->assertDontSee('Total Donasi Terkumpul')
+            ->assertDontSee('Total Campaign Aktif');
+    }
+
+    public function test_profile_adds_only_active_fundraiser_statistics_and_settled_donations(): void
+    {
+        $settled = Donasi::create([
+            'campaign_id' => $this->campaign->id,
+            'fundraiser_id' => $this->fundraiser->id,
+            'nama_donatur' => 'Donatur Aktif',
+            'no_hp' => '08111111111',
+            'nominal' => 125000,
+            'is_anonim' => false,
+        ]);
+        $this->settle($settled);
+
+        $inactiveCampaign = $this->makeCampaign('Campaign Nonaktif Fundraiser');
+        $inactiveFundraiser = Campaign_Fundraiser::create([
+            'campaign_id' => $inactiveCampaign->id,
+            'user_id' => $this->yosi->id,
+            'alias' => 'yosi-nonaktif',
+            'status' => 'inactive',
+        ]);
+        $inactiveDonation = Donasi::create([
+            'campaign_id' => $inactiveCampaign->id,
+            'fundraiser_id' => $inactiveFundraiser->id,
+            'nama_donatur' => 'Donatur Lama',
+            'no_hp' => '08122222222',
+            'nominal' => 900000,
+            'is_anonim' => false,
+        ]);
+        $this->settle($inactiveDonation);
+
+        $this->actingAs($this->yosi)
+            ->get('/profil')
+            ->assertOk()
+            ->assertSee('Informasi Pribadi')
+            ->assertSee('Total Donasi Terkumpul')
+            ->assertSee('Rp125.000')
+            ->assertSee('Total Campaign Aktif')
+            ->assertSee('>1</strong>', false)
+            ->assertDontSee('Rp1.025.000');
+    }
+
+    public function test_campaign_detail_lists_only_active_fundraisers_for_that_campaign(): void
+    {
+        $activeName = $this->yosi->name;
+        $inactiveUser = User::factory()->create(['name' => 'Fundraiser Sudah Nonaktif']);
+        Campaign_Fundraiser::create([
+            'campaign_id' => $this->campaign->id,
+            'user_id' => $inactiveUser->id,
+            'alias' => 'fundraiser-nonaktif',
+            'status' => 'inactive',
+        ]);
+
+        $donation = Donasi::create([
+            'campaign_id' => $this->campaign->id,
+            'fundraiser_id' => $this->fundraiser->id,
+            'nama_donatur' => 'Donatur Campaign',
+            'no_hp' => '08133333333',
+            'nominal' => 50000,
+            'is_anonim' => false,
+        ]);
+        $this->settle($donation);
+
+        $this->get($this->campaign->public_url)
+            ->assertOk()
+            ->assertSee('Fundraiser Aktif')
+            ->assertSee($activeName)
+            ->assertSee('Rp50.000')
+            ->assertDontSee('Fundraiser Sudah Nonaktif');
+    }
+
 }
