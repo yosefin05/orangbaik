@@ -966,3 +966,207 @@
         text-align: center;
     }
 }
+
+
+/* ============================================================
+   PROFILE DASHBOARD: aktivitas pribadi & ruang fundraiser
+============================================================ */
+.profile-summary {
+    background: var(--bg);
+}
+.profile-section-heading,
+.profile-fundraiser-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+.profile-section-heading {
+    padding: 22px 24px 16px;
+}
+.profile-section-heading h2,
+.profile-fundraiser-top h2 {
+    margin: 4px 0 5px;
+    color: var(--text-dark);
+    font-size: clamp(17px, 1.5vw, 20px);
+    font-weight: var(--fw-bold);
+    letter-spacing: -.02em;
+    text-transform: none;
+}
+.profile-section-heading p,
+.profile-fundraiser-top p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+}
+.profile-section-eyebrow {
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: var(--fw-extrabold);
+    letter-spacing: .1em;
+}
+.profile-section-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+.profile-section-icon svg { width: 21px; height: 21px; }
+.profile-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 24px 18px;
+}
+.profile-metric {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 17px;
+    border: 1px solid var(--border-soft);
+    border-radius: 13px;
+    background: var(--bg-soft);
+}
+.profile-metric span,
+.profile-fundraiser-metric span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: var(--fw-medium);
+}
+.profile-metric strong {
+    color: var(--text-dark);
+    font-size: clamp(17px, 2vw, 23px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+.profile-metric small,
+.profile-fundraiser-metric small {
+    color: var(--muted);
+    font-size: 11px;
+}
+.profile-section-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 24px;
+    padding: 14px 0 17px;
+    border-top: 1px solid var(--border-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+}
+.profile-section-link:hover,
+.profile-fundraiser-action:hover { opacity: .82; }
+.profile-fundraiser-dashboard {
+    position: relative;
+    overflow: hidden;
+    padding: 23px 24px 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 78%, #123c36) 100%);
+    color: #fff;
+    box-shadow: var(--shadow-soft);
+}
+.profile-fundraiser-dashboard::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -75px;
+    top: -95px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
+    pointer-events: none;
+}
+.profile-fundraiser-top { position: relative; z-index: 1; }
+.profile-fundraiser-top .profile-section-eyebrow { color: rgba(255,255,255,.72); }
+.profile-fundraiser-top h2 { color: #fff; font-size: 21px; }
+.profile-fundraiser-top p { max-width: 380px; color: rgba(255,255,255,.78); }
+.profile-active-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    font-size: 11px;
+    font-weight: var(--fw-bold);
+}
+.profile-active-label span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #8ff0bd;
+    box-shadow: 0 0 0 3px rgba(143,240,189,.16);
+}
+.profile-fundraiser-metrics {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+.profile-fundraiser-metric {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 13px;
+    background: rgba(255,255,255,.1);
+    backdrop-filter: blur(8px);
+}
+.profile-fundraiser-metric span,
+.profile-fundraiser-metric small { color: rgba(255,255,255,.75); }
+.profile-fundraiser-metric strong {
+    color: #fff;
+    font-size: clamp(17px, 2vw, 23px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+.profile-fundraiser-total strong { font-size: clamp(19px, 2.3vw, 27px); }
+.profile-fundraiser-action {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 17px;
+    padding: 16px 0 18px;
+    border-top: 1px solid rgba(255,255,255,.2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+}
+@media (max-width: 768px) {
+    .profile-section-heading { padding: 18px 18px 14px; }
+    .profile-metric-grid { gap: 9px; padding: 0 18px 15px; }
+    .profile-metric { padding: 14px 12px; }
+    .profile-section-link { margin-inline: 18px; }
+    .profile-fundraiser-dashboard { padding: 19px 18px 0; }
+    .profile-fundraiser-metrics { gap: 9px; margin-top: 18px; }
+    .profile-fundraiser-metric { padding: 13px 11px; }
+    .profile-fundraiser-top h2 { font-size: 19px; }
+}
+@media (max-width: 380px) {
+    .profile-section-heading { padding-inline: 14px; }
+    .profile-metric-grid { padding-inline: 14px; }
+    .profile-section-link { margin-inline: 14px; }
+    .profile-fundraiser-dashboard { padding-inline: 14px; }
+    .profile-fundraiser-metrics { grid-template-columns: 1fr 1fr; }
+    .profile-fundraiser-metric strong { font-size: 16px; }
+}
