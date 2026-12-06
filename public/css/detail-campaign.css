@@ -3011,3 +3011,59 @@ body {
     border-radius: var(--radius-sm);
     background: var(--bg-soft);
 }
+
+
+/* Fundraiser supporters: compact, scannable impact list. */
+.campaign-fundraiser-impact {
+    margin:22px 0; padding:18px; border:1px solid var(--border-soft);
+    border-radius:var(--radius-lg); background:var(--bg);
+}
+.campaign-fundraiser-impact-heading {
+    display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:14px;
+}
+.campaign-fundraiser-impact-kicker {
+    color:var(--primary); font-size:9px; font-weight:var(--fw-bold); letter-spacing:.1em;
+}
+.campaign-fundraiser-impact-heading h2 {
+    margin:4px 0; color:var(--text-dark); font-size:17px; font-weight:var(--fw-bold);
+}
+.campaign-fundraiser-impact-heading p { color:var(--muted); font-size:11px; line-height:1.5; }
+.campaign-fundraiser-impact-count {
+    flex:none; padding:5px 8px; border-radius:999px; background:var(--primary-light);
+    color:var(--primary); font-size:10px; font-weight:var(--fw-bold);
+}
+.campaign-fundraiser-impact-list { display:grid; gap:0; }
+.campaign-fundraiser-impact-item {
+    display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center;
+    gap:10px; padding:11px 0; border-top:1px solid var(--border-soft);
+}
+.campaign-fundraiser-impact-avatar {
+    display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
+    background:var(--primary-light); color:var(--primary); font-size:13px; font-weight:var(--fw-bold);
+}
+.campaign-fundraiser-impact-person { display:grid; gap:3px; min-width:0; }
+.campaign-fundraiser-impact-name {
+    color:var(--text-dark); font-size:12px; font-weight:var(--fw-bold); overflow-wrap:anywhere;
+}
+.campaign-fundraiser-impact-person > span,.campaign-fundraiser-impact-total > span {
+    color:var(--muted); font-size:10px;
+}
+.campaign-fundraiser-impact-total { display:grid; gap:3px; text-align:right; }
+.campaign-fundraiser-impact-total strong {
+    color:var(--primary); font-size:12px; font-weight:var(--fw-bold); overflow-wrap:anywhere;
+}
+.campaign-fundraiser-impact-empty {
+    display:flex; align-items:center; gap:11px; padding:13px 0 2px; border-top:1px solid var(--border-soft);
+}
+.campaign-fundraiser-impact-empty-icon {
+    display:grid; place-items:center; flex:none; width:34px; height:34px;
+    border-radius:10px; background:var(--primary-light); color:var(--primary);
+}
+.campaign-fundraiser-impact-empty p { color:var(--muted); font-size:11px; line-height:1.5; }
+@media(max-width:768px) {
+    .campaign-fundraiser-impact { padding:14px; }
+    .campaign-fundraiser-impact-item { grid-template-columns:32px minmax(0,1fr); gap:9px; }
+    .campaign-fundraiser-impact-avatar { width:32px; height:32px; }
+    .campaign-fundraiser-impact-total { grid-column:2; display:flex; align-items:baseline; gap:7px; text-align:left; }
+    .campaign-fundraiser-impact-total strong { font-size:11px; }
+}

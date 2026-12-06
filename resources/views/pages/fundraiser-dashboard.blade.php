@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Fundraiser - OrangBaik.id</title>
-
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
@@ -12,158 +11,150 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="fd-body">
-
 @include('components.header')
-
-@php
-    $rupiah = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
-@endphp
+@php $rupiah = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.'); @endphp
 
 <main class="fd-page">
-    <div class="container">
-
-        <section class="fd-hero">
+    <div class="container fd-container">
+        <header class="fd-page-header">
             <div>
-                <p class="fd-eyebrow">Ruang Fundraiser</p>
-                <h1>Dashboard Fundraiser</h1>
-                <p class="fd-hero-sub">Pantau campaign yang kamu dukung dan performa donasi dari tautan referral-mu.</p>
+                <span class="fd-eyebrow"><i class="bi bi-megaphone-fill" aria-hidden="true"></i> RUANG FUNDRAISER</span>
+                <h1>Dashboard fundraiser</h1>
+                <p>Pantau hasil ajakan dan kelola tautan campaign-mu.</p>
             </div>
-        </section>
-
-        <section class="fd-stats" aria-label="Ringkasan fundraiser">
-            <div class="fd-stat">
-                <p class="fd-stat-label">Transaksi donasi berhasil</p>
-                <p class="fd-stat-value">{{ number_format($totalDonatur, 0, ',', '.') }}</p>
-                <p class="fd-stat-note">Transaksi berstatus settlement</p>
-            </div>
-            <div class="fd-stat">
-                <p class="fd-stat-label">Total donasi terkumpul</p>
-                <p class="fd-stat-value">{{ $rupiah($totalDonasi) }}</p>
-                <p class="fd-stat-note">Dihitung dari donasi berhasil</p>
-            </div>
-            <div class="fd-stat">
-                <p class="fd-stat-label">Campaign yang diikuti</p>
-                <p class="fd-stat-value">{{ number_format($totalCampaign, 0, ',', '.') }}</p>
-                <p class="fd-stat-note">Fundraiser dengan status aktif</p>
-            </div>
-        </section>
-
-        <div class="fd-section-head">
-            <div>
-                <h2>Fundraiser Aktif</h2>
-                <p>Kelola tautan referral dan lihat hasil donasi per campaign.</p>
-            </div>
-            <span class="fd-badge">{{ $fundraisers->count() }} campaign</span>
-        </div>
+            <a href="{{ route('donasi') }}" class="fd-discover-link"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cari campaign</a>
+        </header>
 
         @if (session('success'))
-            <div class="fd-alert is-success" role="status">{{ session('success') }}</div>
+            <div class="fd-alert is-success" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="fd-alert is-error" role="alert">{{ session('error') }}</div>
+            <div class="fd-alert is-error" role="alert"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>{{ session('error') }}</div>
         @endif
 
-        <div class="fd-list">
-            @forelse ($fundraisers as $fundraiser)
-                @php
-                    $campaign = $fundraiser->campaign;
-                    $referralUrl = $fundraiser->referral_url;
-                    $shortUrl = $fundraiser->short_referral_url;
-                @endphp
-                <article class="fd-card">
-                    @if ($campaign?->thumbnail)
-                        <div class="fd-card-thumb">
-                            <img src="{{ asset('storage/' . $campaign->thumbnail) }}" alt="" loading="lazy">
+        <section class="fd-overview" aria-label="Ringkasan performa fundraiser">
+            <div class="fd-overview-heading">
+                <div>
+                    <span class="fd-section-kicker">PERFORMA KAMU</span>
+                    <h2>Ringkasan dampak</h2>
+                </div>
+                <span class="fd-period-note"><i class="bi bi-shield-check" aria-hidden="true"></i> Donasi berhasil</span>
+            </div>
+            <div class="fd-stats">
+                <article class="fd-stat">
+                    <span class="fd-stat-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+                    <span class="fd-stat-label">Transaksi berhasil</span>
+                    <strong class="fd-stat-value">{{ number_format($totalDonatur, 0, ',', '.') }}</strong>
+                </article>
+                <article class="fd-stat">
+                    <span class="fd-stat-icon"><i class="bi bi-heart-fill" aria-hidden="true"></i></span>
+                    <span class="fd-stat-label">Total donasi referral</span>
+                    <strong class="fd-stat-value">{{ $rupiah($totalDonasi) }}</strong>
+                </article>
+                <article class="fd-stat">
+                    <span class="fd-stat-icon"><i class="bi bi-megaphone-fill" aria-hidden="true"></i></span>
+                    <span class="fd-stat-label">Campaign aktif</span>
+                    <strong class="fd-stat-value">{{ number_format($totalCampaign, 0, ',', '.') }}</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="fd-campaign-section" aria-labelledby="fdCampaignTitle">
+            <div class="fd-section-heading">
+                <div>
+                    <span class="fd-section-kicker">RUANG KERJA</span>
+                    <h2 id="fdCampaignTitle">Campaign yang kamu ikuti</h2>
+                    <p>Atur tautan referral dan lihat hasil dari setiap campaign.</p>
+                </div>
+                <span class="fd-count">{{ $fundraisers->count() }} campaign</span>
+            </div>
+
+            <div class="fd-list">
+                @forelse ($fundraisers as $fundraiser)
+                    @php
+                        $campaign = $fundraiser->campaign;
+                        $referralUrl = $fundraiser->referral_url;
+                        $shortUrl = $fundraiser->short_referral_url;
+                    @endphp
+                    <article class="fd-campaign">
+                        <div class="fd-campaign-visual">
+                            @if ($campaign?->thumbnail)
+                                <img src="{{ asset('storage/' . $campaign->thumbnail) }}" alt="" loading="lazy">
+                            @else
+                                <span class="fd-image-fallback" aria-hidden="true"><i class="bi bi-heart"></i></span>
+                            @endif
+                            <span class="fd-active-badge"><span></span> Aktif</span>
                         </div>
-                    @else
-                        <div class="fd-card-thumb" aria-hidden="true"><i class="bi bi-image"></i></div>
-                    @endif
 
-                    <div class="fd-card-body">
-                        <div class="fd-card-top">
-                            <span class="fd-badge is-success"><i class="bi bi-check-circle-fill"></i> Aktif</span>
-                            <span class="fd-joined">Bergabung {{ optional($fundraiser->created_at)->format('d M Y') }}</span>
-                        </div>
-
-                        <h3>{{ $campaign?->judul ?? 'Campaign tidak tersedia' }}</h3>
-
-                        <dl class="fd-metrics">
-                            <div class="fd-metric">
-                                <dt>Donasi berhasil</dt>
-                                <dd>{{ number_format($fundraiser->donasis->count(), 0, ',', '.') }} transaksi</dd>
+                        <div class="fd-campaign-content">
+                            <div class="fd-campaign-meta">
+                                <span><i class="bi bi-calendar3" aria-hidden="true"></i> Bergabung {{ optional($fundraiser->created_at)->format('d M Y') }}</span>
+                                <span class="fd-code">Kode {{ $fundraiser->referral_code }}</span>
                             </div>
-                            <div class="fd-metric">
-                                <dt>Total donasi</dt>
-                                <dd>{{ $rupiah($fundraiser->donasis->sum('nominal')) }}</dd>
-                            </div>
-                            <div class="fd-metric">
-                                <dt>Kode referral</dt>
-                                <dd>{{ $fundraiser->referral_code }}</dd>
-                            </div>
-                        </dl>
+                            <h3>{{ $campaign?->judul ?? 'Campaign tidak tersedia' }}</h3>
 
-                        <div class="fd-links">
-                            <div>
-                                <span class="fd-link-label">Link referral utama</span>
-                                <div class="fd-link-row">
-                                    <a class="fd-link" href="{{ $referralUrl }}" target="_blank" rel="noopener">{{ $referralUrl }}</a>
-                                    <button type="button" class="fd-btn fd-btn-sm" data-copy-link="{{ $referralUrl }}">
-                                        <i class="bi bi-clipboard"></i> Salin link utama
-                                    </button>
-                                </div>
+                            <div class="fd-campaign-metrics">
+                                <div><span>Transaksi berhasil</span><strong>{{ number_format($fundraiser->donasis->count(), 0, ',', '.') }}</strong></div>
+                                <div><span>Donasi terkumpul</span><strong>{{ $rupiah($fundraiser->donasis->sum('nominal')) }}</strong></div>
                             </div>
 
-                            <div>
-                                <span class="fd-link-label">Link pendek</span>
-                                @if ($shortUrl)
-                                    <div class="fd-link-row">
-                                        <a class="fd-link" href="{{ $shortUrl }}" target="_blank" rel="noopener">{{ $shortUrl }}</a>
-                                        <button type="button" class="fd-btn fd-btn-sm" data-copy-link="{{ $shortUrl }}">
-                                            <i class="bi bi-clipboard"></i> Salin link pendek
-                                        </button>
+                            <details class="fd-link-details">
+                                <summary><span><i class="bi bi-link-45deg" aria-hidden="true"></i> Kelola tautan referral</span><i class="bi bi-chevron-down fd-chevron" aria-hidden="true"></i></summary>
+                                <div class="fd-link-panel">
+                                    <div class="fd-link-field">
+                                        <label>Link referral utama</label>
+                                        <div class="fd-link-row">
+                                            <a href="{{ $referralUrl }}" target="_blank" rel="noopener" class="fd-link-value">{{ $referralUrl }}</a>
+                                            <button type="button" class="fd-copy-button" data-copy-link="{{ $referralUrl }}" aria-label="Salin link referral utama"><i class="bi bi-copy"></i></button>
+                                        </div>
                                     </div>
-                                @else
-                                    <p class="fd-link-empty">Belum ada alias pendek untuk campaign ini.</p>
+                                    <div class="fd-link-field">
+                                        <label>Link pendek</label>
+                                        @if ($shortUrl)
+                                            <div class="fd-link-row">
+                                                <a href="{{ $shortUrl }}" target="_blank" rel="noopener" class="fd-link-value">{{ $shortUrl }}</a>
+                                                <button type="button" class="fd-copy-button" data-copy-link="{{ $shortUrl }}" aria-label="Salin link pendek"><i class="bi bi-copy"></i></button>
+                                            </div>
+                                        @else
+                                            <p class="fd-no-short-link">Belum ada link pendek untuk campaign ini.</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div class="fd-campaign-actions">
+                                @if ($campaign)
+                                    <a href="{{ $campaign->public_url }}" class="fd-button is-primary"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Lihat campaign</a>
+                                    <form method="POST" action="{{ route('fundraiser.destroy', $campaign->getRouteSlug()) }}" onsubmit="return confirm('Yakin ingin berhenti menjadi fundraiser untuk campaign ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="fd-button is-subtle-danger">Berhenti jadi fundraiser</button>
+                                    </form>
                                 @endif
                             </div>
                         </div>
-
-                        @if ($campaign)
-                            <div class="fd-actions">
-                                <a href="{{ $campaign->public_url }}" class="fd-btn fd-btn-sm">Lihat campaign</a>
-                                <form method="POST" action="{{ route('fundraiser.destroy', $campaign->getRouteSlug()) }}" onsubmit="return confirm('Yakin ingin berhenti menjadi fundraiser untuk campaign ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="fd-btn fd-btn-sm fd-btn-danger">Berhenti jadi fundraiser</button>
-                                </form>
-                            </div>
-                        @endif
+                    </article>
+                @empty
+                    <div class="fd-empty">
+                        <span class="fd-empty-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+                        <h3>Belum ada fundraiser aktif</h3>
+                        <p>Saat kamu bergabung sebagai fundraiser, campaign dan hasil donasi referral akan muncul di sini.</p>
+                        <a href="{{ route('donasi') }}" class="fd-button is-primary">Jelajahi campaign</a>
                     </div>
-                </article>
-            @empty
-                <div class="fd-empty">
-                    <span class="fd-empty-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
-                    <h3>Belum ada fundraiser aktif</h3>
-                    <p>Saat kamu bergabung sebagai fundraiser di sebuah campaign, ringkasan dan tautan referral akan tampil di halaman ini.</p>
-                    <a href="{{ route('donasi') }}" class="fd-btn fd-btn-primary">Cari campaign</a>
-                </div>
-            @endforelse
-        </div>
-
+                @endforelse
+            </div>
+        </section>
     </div>
 </main>
 
 @include('components.footer')
-
 <script src="{{ asset('js/header.js') }}"></script>
 <script>
 document.addEventListener('click', async function (event) {
     const button = event.target.closest('[data-copy-link]');
     if (!button) return;
-
     const value = button.getAttribute('data-copy-link');
-    button.dataset.label = button.dataset.label || button.innerHTML;
-
+    const original = button.innerHTML;
     try {
         if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(value);
@@ -178,9 +169,14 @@ document.addEventListener('click', async function (event) {
             input.remove();
             if (!copied) throw new Error('copy failed');
         }
-
-        button.innerHTML = '<i class="bi bi-check2"></i> Link tersalin';
-        setTimeout(() => { button.innerHTML = button.dataset.label; }, 1800);
+        button.innerHTML = '<i class="bi bi-check2"></i>';
+        button.setAttribute('aria-label', 'Link tersalin');
+        button.classList.add('is-copied');
+        window.setTimeout(() => {
+            button.innerHTML = original;
+            button.classList.remove('is-copied');
+            button.setAttribute('aria-label', 'Salin link');
+        }, 1800);
     } catch (error) {
         window.prompt('Salin tautan ini:', value);
     }
