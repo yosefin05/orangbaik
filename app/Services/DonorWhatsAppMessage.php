@@ -54,7 +54,7 @@ class DonorWhatsAppMessage
         $campaign = trim(
             (string) (
                 $donasi->campaign?->judul
-                ?: 'program donasi orangbaik'
+                ?: 'program donasi orangbaik.id'
             )
         );
 
@@ -105,11 +105,11 @@ class DonorWhatsAppMessage
                 $message .= "Silakan gunakan instruksi pembayaran yang telah diberikan sebelumnya.\n\n";
             }
 
-            $message .= "Jika Kakak sudah melakukan pembayaran, silakan abaikan pesan ini. Apabila mengalami kendala, tim orangbaik.id.id siap membantu.\n\n";
+            $message .= "Jika Kakak sudah melakukan pembayaran, silakan abaikan pesan ini. Apabila mengalami kendala, tim orangbaik.id siap membantu.\n\n";
 
             $message .= "Terima kasih telah menjadi bagian dari kebaikan!\n\n";
 
-            $message .= "*orangbaik.id.id — Bersama Menebar Kebaikan.*";
+            $message .= "*orangbaik.id — Bersama Menebar Kebaikan.*";
 
             return $message;
         }
@@ -139,9 +139,9 @@ class DonorWhatsAppMessage
         $message .= "*Lihat E-Kwitansi:*\n";
         $message .= $receiptUrl . "\n\n";
 
-        $message .= "Terima kasih telah ikut menghadirkan kebaikan bersama orangbaik!\n\n";
+        $message .= "Terima kasih telah ikut menghadirkan kebaikan bersama orangbaik.id!\n\n";
 
-        $message .= "*orangbaik.id.id — Bersama Menebar Kebaikan.*";
+        $message .= "*orangbaik.id — Bersama Menebar Kebaikan.*";
 
         return $message;
     }
