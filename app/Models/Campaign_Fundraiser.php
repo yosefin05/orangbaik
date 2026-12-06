@@ -124,18 +124,19 @@ class Campaign_Fundraiser extends Model
                     return;
                 }
 
-                $conflictsWithFundraiserAlias = self::where('alias', $value)
+                // Main alias of any other fundraiser (alias vs short alias must never match).
+                $conflictsWithMainAlias = self::where('alias', $value)
                     ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
                     ->exists();
-                $conflictsWithReferralAlias = self::where('alias', $value)
-                    ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
-                    ->exists();
+                // Any retired alias stays reserved: the history table has one unique index
+                // across alias types, so retiring a short alias later must not collide.
                 $reserved = Campaign_Fundraiser_Alias::where('alias', $value)->exists();
-                $campaignSlug = Campaign::where('slug', $value)->orWhere('custom_slug', $value)->exists();
-                $oldCampaignSlug = Campaign_Url_Alias::where('custom_slug', $value)->exists();
-                $reservedRoute = in_array(strtolower($value), Campaign::reservedCustomSlugs(), true);
 
-                if ($conflictsWithFundraiserAlias || $conflictsWithReferralAlias || $reserved || $campaignSlug || $oldCampaignSlug || $reservedRoute) {
+                if (
+                    $conflictsWithMainAlias
+                    || $reserved
+                    || \App\Support\RootUrl::conflict($value, null, $ignoreId) !== null
+                ) {
                     $fail('Alias pendek sudah digunakan atau merupakan URL yang dicadangkan.');
                 }
             },

@@ -53,32 +53,48 @@ class FundraiserController extends Controller
         // Fundraiser adalah peran/partisipasi yang berdiri sendiri.
         // Tidak mensyaratkan akun memiliki profil Penggalang Dana.
 
-        // Generate referral code yang unik
-        $referralCode = 'REF-' . strtoupper(Str::random(8));
         $request->merge([
             'alias' => $request->filled('alias') ? Str::slug($request->alias) : null,
         ]);
         $validated = $request->validate(['alias' => array_merge(['nullable'], array_slice(Campaign_Fundraiser::aliasRules(), 1))]);
+        $alias = $validated['alias'] ?? null;
 
-        // Unique index campaign_id + user_id tetap menjadi pengaman terakhir saat request bersamaan.
-        try {
-            $fundraiser = DB::transaction(fn () => Campaign_Fundraiser::create([
-                'campaign_id' => $campaign->id,
-                'user_id' => Auth::id(),
-                'referral_code' => $referralCode,
-                'alias' => $validated['alias'] ?? null,
-                'status' => 'active',
-            ]));
-        } catch (\Illuminate\Database\QueryException $exception) {
-            $existingFundraiser = Campaign_Fundraiser::where('campaign_id', $campaign->id)
-                ->where('user_id', Auth::id())
-                ->first();
+        // Validasi di atas hanya pemeriksaan awal. Unique index (campaign_id + user_id, alias,
+        // referral_code) tetap menjadi pengaman terakhir saat dua request berjalan bersamaan,
+        // jadi benturan di sini harus berujung pesan yang jelas, bukan error 500.
+        $fundraiser = null;
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                $fundraiser = DB::transaction(fn () => Campaign_Fundraiser::create([
+                    'campaign_id' => $campaign->id,
+                    'user_id' => Auth::id(),
+                    'referral_code' => 'REF-' . strtoupper(Str::random(8)),
+                    'alias' => $alias,
+                    'status' => 'active',
+                ]));
 
-            if ($existingFundraiser) {
-                return back()->with('error', 'Kamu sudah terdaftar sebagai fundraiser untuk campaign ini.');
+                break;
+            } catch (\Illuminate\Database\QueryException $exception) {
+                $alreadyJoined = Campaign_Fundraiser::where('campaign_id', $campaign->id)
+                    ->where('user_id', Auth::id())
+                    ->exists();
+
+                if ($alreadyJoined) {
+                    return back()->with('error', 'Kamu sudah terdaftar sebagai fundraiser untuk campaign ini.');
+                }
+
+                if ($alias !== null && Campaign_Fundraiser::where('alias', $alias)->exists()) {
+                    return back()
+                        ->withErrors(['alias' => 'Alias tersebut baru saja dipakai orang lain. Silakan pilih alias lain.'])
+                        ->withInput();
+                }
+
+                // Alias otomatis atau kode referral bertabrakan dengan request lain: coba lagi
+                // dengan nilai baru. Selain itu, ini bukan benturan yang dikenal.
+                if ($attempt === 3) {
+                    throw $exception;
+                }
             }
-
-            throw $exception;
         }
 
         // Generate QR Code
@@ -207,11 +223,11 @@ class FundraiserController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        if ($fundraiser->qr_path) {
-            Storage::disk('public')->delete($fundraiser->qr_path);
-        }
-
-        $fundraiser->delete();
+        // Nonaktifkan, jangan hapus. Menghapus record ini mengosongkan donasi.fundraiser_id
+        // (nullOnDelete), menghapus riwayat alias (cascade), dan membebaskan alias lama untuk
+        // dipakai orang lain. Bergabung lagi akan mengaktifkan kembali record yang sama,
+        // jadi kode referral dan file QR-nya juga dibiarkan.
+        $fundraiser->update(['status' => 'inactive']);
 
         return back()->with('success', 'Anda telah berhenti menjadi fundraiser.');
     }

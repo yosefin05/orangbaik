@@ -263,12 +263,18 @@ class Campaign extends Model
             $unique,
             Rule::notIn(self::reservedCustomSlugs()),
             function (string $attribute, mixed $value, \Closure $fail) use ($ignoreId): void {
-                $query = self::where('slug', $value);
-                if ($ignoreId !== null) {
-                    $query->where('id', '!=', $ignoreId);
-                }
-                if ($query->exists()) {
+                // Route words and another campaign's current custom URL are already
+                // rejected by notIn/unique above; this covers the other root-URL owners.
+                $conflict = \App\Support\RootUrl::conflict((string) $value, $ignoreId);
+
+                if ($conflict === \App\Support\RootUrl::CAMPAIGN_SLUG) {
                     $fail('Custom URL tidak boleh sama dengan slug otomatis campaign lain.');
+                } elseif (in_array($conflict, [
+                    \App\Support\RootUrl::CAMPAIGN_OLD_URL,
+                    \App\Support\RootUrl::SHORT_ALIAS,
+                    \App\Support\RootUrl::SHORT_ALIAS_HISTORY,
+                ], true)) {
+                    $fail('Custom URL sudah dipakai sebagai link pendek fundraiser atau URL lama campaign lain.');
                 }
             },
         ];

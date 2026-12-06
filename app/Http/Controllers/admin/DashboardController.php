@@ -40,7 +40,7 @@ class DashboardController extends Controller
             'totalPenggalangDana'   => Penggalang_Dana::count(),
             'totalUser'             => User::where('role', 'user')->count(),
             'totalAdmin'            => User::where('role', 'admin')->count(),
-            'totalFundraiser'       => Campaign_Fundraiser::count(),
+            'totalFundraiser'       => Campaign_Fundraiser::where('status', 'active')->count(),
             'totalBerita'           => Berita::count(),
             'totalKomentar'         => Komentar::count(),
             'totalFilter'           => Filter::count(),
