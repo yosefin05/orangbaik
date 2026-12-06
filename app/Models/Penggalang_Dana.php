@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use App\Support\IndonesianPhoneNumber;
 
 class Penggalang_Dana extends Model
 {
@@ -98,23 +99,12 @@ class Penggalang_Dana extends Model
 
     public function setNoTeleponAttribute($value): void
     {
-        $digits = preg_replace('/\D+/', '', (string) $value);
-        if (str_starts_with($digits, '0062')) {
-            $digits = substr($digits, 2);
-        }
-        if (str_starts_with($digits, '62')) {
-            $this->attributes['no_telepon'] = $digits;
-        } elseif (str_starts_with($digits, '0')) {
-            $this->attributes['no_telepon'] = '62' . substr($digits, 1);
-        } else {
-            $this->attributes['no_telepon'] = $digits;
-        }
+        $this->attributes['no_telepon'] = IndonesianPhoneNumber::toLocal($value);
     }
 
     public function getNoTeleponLokalAttribute(): string
     {
-        $digits = preg_replace('/\D+/', '', (string) $this->no_telepon);
-        return str_starts_with($digits, '62') ? '0' . substr($digits, 2) : $digits;
+        return IndonesianPhoneNumber::toLocal($this->attributes['no_telepon'] ?? null) ?? '';
     }
 
     protected static function boot()
