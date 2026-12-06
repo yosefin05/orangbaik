@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Status Donasi - OrangBaik.id</title>
+    <title>Status Donasi - orangbaik.id</title>
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
@@ -52,11 +52,11 @@
             </div>
 
             <h1 class="status-title">Donasi Berhasil! 🎉</h1>
-            <p class="status-desc">Pembayaran Anda telah terverifikasi. Terima kasih telah mempercayakan kebaikan Anda melalui OrangBaik.id.</p>
+            <p class="status-desc">Pembayaran Anda telah terverifikasi. Terima kasih telah mempercayakan kebaikan Anda melalui orangbaik.id.</p>
 
             @if ($pembayaran)
                 <section class="status-summary" aria-label="Ringkasan transaksi">
-                    <div><span>Program</span><strong>{{ $pembayaran->donasi->campaign->judul ?? 'Donasi OrangBaik' }}</strong></div>
+                    <div><span>Program</span><strong>{{ $pembayaran->donasi->campaign->judul ?? 'Donasi orangbaik' }}</strong></div>
                     <div><span>Nominal donasi</span><strong>Rp {{ number_format($pembayaran->donasi->nominal, 0, ',', '.') }}</strong></div>
                     <div><span>ID transaksi</span><strong>{{ $pembayaran->order_id }}</strong></div>
                 </section>
@@ -144,8 +144,8 @@
     if (shareBtn) {
         shareBtn.addEventListener('click', async function () {
             const shareData = {
-                title: 'OrangBaik.id',
-                text: 'Aku baru aja berdonasi lewat OrangBaik.id, yuk sama-sama berbuat baik!',
+                title: 'orangbaik.id',
+                text: 'Aku baru aja berdonasi lewat orangbaik.id, yuk sama-sama berbuat baik!',
                 url: window.location.origin,
             };
             try {
