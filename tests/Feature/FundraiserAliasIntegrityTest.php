@@ -540,6 +540,14 @@ class FundraiserAliasIntegrityTest extends TestCase
             'status' => 'inactive',
         ]);
 
+        $activeWithoutDonations = User::factory()->create(['name' => 'Fundraiser Aktif Tanpa Donasi']);
+        Campaign_Fundraiser::create([
+            'campaign_id' => $this->campaign->id,
+            'user_id' => $activeWithoutDonations->id,
+            'alias' => 'fundraiser-aktif-kedua',
+            'status' => 'active',
+        ]);
+
         $donation = Donasi::create([
             'campaign_id' => $this->campaign->id,
             'fundraiser_id' => $this->fundraiser->id,
@@ -550,11 +558,31 @@ class FundraiserAliasIntegrityTest extends TestCase
         ]);
         $this->settle($donation);
 
+        $pendingDonation = Donasi::create([
+            'campaign_id' => $this->campaign->id,
+            'fundraiser_id' => $this->fundraiser->id,
+            'nama_donatur' => 'Donasi Belum Berhasil',
+            'no_hp' => '08133333334',
+            'nominal' => 999000,
+            'is_anonim' => false,
+        ]);
+        Pembayaran::create([
+            'donasi_id' => $pendingDonation->id,
+            'payment_channel_id' => $this->channel->id,
+            'payment_gateway_id' => $this->channel->payment_gateway_id,
+            'payment_token' => (string) \Illuminate\Support\Str::uuid(),
+            'order_id' => 'ORD-PENDING-FUNDRAISER-' . $pendingDonation->id,
+            'payment_type' => 'transfer',
+            'transaction_status' => 'pending',
+        ]);
+
         $this->get($this->campaign->public_url)
             ->assertOk()
             ->assertSee('Fundraiser Aktif')
             ->assertSee($activeName)
+            ->assertSee('Fundraiser Aktif Tanpa Donasi')
             ->assertSee('Rp50.000')
+            ->assertDontSee('Rp999.000')
             ->assertDontSee('Fundraiser Sudah Nonaktif')
             ->assertDontSee('Fundraiser Campaign Lain');
     }
