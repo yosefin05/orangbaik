@@ -363,36 +363,42 @@
                         @endif
                     </div>
 
-                    {{-- Dampak fundraiser campaign: donatur unik dan nominal settlement. --}}
+                    {{-- Dampak fundraiser campaign: ringkasan donasi settlement per fundraiser aktif. --}}
                     <section class="campaign-fundraiser-impact" aria-labelledby="campaignFundraiserImpactTitle">
-                        @if ($fundraiserStats->isNotEmpty())
-                            <div class="campaign-fundraiser-impact-heading">
-                                <span class="campaign-fundraiser-impact-icon" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
-                                <div>
-                                    <h2 id="campaignFundraiserImpactTitle">Fundraiser Aktif</h2>
-                                    <p>Terima kasih kepada para penggerak kebaikan yang membantu campaign ini.</p>
-                                </div>
+                        <div class="campaign-fundraiser-impact-heading">
+                            <div>
+                                <span class="campaign-fundraiser-impact-kicker">GERAKAN KEBAIKAN</span>
+                                <h2 id="campaignFundraiserImpactTitle">Fundraiser Aktif</h2>
+                                <p>Kenali orang-orang yang membantu campaign ini menjangkau lebih banyak donatur.</p>
                             </div>
+                            @if ($fundraiserStats->isNotEmpty())
+                                <span class="campaign-fundraiser-impact-count">{{ $fundraiserStats->count() }} relawan</span>
+                            @endif
+                        </div>
+                        @if ($fundraiserStats->isNotEmpty())
                             <div class="campaign-fundraiser-impact-list">
                                 @foreach ($fundraiserStats as $stat)
                                     <article class="campaign-fundraiser-impact-item">
-                                        <span class="campaign-fundraiser-impact-name">{{ $stat['name'] }}</span>
-                                        <p>
-                                            Mengajak <strong>{{ number_format($stat['donor_count'], 0, ',', '.') }} orang</strong>
-                                            berdonasi dan mengumpulkan
-                                            <strong class="campaign-fundraiser-impact-amount">Rp{{ number_format($stat['total_amount'], 0, ',', '.') }}</strong>
-                                        </p>
+                                        <span class="campaign-fundraiser-impact-avatar" aria-hidden="true">{{ strtoupper(substr($stat['name'], 0, 1)) }}</span>
+                                        <div class="campaign-fundraiser-impact-person">
+                                            <strong class="campaign-fundraiser-impact-name">{{ $stat['name'] }}</strong>
+                                            <span>{{ number_format($stat['donor_count'], 0, ',', '.') }} donatur berhasil diajak</span>
+                                        </div>
+                                        <div class="campaign-fundraiser-impact-total">
+                                            <strong>Rp{{ number_format($stat['total_amount'], 0, ',', '.') }}</strong>
+                                            <span>Donasi referral</span>
+                                        </div>
                                     </article>
                                 @endforeach
                             </div>
                         @else
                             <div class="campaign-fundraiser-impact-empty">
+                                <span class="campaign-fundraiser-impact-empty-icon" aria-hidden="true"><i class="bi bi-megaphone"></i></span>
                                 <p>Belum ada fundraiser aktif untuk campaign ini. Jadilah yang pertama mengajak lebih banyak orang berdonasi!</p>
                             </div>
                         @endif
                     </section>
 
-                    {{-- ========================================================== --}}
                     {{-- FUNDRAISER SECTION --}}
                     {{-- ========================================================== --}}
                     @auth
