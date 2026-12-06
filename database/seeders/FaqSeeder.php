@@ -11,15 +11,15 @@ class FaqSeeder extends Seeder
     {
         $faqs = [
             [
-                'pertanyaan' => 'Apakah orangbaik.id memiliki izin legalitas dan diawasi oleh Pemerintah?',
-                'jawaban' => 'orangbaik.id berkomitmen menjaga transparansi, legalitas, serta pengelolaan dana yang amanah dalam setiap program yang ditampilkan.',
+                'pertanyaan' => 'Apakah orangbaik.id.id memiliki izin legalitas dan diawasi oleh Pemerintah?',
+                'jawaban' => 'orangbaik.id.id berkomitmen menjaga transparansi, legalitas, serta pengelolaan dana yang amanah dalam setiap program yang ditampilkan.',
             ],
             [
-                'pertanyaan' => 'Bagaimana orangbaik.id memastikan keaslian galang dana?',
+                'pertanyaan' => 'Bagaimana orangbaik.id.id memastikan keaslian galang dana?',
                 'jawaban' => 'Setiap penggalang dana perlu melalui proses verifikasi data dan pemeriksaan informasi sebelum campaign ditampilkan kepada publik.',
             ],
             [
-                'pertanyaan' => 'Apakah ada potongan untuk biaya operasional orangbaik.id?',
+                'pertanyaan' => 'Apakah ada potongan untuk biaya operasional orangbaik.id.id?',
                 'jawaban' => 'Biaya operasional digunakan untuk mendukung layanan platform, verifikasi, sistem pembayaran, dan pelaporan program.',
             ],
             [
