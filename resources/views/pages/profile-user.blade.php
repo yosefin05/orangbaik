@@ -138,8 +138,8 @@
                                     <small>Campaign aktif</small>
                                 </div>
                             </div>
-                            <a href="{{ route('profil.penggalang', $penggalang->slug) }}" class="profile-fundraiser-action">
-                                Kelola profil penggalang dana <span aria-hidden="true">→</span>
+                            <a href="{{ route('fundraiser.dashboard') }}" class="profile-fundraiser-action">
+                                Buka dashboard fundraiser <span aria-hidden="true">→</span>
                             </a>
                         </section>
                     @endif
