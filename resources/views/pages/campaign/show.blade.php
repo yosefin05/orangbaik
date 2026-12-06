@@ -331,7 +331,7 @@
                                     $q->where('transaction_status', 'settlement');
                                 })
                                 ->latest()
-                                ->take(5)
+                                ->take(3)
                                 ->get();
                         @endphp
 
@@ -364,8 +364,8 @@
                     </div>
 
                     {{-- Dampak fundraiser campaign: donatur unik dan nominal settlement. --}}
-                    @if ($fundraiserStats->isNotEmpty())
-                        <section class="campaign-fundraiser-impact" aria-labelledby="campaignFundraiserImpactTitle">
+                    <section class="campaign-fundraiser-impact" aria-labelledby="campaignFundraiserImpactTitle">
+                        @if ($fundraiserStats->isNotEmpty())
                             <div class="campaign-fundraiser-impact-heading">
                                 <span class="campaign-fundraiser-impact-icon" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></span>
                                 <div>
@@ -385,8 +385,12 @@
                                     </article>
                                 @endforeach
                             </div>
-                        </section>
-                    @endif
+                        @else
+                            <div class="campaign-fundraiser-impact-empty">
+                                <p>Belum ada fundraiser aktif untuk campaign ini. Jadilah yang pertama mengajak lebih banyak orang berdonasi!</p>
+                            </div>
+                        @endif
+                    </section>
 
                     {{-- ========================================================== --}}
                     {{-- FUNDRAISER SECTION --}}
