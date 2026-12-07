@@ -103,6 +103,23 @@ class CampaignController extends Controller
         return view('admin.fundraiser.index', compact('fundraisers', 'stats', 'campaignOptions'));
     }
 
+    public function destroyFundraiser(Campaign_Fundraiser $fundraiser)
+    {
+        $donationCount = $fundraiser->donasis()->count();
+
+        DB::transaction(function () use ($fundraiser): void {
+            // The fundraiser foreign key on donations is nullable with nullOnDelete:
+            // donation and payment records remain intact after fundraiser removal.
+            $fundraiser->delete();
+        });
+
+        $message = $donationCount > 0
+            ? "Fundraiser dihapus. {$donationCount} data donasi dan pembayaran tetap tersimpan; atribusi fundraiser pada donasi tersebut dilepas."
+            : 'Fundraiser berhasil dihapus.';
+
+        return redirect()->route('admin.fundraiser.index')->with('success', $message);
+    }
+
     public function updateFundraiserStatus(Request $request, Campaign_Fundraiser $fundraiser)
     {
         $validated = $request->validate([

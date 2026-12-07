@@ -19,18 +19,19 @@ class AdminNotificationComposer
             ->count();
 
         // Donasi/manual transfer pending yang punya bukti transfer atau butuh verifikasi
-        $pendingManualTransferCount = Pembayaran::where('transaction_status', 'pending')
+        $pendingDonationCount = Pembayaran::where('transaction_status', 'pending')
             ->whereNotNull('bukti_transfer')
             ->count();
 
         $pendingKomentarCount = 0; // if komentar table has moderation column, count pending here
 
-        $totalAdminNotifications = $pendingPenggalangCount + $pendingCampaignCount + $pendingManualTransferCount + $pendingKomentarCount;
+        $totalAdminNotifications = $pendingPenggalangCount + $pendingCampaignCount + $pendingDonationCount + $pendingKomentarCount;
 
         $view->with('adminNavBadges', [
             'penggalang'       => $pendingPenggalangCount,
             'campaign'         => $pendingCampaignCount,
-            'manual_transfer'  => $pendingManualTransferCount,
+            'donasi'           => $pendingDonationCount,
+            'manual_transfer'  => $pendingDonationCount,
             'komentar'         => $pendingKomentarCount,
             'total'            => $totalAdminNotifications,
         ]);
