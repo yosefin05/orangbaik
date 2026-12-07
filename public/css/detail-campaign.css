@@ -3166,3 +3166,172 @@ body {
         grid-column: 2;
     }
 }
+
+
+/* Fundraiser Aktif — layout berbasis lebar kartu/sidebar, bukan lebar viewport.
+   Hindari rail 4 kolom di sidebar sempit yang membuat teks terjepit. */
+.campaign-fundraiser-impact {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 16px;
+}
+
+.campaign-fundraiser-impact-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+.campaign-fundraiser-impact-heading > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.campaign-fundraiser-impact-heading h2 {
+    font-size: 15px;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.campaign-fundraiser-impact-heading p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.campaign-fundraiser-impact-count {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.campaign-fundraiser-impact-list {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    padding: 0;
+    scroll-snap-type: none;
+}
+
+.campaign-fundraiser-impact-list::-webkit-scrollbar {
+    display: none;
+}
+
+.campaign-fundraiser-impact-item {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 11px;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    background: var(--bg-soft);
+}
+
+.campaign-fundraiser-impact-avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+.campaign-fundraiser-impact-person {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.campaign-fundraiser-impact-name {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.campaign-fundraiser-impact-person > span {
+    display: block;
+    font-size: 10px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.campaign-fundraiser-impact-total {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 7px;
+    min-width: 0;
+    text-align: left;
+}
+
+.campaign-fundraiser-impact-total strong {
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.campaign-fundraiser-impact-total > span {
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.campaign-fundraiser-impact-empty {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+    .campaign-fundraiser-impact {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px;
+        margin: 16px 0;
+    }
+
+    .campaign-fundraiser-impact-item {
+        grid-template-columns: 34px minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .campaign-fundraiser-impact-avatar {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (max-width: 380px) {
+    .campaign-fundraiser-impact {
+        padding: 12px;
+    }
+
+    .campaign-fundraiser-impact-heading {
+        gap: 7px;
+    }
+
+    .campaign-fundraiser-impact-heading h2 {
+        font-size: 14px;
+    }
+
+    .campaign-fundraiser-impact-item {
+        gap: 7px;
+        padding: 10px;
+    }
+}
