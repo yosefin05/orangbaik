@@ -1223,3 +1223,56 @@
     .profile-quick-overview { max-width:440px; margin:20px auto 0; text-align:left; }
     .profile-quick-stat span,.profile-quick-stat strong { font-size:12px; }
 }
+
+
+/* Mobile visibility safeguard: the compact account summary must remain
+   visible below the identity block on every phone breakpoint. */
+@media (max-width: 768px) {
+    .profile-page .profile-layout > .profile-summary {
+        display: block !important;
+        visibility: visible !important;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .profile-page .profile-layout > .profile-summary .profile-quick-overview {
+        display: block !important;
+        visibility: visible !important;
+        width: 100%;
+        max-width: 100%;
+        margin: 20px auto 0;
+        padding: 16px;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-md);
+        background: var(--bg-soft);
+        text-align: left;
+    }
+
+    .profile-page .profile-quick-group,
+    .profile-page .profile-quick-stat,
+    .profile-page .profile-quick-link {
+        display: flex;
+    }
+
+    .profile-page .profile-quick-stat {
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .profile-page .profile-quick-stat span {
+        min-width: 0;
+        max-width: 62%;
+        font-size: 12px;
+    }
+
+    .profile-page .profile-quick-stat strong {
+        min-width: 0;
+        max-width: 48%;
+        font-size: 12px;
+        text-align: right;
+    }
+}
