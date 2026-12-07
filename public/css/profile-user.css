@@ -1276,3 +1276,28 @@
         text-align: right;
     }
 }
+
+
+/* Mobile: the account summary sits inline immediately above the fundraiser CTA. */
+@media (max-width: 768px) {
+    .profile-page .profile-menu-list > .profile-quick-overview {
+        display: block !important;
+        visibility: visible !important;
+        width: 100%;
+        max-width: none;
+        margin: 0 0 12px;
+        padding: 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-md);
+        background: var(--bg-soft);
+        text-align: left;
+    }
+
+    .profile-page .profile-menu-list > .profile-quick-overview .profile-quick-heading {
+        margin-bottom: 10px;
+    }
+
+    .profile-page .profile-menu-list > .profile-quick-overview .profile-quick-group:last-child {
+        padding-bottom: 0;
+    }
+}
