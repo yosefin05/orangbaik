@@ -60,7 +60,7 @@ class CampaignController extends Controller
             }]);
 
         if ($request->filled('search')) {
-            $search = trim($request->string('search')->toString());
+            $search = trim((string) $request->input('search'));
             $query->where(function ($builder) use ($search) {
                 $builder->where('referral_code', 'like', '%' . $search . '%')
                     ->orWhere('alias', 'like', '%' . $search . '%')
