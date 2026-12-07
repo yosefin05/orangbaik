@@ -178,6 +178,7 @@ class CampaignController extends Controller
             'campaignFilter.filter',
             'campaignUpdates.user',
             'campaignFundraisers.user',
+            'campaignFundraisers.campaign',
             'campaignFundraisers.donasis.pembayaran',
             'packages',
             'verifier',
