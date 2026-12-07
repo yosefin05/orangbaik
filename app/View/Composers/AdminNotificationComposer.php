@@ -19,7 +19,7 @@ class AdminNotificationComposer
             ->count();
 
         // Donasi/manual transfer pending yang punya bukti transfer atau butuh verifikasi
-        $pendingManualTransferCount = Pembayaran::where('transaction_status', 'pending')
+        $pendingDonationCount = Pembayaran::where('transaction_status', 'pending')
             ->whereNotNull('bukti_transfer')
             ->count();
 
