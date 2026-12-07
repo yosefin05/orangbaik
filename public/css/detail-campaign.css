@@ -3067,3 +3067,102 @@ body {
     .campaign-fundraiser-impact-total { grid-column:2; display:flex; align-items:baseline; gap:7px; text-align:left; }
     .campaign-fundraiser-impact-total strong { font-size:11px; }
 }
+
+
+/* Active fundraiser rail: four complete cards on desktop, swipeable
+   without a visible scrollbar. Each card stays inside the rail. */
+.campaign-fundraiser-impact {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.campaign-fundraiser-impact-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 36px) / 4);
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 8px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1px;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.campaign-fundraiser-impact-list::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.campaign-fundraiser-impact-item {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    min-height: 100%;
+    padding: 13px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    scroll-snap-align: start;
+}
+
+.campaign-fundraiser-impact-avatar {
+    width: 36px;
+    height: 36px;
+}
+
+.campaign-fundraiser-impact-person {
+    min-width: 0;
+}
+
+.campaign-fundraiser-impact-name {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.campaign-fundraiser-impact-total {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px 8px;
+    min-width: 0;
+    text-align: left;
+}
+
+.campaign-fundraiser-impact-total strong {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .campaign-fundraiser-impact-list {
+        grid-auto-columns: calc((100% - 12px) / 2);
+    }
+}
+
+@media (max-width: 600px) {
+    .campaign-fundraiser-impact-list {
+        grid-auto-columns: 100%;
+        gap: 10px;
+        padding-inline: 0;
+    }
+
+    .campaign-fundraiser-impact-item {
+        grid-template-columns: 34px minmax(0, 1fr);
+        padding: 13px;
+    }
+
+    .campaign-fundraiser-impact-total {
+        grid-column: 2;
+    }
+}
