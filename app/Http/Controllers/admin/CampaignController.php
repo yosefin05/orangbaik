@@ -49,6 +49,71 @@ class CampaignController extends Controller
         return back()->with('success', 'Custom URL dihapus. Campaign kembali menggunakan URL otomatis.');
     }
 
+    public function fundraisers(Request $request)
+    {
+        $query = Campaign_Fundraiser::query()
+            ->with(['user', 'campaign'])
+            ->with(['donasis' => function ($donations) {
+                $donations->whereHas('pembayaran', function ($payment) {
+                    $payment->where('transaction_status', 'settlement');
+                })->with('pembayaran');
+            }]);
+
+        if ($request->filled('search')) {
+            $search = trim($request->string('search')->toString());
+            $query->where(function ($builder) use ($search) {
+                $builder->where('referral_code', 'like', '%' . $search . '%')
+                    ->orWhere('alias', 'like', '%' . $search . '%')
+                    ->orWhere('short_alias', 'like', '%' . $search . '%')
+                    ->orWhereHas('user', fn ($user) => $user->where('name', 'like', '%' . $search . '%'))
+                    ->orWhereHas('campaign', fn ($campaign) => $campaign->where('judul', 'like', '%' . $search . '%'));
+            });
+        }
+
+        if (in_array($request->input('status'), ['active', 'inactive'], true)) {
+            $query->where('status', $request->input('status'));
+        }
+
+        if ($request->filled('campaign_id')) {
+            $query->where('campaign_id', $request->integer('campaign_id'));
+        }
+
+        $stats = [
+            'total' => Campaign_Fundraiser::count(),
+            'active' => Campaign_Fundraiser::where('status', 'active')->count(),
+            'inactive' => Campaign_Fundraiser::where('status', 'inactive')->count(),
+            'campaigns' => Campaign_Fundraiser::distinct('campaign_id')->count('campaign_id'),
+        ];
+
+        $fundraisers = $query->latest()->paginate(20)->withQueryString();
+        foreach ($fundraisers as $fundraiser) {
+            $fundraiser->setAttribute('admin_settled_count', $fundraiser->donasis->count());
+            $fundraiser->setAttribute(
+                'admin_unique_donors',
+                Campaign::countUniqueSettlementDonors($fundraiser->donasis)
+            );
+            $fundraiser->setAttribute(
+                'admin_settled_total',
+                (int) $fundraiser->donasis->sum('nominal')
+            );
+        }
+
+        $campaignOptions = Campaign::query()->orderBy('judul')->get(['id', 'judul']);
+
+        return view('admin.fundraiser.index', compact('fundraisers', 'stats', 'campaignOptions'));
+    }
+
+    public function updateFundraiserStatus(Request $request, Campaign_Fundraiser $fundraiser)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $fundraiser->update(['status' => $validated['status']]);
+
+        return back()->with('success', 'Status fundraiser berhasil diperbarui.');
+    }
+
     public function updateFundraiserAlias(Request $request, Campaign_Fundraiser $fundraiser)
     {
         $request->merge([
