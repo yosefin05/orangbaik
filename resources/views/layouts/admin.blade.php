@@ -85,7 +85,7 @@
                     <i class="bi bi-people"></i>
                     <span>Penggalang Dana</span>
                     @if(isset($adminNavBadges['penggalang']) && $adminNavBadges['penggalang'] > 0)
-                        <span class="badge badge-red ms-auto">{{ $adminNavBadges['penggalang'] }}</span>
+                        <span class="admin-nav-badge">{{ $adminNavBadges['penggalang'] }}</span>
                     @endif
                 </a>
 
@@ -95,7 +95,7 @@
                     <i class="bi bi-megaphone"></i>
                     <span>Campaign</span>
                     @if(isset($adminNavBadges['campaign']) && $adminNavBadges['campaign'] > 0)
-                        <span class="badge badge-yellow ms-auto">{{ $adminNavBadges['campaign'] }}</span>
+                        <span class="admin-nav-badge">{{ $adminNavBadges['campaign'] }}</span>
                     @endif
                 </a>
 
@@ -119,7 +119,7 @@
                     <i class="bi bi-chat-dots"></i>
                     <span>Komentar</span>
                     @if(isset($adminNavBadges['komentar']) && $adminNavBadges['komentar'] > 0)
-                        <span class="badge badge-blue ms-auto">{{ $adminNavBadges['komentar'] }}</span>
+                        <span class="admin-nav-badge">{{ $adminNavBadges['komentar'] }}</span>
                     @endif
                 </a>
 
@@ -129,7 +129,7 @@
                     <i class="bi bi-wallet2"></i>
                     <span>Donasi</span>
                     @if(isset($adminNavBadges['manual_transfer']) && $adminNavBadges['manual_transfer'] > 0)
-                        <span class="badge badge-orange ms-auto">{{ $adminNavBadges['manual_transfer'] }}</span>
+                        <span class="admin-nav-badge">{{ $adminNavBadges['donasi'] ?? $adminNavBadges['manual_transfer'] }}</span>
                     @endif
                 </a>
 
