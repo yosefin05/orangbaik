@@ -357,6 +357,15 @@ class CampaignController extends Controller
 
     public function destroy(Campaign $campaign)
     {
+        // Jangan menghapus campaign yang sudah memiliki transaksi donasi.
+        // Riwayat pembayaran dan atribusi referral harus tetap utuh.
+        if ($campaign->donasi()->exists()) {
+            return back()->with(
+                'error',
+                'Campaign tidak dapat dihapus karena sudah memiliki riwayat donasi. Nonaktifkan campaign jika tidak ingin menerima donasi baru.'
+            );
+        }
+
         $campaign->delete();
 
         return back()->with('success', 'Campaign berhasil dihapus.');
