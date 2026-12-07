@@ -350,37 +350,98 @@
     </section>
 
     {{-- Fundraiser Pendukung --}}
-    <section class="ob-card ob-card-lg">
+    <section class="ob-card ob-card-lg fundraiser-admin-section">
         <div class="card-topbar">
             <div>
                 <h2>Fundraiser Pendukung</h2>
-                <p class="card-subtitle">Daftar user yang ikut menjadi fundraiser pendukung.</p>
+                <p class="card-subtitle">Performa referral dan kontribusi fundraiser untuk campaign ini.</p>
             </div>
         </div>
+
+        <div class="fundraiser-admin-stats">
+            <div class="fundraiser-admin-stat">
+                <span>Total Fundraiser</span>
+                <strong>{{ number_format($fundraiserStats['total'], 0, ',', '.') }}</strong>
+            </div>
+            <div class="fundraiser-admin-stat">
+                <span>Fundraiser Aktif</span>
+                <strong>{{ number_format($fundraiserStats['active'], 0, ',', '.') }}</strong>
+            </div>
+            <div class="fundraiser-admin-stat">
+                <span>Donatur Unik dari Referral</span>
+                <strong>{{ number_format($fundraiserStats['unique_donors'], 0, ',', '.') }}</strong>
+            </div>
+            <div class="fundraiser-admin-stat fundraiser-admin-stat-total">
+                <span>Total Donasi Settlement</span>
+                <strong>Rp {{ number_format($fundraiserStats['settled_total'], 0, ',', '.') }}</strong>
+            </div>
+        </div>
+
         <div class="table-wrapper">
-            <table class="data-table">
-                <thead><tr><th>Nama User</th><th>Alias</th><th>Total Donatur</th><th>Total Donasi</th><th>Aksi</th></tr></thead>
+            <table class="data-table fundraiser-admin-table">
+                <thead>
+                    <tr>
+                        <th>Fundraiser</th>
+                        <th>Status</th>
+                        <th>Bergabung</th>
+                        <th>Kode Referral</th>
+                        <th>Donasi Berhasil</th>
+                        <th>Donatur Unik</th>
+                        <th>Total Settlement</th>
+                        <th>Link Referral</th>
+                        <th>Link Pendek</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse($campaign->campaignFundraisers as $fundraiser)
                         <tr>
-                            <td><p class="cell-title">{{ $fundraiser->user->name ?? 'User tidak ditemukan' }}</p></td>
-                            <td>{{ $fundraiser->alias }}</td>
-                            <td>{{ $fundraiser->donorCountSettlement() }}</td>
-                            <td>Rp {{ number_format($fundraiser->total_donasi_settlement, 0, ',', '.') }}</td>
+                            <td>
+                                <p class="cell-title">{{ $fundraiser->user->name ?? 'User tidak ditemukan' }}</p>
+                                <span class="text-muted">Alias: {{ $fundraiser->alias ?: '-' }}</span>
+                            </td>
+                            <td>
+                                @if($fundraiser->status === 'active')
+                                    <span class="badge badge-green">Aktif</span>
+                                @else
+                                    <span class="badge badge-red">{{ ucfirst($fundraiser->status ?: 'Tidak diketahui') }}</span>
+                                @endif
+                            </td>
+                            <td>{{ $fundraiser->created_at?->format('d M Y') ?? '-' }}</td>
+                            <td><code>{{ $fundraiser->referral_code ?: '-' }}</code></td>
+                            <td>{{ number_format($fundraiser->admin_settled_donation_count, 0, ',', '.') }}</td>
+                            <td>{{ number_format($fundraiser->admin_unique_donor_count, 0, ',', '.') }}</td>
+                            <td><strong>Rp {{ number_format($fundraiser->admin_settled_total, 0, ',', '.') }}</strong></td>
+                            <td>
+                                @if($fundraiser->referral_url)
+                                    <a href="{{ $fundraiser->referral_url }}" target="_blank" rel="noopener noreferrer" class="fundraiser-admin-link">Buka link</a>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($fundraiser->short_referral_url)
+                                    <a href="{{ $fundraiser->short_referral_url }}" target="_blank" rel="noopener noreferrer" class="fundraiser-admin-link">Buka link pendek</a>
+                                @else
+                                    <span class="text-muted">Belum diatur</span>
+                                @endif
+                            </td>
                             <td>
                                 <form method="POST" action="{{ route('admin.fundraiser.alias.update', $fundraiser) }}" class="inline-form">
-                                    @csrf @method('PATCH')
-                                    <input name="short_alias" value="{{ $fundraiser->short_alias }}" placeholder="Alias pendek (opsional)" minlength="3" maxlength="120">
-                                    <button type="submit" class="action-link link-blue">Simpan link pendek</button>
+                                    @csrf
+                                    @method('PATCH')
+                                    <input name="short_alias" value="{{ $fundraiser->short_alias }}" placeholder="Alias pendek" minlength="3" maxlength="120" aria-label="Alias pendek fundraiser">
+                                    <button type="submit" class="action-link link-blue">Simpan</button>
                                 </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="empty-state">Tidak ada fundraiser pendukung.</td></tr>
+                        <tr><td colspan="10" class="empty-state">Belum ada fundraiser pendukung untuk campaign ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        <p class="fundraiser-admin-note">Angka donasi dan donatur hanya menghitung pembayaran berstatus settlement. Donatur unik dihitung berdasarkan identitas donatur yang sudah dinormalisasi sistem.</p>
     </section>
 
     {{-- Packages --}}

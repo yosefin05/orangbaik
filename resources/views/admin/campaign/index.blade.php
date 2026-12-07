@@ -41,18 +41,9 @@
             <a href="{{ route('admin.campaign.custom-url.index') }}" class="btn-primary">
                 <i class="bi bi-link-45deg"></i><span>Kelola Custom URL</span>
             </a>
-            @php
-            $isPenggalangDana = auth()->user()->penggalangDana()->exists();
-            @endphp
-            @if($isPenggalangDana)
-                <a href="{{ route('campaign.create') }}" class="btn-primary">
-                    <i class="bi bi-plus-lg"></i><span>Tambah Campaign</span>
-                </a>
-            @else
-                <button type="button" class="btn-primary btn-disabled" onclick="openPenggalangModal()">
-                    <i class="bi bi-plus-lg"></i><span>Tambah Campaign</span>
-                </button>
-            @endif
+            <a href="{{ route('campaign.create') }}" class="btn-primary">
+                <i class="bi bi-plus-lg"></i><span>Tambah Campaign</span>
+            </a>
         </div>
     </div>
 
@@ -163,6 +154,11 @@
                             <div class="action-group">
                                 <a href="{{ route('admin.campaign.show', $item) }}" class="action-link link-blue" title="Detail campaign"><i class="bi bi-eye"></i> Detail</a>
                                 <a href="{{ route('campaign.edit', $item) }}" class="action-link link-yellow" title="Edit campaign"><i class="bi bi-pencil-square"></i> Edit</a>
+                                <form action="{{ route('admin.campaign.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus campaign ini? Campaign yang memiliki riwayat donasi akan otomatis ditolak penghapusannya.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="action-link link-red" title="Hapus campaign"><i class="bi bi-trash"></i> Hapus</button>
+                                </form>
                             </div>
                         </td>
                     </tr>
@@ -182,45 +178,6 @@
     </div>
 </section>
 
-<div class="modal-overlay" id="penggalangModal">
-    <div class="penggalang-modal">
-        <h2>Daftar Penggalang Dana</h2>
-        <p>Silakan pilih jenis akun penggalang dana yang ingin didaftarkan.</p>
-        <div class="modal-buttons">
-            <a href="{{ route('verifikasi.penggalang') }}" class="btn-individu">Individu</a>
-            <a href="{{ route('penggalang_dana.organisasi.create') }}" class="btn-organisasi">Organisasi</a>
-        </div>
-        <button type="button" class="btn-close" id="closePenggalangModal">Batal</button>
-    </div>
-</div>
 @endsection
 
-@push('scripts')
-<script>
-    function openPenggalangModal() {
-        const modal = document.getElementById('penggalangModal');
-        if (modal) {
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        }
-    }
-    function closePenggalangModal() {
-        const modal = document.getElementById('penggalangModal');
-        if (modal) {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-    }
-    document.addEventListener('DOMContentLoaded', function () {
-        const modal = document.getElementById('penggalangModal');
-        const closeBtn = document.getElementById('closePenggalangModal');
-        closeBtn?.addEventListener('click', closePenggalangModal);
-        modal?.addEventListener('click', function (event) {
-            if (event.target === modal) closePenggalangModal();
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && modal?.style.display === 'flex') closePenggalangModal();
-        });
-    });
-</script>
-@endpush
+

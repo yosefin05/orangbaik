@@ -9,6 +9,7 @@ use App\Models\Campaign_Filter;
 use App\Models\Campaign_Package;
 use App\Models\Filter;
 use App\Models\Kategori;
+use App\Models\Penggalang_Dana;
 use App\Models\Donasi;
 use App\Support\RichText;
 use Illuminate\Http\Request;
@@ -123,16 +124,25 @@ class CampaignController extends Controller
 
     public function create()
     {
-        $penggalang = auth()->user()->penggalangDana;
-        if (!$penggalang || $penggalang->status !== 'approved') {
-            return redirect()->route('profile.user')->with('warning', 'Profil Penggalang Dana harus disetujui sebelum membuat campaign.');
+        $isAdmin = auth()->user()->isAdmin();
+        $penggalangs = collect();
+
+        if ($isAdmin) {
+            $penggalangs = Penggalang_Dana::where('status', 'approved')
+                ->orderBy('nama_penggalang')
+                ->get(['id', 'nama_penggalang']);
+        } else {
+            $penggalang = auth()->user()->penggalangDana;
+            if (!$penggalang || $penggalang->status !== 'approved') {
+                return redirect()->route('profile.user')->with('warning', 'Profil Penggalang Dana harus disetujui sebelum membuat campaign.');
+            }
         }
 
         $kategori = Kategori::all();
         $filter = Filter::all();
         $today = date('Y-m-d');
 
-        return view('pages.campaign.create', compact('kategori', 'filter', 'today'));
+        return view('pages.campaign.create', compact('kategori', 'filter', 'today', 'penggalangs'));
     }
 
     /**
@@ -140,9 +150,18 @@ class CampaignController extends Controller
      */
     public function store(Request $request)
     {
-        $penggalang = auth()->user()->penggalangDana;
-        if (!$penggalang || $penggalang->status !== 'approved') {
-            return redirect()->route('profile.user')->with('warning', 'Profil Penggalang Dana harus disetujui sebelum membuat campaign.');
+        $isAdmin = auth()->user()->isAdmin();
+        if ($isAdmin) {
+            $request->validate([
+                'penggalang_dana_id' => 'required|exists:penggalang_dana,id',
+            ]);
+            $penggalang = Penggalang_Dana::where('status', 'approved')
+                ->findOrFail($request->integer('penggalang_dana_id'));
+        } else {
+            $penggalang = auth()->user()->penggalangDana;
+            if (!$penggalang || $penggalang->status !== 'approved') {
+                return redirect()->route('profile.user')->with('warning', 'Profil Penggalang Dana harus disetujui sebelum membuat campaign.');
+            }
         }
 
         // Normalize shared Create/Edit field names before validation.

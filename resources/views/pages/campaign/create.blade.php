@@ -25,6 +25,29 @@
                     @csrf
                     {{-- LEFT FORM --}}
                     <div class="campaign-create-main">
+                        @if(auth()->user()->isAdmin())
+                            <section class="campaign-create-card">
+                                <div class="campaign-create-card-head">
+                                    <h2>Penggalang Dana Campaign</h2>
+                                    <p>Pilih akun penggalang yang sudah disetujui sebagai pemilik campaign.</p>
+                                </div>
+                                <div class="campaign-field">
+                                    <label for="penggalang_dana_id">Pemilik Campaign <span>*</span></label>
+                                    <div class="campaign-select-wrap">
+                                        <select id="penggalang_dana_id" name="penggalang_dana_id" required>
+                                            <option value="">Pilih penggalang dana</option>
+                                            @foreach(($penggalangs ?? collect()) as $penggalangOption)
+                                                <option value="{{ $penggalangOption->id }}" @selected(old('penggalang_dana_id') == $penggalangOption->id)>{{ $penggalangOption->nama_penggalang }}</option>
+                                            @endforeach
+                                        </select>
+                                        <i class="bi bi-chevron-down"></i>
+                                    </div>
+                                    @error('penggalang_dana_id')
+                                        <small class="text-danger">{{ $message }}</small>
+                                    @enderror
+                                </div>
+                            </section>
+                        @endif
                         <div class="campaign-create-heading">
                             <h1>Buat Campaign Baru</h1>
                             <p>Lengkapi informasi campaign Anda dengan jelas agar siap dipublikasikan.</p>

@@ -82,6 +82,8 @@ Route::middleware(['auth', 'admin'])
             Route::post('/{campaign}/unapprove', [CampaignController::class, 'unapprove'])->name('unapprove');
         });
 
+        Route::get('/fundraisers', [CampaignController::class, 'fundraisers'])->name('fundraiser.index');
+        Route::patch('/fundraiser/{fundraiser}/status', [CampaignController::class, 'updateFundraiserStatus'])->name('fundraiser.status.update');
         Route::patch('/fundraiser/{fundraiser}/alias', [CampaignController::class, 'updateFundraiserAlias'])
             ->name('fundraiser.alias.update');
 
