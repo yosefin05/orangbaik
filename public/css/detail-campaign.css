@@ -3340,7 +3340,10 @@ body {
 /* Mobile campaign sequence: show fundraiser impact directly before
    the invitation/join card, never above the campaign hero. */
 @media (max-width: 768px) {
-    .detail-main > .campaign-fundraiser-impact {
+    /* Elemen ini berada di dalam .detail-sidebar, bukan .detail-main.
+       Karena kedua kolom memakai display: contents di mobile, urutan
+       harus diterapkan pada anak langsung sidebar yang menjadi flex item. */
+    .detail-sidebar > .campaign-fundraiser-impact {
         order: 8 !important;
     }
 
