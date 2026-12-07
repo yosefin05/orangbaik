@@ -3335,3 +3335,17 @@ body {
         padding: 10px;
     }
 }
+
+
+/* Mobile campaign sequence: show fundraiser impact directly before
+   the invitation/join card, never above the campaign hero. */
+@media (max-width: 768px) {
+    .detail-main > .campaign-fundraiser-impact {
+        order: 8 !important;
+    }
+
+    .detail-sidebar > .fundraiser-join-card,
+    .detail-sidebar > .fundraiser-referral-card {
+        order: 9 !important;
+    }
+}
