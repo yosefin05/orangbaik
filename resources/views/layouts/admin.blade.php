@@ -99,6 +99,13 @@
                     @endif
                 </a>
 
+                {{-- Fundraiser --}}
+                <a href="{{ route('admin.fundraiser.index') }}"
+                    class="{{ request()->routeIs('admin.fundraiser.*') ? 'active' : '' }}">
+                    <i class="bi bi-person-hearts"></i>
+                    <span>Fundraiser</span>
+                </a>
+
                 {{-- Berita --}}
                 <a href="{{ route('admin.berita.index') }}"
                     class="{{ request()->routeIs('admin.berita.*') ? 'active' : '' }}">
