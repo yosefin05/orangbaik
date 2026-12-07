@@ -184,11 +184,36 @@ class CampaignController extends Controller
             'approvedBy'
         ]);
 
+        // Hitung performa referral hanya dari pembayaran yang benar-benar settlement.
+        // Donasi sudah di-eager-load agar tidak memicu query berulang per baris.
+        $fundraiserDonations = collect();
+        foreach ($campaign->campaignFundraisers as $fundraiser) {
+            $settledDonations = $fundraiser->donasis
+                ->filter(fn ($donasi) => $donasi->pembayaran?->transaction_status === 'settlement')
+                ->values();
+
+            $fundraiserDonations = $fundraiserDonations->concat($settledDonations);
+
+            $fundraiser->setAttribute('admin_settled_donation_count', $settledDonations->count());
+            $fundraiser->setAttribute(
+                'admin_unique_donor_count',
+                Campaign::countUniqueSettlementDonors($settledDonations)
+            );
+            $fundraiser->setAttribute('admin_settled_total', (int) $settledDonations->sum('nominal'));
+        }
+
+        $fundraiserStats = [
+            'total' => $campaign->campaignFundraisers->count(),
+            'active' => $campaign->campaignFundraisers->where('status', 'active')->count(),
+            'unique_donors' => Campaign::countUniqueSettlementDonors($fundraiserDonations),
+            'settled_total' => (int) $fundraiserDonations->sum('nominal'),
+        ];
+
         $campaign->updateActiveStatus();
 
         return view(
             'admin.campaign.show',
-            compact('campaign')
+            compact('campaign', 'fundraiserStats')
         );
     }
 
