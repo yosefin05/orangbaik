@@ -25,12 +25,13 @@ class AdminNotificationComposer
 
         $pendingKomentarCount = 0; // if komentar table has moderation column, count pending here
 
-        $totalAdminNotifications = $pendingPenggalangCount + $pendingCampaignCount + $pendingManualTransferCount + $pendingKomentarCount;
+        $totalAdminNotifications = $pendingPenggalangCount + $pendingCampaignCount + $pendingDonationCount + $pendingKomentarCount;
 
         $view->with('adminNavBadges', [
             'penggalang'       => $pendingPenggalangCount,
             'campaign'         => $pendingCampaignCount,
-            'manual_transfer'  => $pendingManualTransferCount,
+            'donasi'           => $pendingDonationCount,
+            'manual_transfer'  => $pendingDonationCount,
             'komentar'         => $pendingKomentarCount,
             'total'            => $totalAdminNotifications,
         ]);
