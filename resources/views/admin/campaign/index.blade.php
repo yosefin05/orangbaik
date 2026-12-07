@@ -41,7 +41,9 @@
             <a href="{{ route('admin.campaign.custom-url.index') }}" class="btn-primary">
                 <i class="bi bi-link-45deg"></i><span>Kelola Custom URL</span>
             </a>
-            @php($isPenggalangDana = auth()->user()->penggalangDana()->exists())
+            @php
+            $isPenggalangDana = auth()->user()->penggalangDana()->exists();
+            @endphp
             @if($isPenggalangDana)
                 <a href="{{ route('campaign.create') }}" class="btn-primary">
                     <i class="bi bi-plus-lg"></i><span>Tambah Campaign</span>
