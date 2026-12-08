@@ -55,7 +55,7 @@
 @include('components.mobile-splash')
 <x-logout-modal />
 
-<header class="site-header {{ $showMobileSearch ? 'has-mobile-search' : '' }} {{ $isLandingPage ? 'home-hero-search' : '' }}" id="siteHeader">
+<header class="site-header {{ $showMobileSearch ? 'has-mobile-search' : '' }}" id="siteHeader">
 
     {{-- ==========================================
     DESKTOP HEADER
