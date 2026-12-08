@@ -1311,17 +1311,19 @@
     }
 }
 
-/* Homepage mobile: header mengambang di atas bagian teratas hero.
-   Search memakai glass netral agar warna/gambar hero tetap terlihat alami. */
+/* Homepage mobile: header memakai potongan visual dari hero pertama.
+   Search glass tetap transparan; hero slider asli tidak diubah dan tetap di bawahnya. */
 @media (max-width: 768px) {
     .site-header.home-hero-search:not(.hero-search-scrolled) {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
+        position: relative;
+        inset: auto;
         z-index: 110;
         width: 100%;
-        background: transparent;
+        background-color: var(--primary);
+        background-image: var(--hero-header-image);
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: 100% auto;
         border: 0;
         box-shadow: none;
     }
@@ -1356,6 +1358,7 @@
         z-index: 110;
         width: 100%;
         background: var(--primary);
+        background-image: none;
         border-bottom: 1px solid rgba(255,255,255,.24);
         box-shadow: var(--shadow-soft);
     }
