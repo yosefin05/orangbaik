@@ -1311,40 +1311,38 @@
     }
 }
 
-/* Beranda mobile: search glass tetap di area header (tidak menutupi campaign),
-   lalu berubah menjadi header normal saat halaman di-scroll. */
+/* Beranda mobile: search glass transparan, tetap di alur layout
+   agar tidak menutupi campaign; saat scroll menjadi header normal. */
 @media (max-width: 768px) {
     .site-header.home-hero-search:not(.hero-search-scrolled) {
         position: relative;
         inset: auto;
         z-index: 110;
-        background: linear-gradient(
-            115deg,
-            rgba(39, 78, 134, .96),
-            rgba(69, 119, 177, .92)
-        );
-        border-bottom-color: rgba(255, 255, 255, .10);
+        background: transparent;
+        border-bottom-color: transparent;
         box-shadow: none;
     }
 
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-header-inner {
-        padding-top: max(8px, env(safe-area-inset-top));
-        padding-bottom: 8px;
+        padding-top: max(4px, env(safe-area-inset-top));
+        padding-bottom: 4px;
     }
 
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form {
-        background: rgba(219, 237, 255, .30);
-        border: 1px solid rgba(255, 255, 255, .62);
-        box-shadow: 0 8px 26px rgba(18, 67, 115, .13), inset 0 1px 0 rgba(255,255,255,.48);
-        -webkit-backdrop-filter: blur(16px) saturate(145%);
-        backdrop-filter: blur(16px) saturate(145%);
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .42);
+        box-shadow:
+            0 8px 24px rgba(15, 23, 42, .10),
+            inset 0 1px 0 rgba(255, 255, 255, .34);
+        -webkit-backdrop-filter: blur(18px) saturate(135%);
+        backdrop-filter: blur(18px) saturate(135%);
     }
 
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form button,
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form input,
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form input::placeholder {
         color: #fff;
-        text-shadow: 0 1px 8px rgba(8, 42, 78, .32);
+        text-shadow: 0 1px 8px rgba(8, 42, 78, .28);
     }
 
     .site-header.home-hero-search.hero-search-scrolled {
