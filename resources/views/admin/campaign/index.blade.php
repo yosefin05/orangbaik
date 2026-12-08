@@ -109,6 +109,7 @@
                     <th>Status</th>
                     <th>Tipe</th>
                     <th>Update</th>
+                    <th>Hero Beranda</th>
                     <th class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -150,6 +151,17 @@
                         <td><span class="campaign-status {{ $statusClass }}">{{ $statusText }}</span></td>
                         <td><span class="campaign-type">{{ $typeLabel }}</span></td>
                         <td><span class="badge badge-blue">{{ $item->campaignUpdates->count() }} update</span></td>
+                        <td>
+                            <form action="{{ route('admin.campaign.hero.update', $item) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="is_featured_hero" value="{{ $item->is_featured_hero ? 0 : 1 }}">
+                                <button type="submit" class="action-link {{ $item->is_featured_hero ? 'link-yellow' : 'link-blue' }}" {{ (!$item->is_featured_hero && (!$item->is_active || ($item->campaign_type !== 'regular' && $item->approval_status !== 'approved'))) ? 'disabled title=Campaign belum aktif/disetujui' : '' }}>
+                                    <i class="bi {{ $item->is_featured_hero ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                    {{ $item->is_featured_hero ? 'Pilihan Hero' : 'Tampilkan' }}
+                                </button>
+                            </form>
+                        </td>
                         <td class="text-center">
                             <div class="action-group">
                                 <a href="{{ route('admin.campaign.show', $item) }}" class="action-link link-blue" title="Detail campaign"><i class="bi bi-eye"></i> Detail</a>
@@ -163,7 +175,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="empty-state text-center py-5">
+                    <tr><td colspan="9" class="empty-state text-center py-5">
                         <i class="bi bi-inbox text-muted" style="font-size:2.3rem"></i>
                         <p class="mt-2 mb-0 text-muted fw-semibold">Tidak ada campaign yang sesuai dengan filter.</p>
                     </td></tr>

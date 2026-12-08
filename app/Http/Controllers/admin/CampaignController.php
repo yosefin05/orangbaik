@@ -372,6 +372,37 @@ class CampaignController extends Controller
         return back()->with('success', 'Approval campaign berhasil dibatalkan.');
     }
 
+    /**
+     * Mengatur campaign yang tampil di hero beranda.
+     * Maksimal lima campaign dan hanya campaign yang layak tayang.
+     */
+    public function updateHeroFeature(Request $request, Campaign $campaign)
+    {
+        $featured = $request->boolean('is_featured_hero');
+
+        if ($featured) {
+            $now = now();
+            $eligible = $campaign->is_active
+                && $campaign->tanggal_mulai <= $now
+                && (!$campaign->tanggal_berakhir || $campaign->tanggal_berakhir >= $now)
+                && ($campaign->campaign_type === 'regular' || $campaign->approval_status === 'approved');
+
+            if (!$eligible) {
+                return back()->with('error', 'Hanya campaign aktif dan telah disetujui yang dapat ditampilkan di hero.');
+            }
+
+            if (!$campaign->is_featured_hero && Campaign::where('is_featured_hero', true)->count() >= 5) {
+                return back()->with('error', 'Maksimal 5 campaign dapat ditampilkan di hero. Nonaktifkan pilihan lain terlebih dahulu.');
+            }
+        }
+
+        $campaign->update(['is_featured_hero' => $featured]);
+
+        return back()->with('success', $featured
+            ? 'Campaign berhasil ditambahkan ke hero beranda.'
+            : 'Campaign dihapus dari pilihan hero beranda.');
+    }
+
     public function destroy(Campaign $campaign)
     {
         // Jangan menghapus campaign yang sudah memiliki transaksi donasi.

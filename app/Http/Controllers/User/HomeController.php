@@ -45,34 +45,24 @@ class HomeController extends Controller
             });
         }
 
-        // 🔥 HERO CAMPAIGN - Emergency (PASTI MUNCUL!)
+        // Hero campaign dipilih secara eksplisit oleh admin (maksimal 5).
+        // Tidak ada fallback kategori agar konten hero selalu sesuai kurasi admin.
         $heroCampaigns = Campaign::with(['penggalangDana', 'donasi.pembayaran'])
+            ->where('is_featured_hero', true)
             ->where('is_active', true)
-            ->where('campaign_type', 'emergency')
-            ->where('approval_status', 'approved')
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
                 $query->whereNull('tanggal_berakhir')
                     ->orWhere('tanggal_berakhir', '>=', $now);
             })
+            ->where(function ($query) {
+                $query->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved');
+            })
+            ->orderBy('hero_sort_order')
             ->latest()
             ->take(5)
             ->get();
-
-        // 🔥 HERO ALTERNATIF - Kalau emergency kosong, ambil campaign lain
-        if ($heroCampaigns->isEmpty()) {
-            $heroCampaigns = Campaign::with(['penggalangDana', 'donasi.pembayaran'])
-                ->where('is_active', true)
-                ->where('approval_status', 'approved')
-                ->where('tanggal_mulai', '<=', $now)
-                ->where(function ($query) use ($now) {
-                    $query->whereNull('tanggal_berakhir')
-                        ->orWhere('tanggal_berakhir', '>=', $now);
-                })
-                ->latest()
-                ->take(5)
-                ->get();
-        }
 
         // DARURAT (emergency + approved + aktif)
         $darurat = (clone $query)

@@ -71,6 +71,7 @@ Route::middleware(['auth', 'admin'])
             Route::get('/custom-url', [CampaignController::class, 'customUrls'])->name('custom-url.index');
             Route::patch('/custom-url/{campaign}', [CampaignController::class, 'updateCustomUrl'])->name('custom-url.update');
             Route::delete('/custom-url/{campaign}', [CampaignController::class, 'destroyCustomUrl'])->name('custom-url.destroy');
+            Route::patch('/{campaign}/hero', [CampaignController::class, 'updateHeroFeature'])->name('hero.update');
             Route::get('/{campaign}', [CampaignController::class, 'show'])->name('show');
             Route::delete('/{campaign}', [CampaignController::class, 'destroy'])->name('destroy');
 

@@ -1310,3 +1310,38 @@
         animation-iteration-count: 1 !important;
     }
 }
+
+/* Beranda mobile: search glass mengambang di atas hero, lalu kembali ke header normal saat scroll. */
+@media (max-width: 768px) {
+    .site-header.home-hero-search:not(.hero-search-scrolled) {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 110;
+        background: transparent;
+        border-bottom-color: transparent;
+        box-shadow: none;
+    }
+    .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-header-inner {
+        padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form {
+        background: rgba(219, 237, 255, .30);
+        border: 1px solid rgba(255, 255, 255, .62);
+        box-shadow: 0 8px 26px rgba(18, 67, 115, .13), inset 0 1px 0 rgba(255,255,255,.48);
+        -webkit-backdrop-filter: blur(16px) saturate(145%);
+        backdrop-filter: blur(16px) saturate(145%);
+    }
+    .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form button,
+    .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form input,
+    .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form input::placeholder {
+        color: #fff;
+        text-shadow: 0 1px 8px rgba(8, 42, 78, .32);
+    }
+    .site-header.home-hero-search.hero-search-scrolled {
+        position: sticky;
+        top: 0;
+        background: var(--primary);
+        border-bottom-color: rgba(255,255,255,.24);
+        box-shadow: var(--shadow-soft);
+    }
+}

@@ -33,6 +33,8 @@ class Campaign extends Model
         'approved_by',
         'rejection_reason',
         'custom_slug',
+        'is_featured_hero',
+        'hero_sort_order',
     ];
 
     protected $casts = [
@@ -41,6 +43,8 @@ class Campaign extends Model
         'tanggal_mulai' => 'datetime',
         'tanggal_berakhir' => 'datetime',
         'default_quantity' => 'integer',
+        'is_featured_hero' => 'boolean',
+        'hero_sort_order' => 'integer',
     ];
 
     // ============================================================
