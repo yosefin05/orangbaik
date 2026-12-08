@@ -7,9 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (header) {
         function handleHeaderScroll() {
-            const scrolled = window.scrollY > 12;
-            header.classList.toggle("is-scrolled", scrolled);
-            header.classList.toggle("hero-search-scrolled", scrolled);
+            header.classList.toggle("is-scrolled", window.scrollY > 12);
         }
 
         handleHeaderScroll();
