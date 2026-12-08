@@ -48,6 +48,11 @@
     )
         || request()->routeIs('profile.user');
 
+    // Gambar campaign hero pertama menjadi latar area header mobile beranda.
+    $heroHeaderImage = $isLandingPage && isset($heroCampaigns) && $heroCampaigns->isNotEmpty()
+        ? asset('storage/' . $heroCampaigns->first()->thumbnail)
+        : null;
+
     // Tombol back hanya untuk halaman di luar halaman utama (detail, form, dll.)
     $showMobileBack = !$showBottomNav;
 @endphp
@@ -55,7 +60,8 @@
 @include('components.mobile-splash')
 <x-logout-modal />
 
-<header class="site-header {{ $showMobileSearch ? 'has-mobile-search' : '' }} {{ $isLandingPage ? 'home-hero-search' : '' }}" id="siteHeader">
+<header class="site-header {{ $showMobileSearch ? 'has-mobile-search' : '' }} {{ $isLandingPage ? 'home-hero-search' : '' }}" id="siteHeader"
+    @if ($heroHeaderImage) style="--hero-header-image: url('{{ $heroHeaderImage }}')" @endif>
 
     {{-- ==========================================
     DESKTOP HEADER
