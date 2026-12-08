@@ -1351,10 +1351,8 @@
     }
 
     .site-header.home-hero-search.hero-search-scrolled {
-        position: fixed;
+        position: sticky;
         top: 0;
-        left: 0;
-        right: 0;
         z-index: 110;
         width: 100%;
         background: var(--primary);
