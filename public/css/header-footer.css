@@ -1311,45 +1311,52 @@
     }
 }
 
-/* Beranda mobile: search glass transparan, tetap di alur layout
-   agar tidak menutupi campaign; saat scroll menjadi header normal. */
+/* Homepage mobile: header mengambang di atas bagian teratas hero.
+   Search memakai glass netral agar warna/gambar hero tetap terlihat alami. */
 @media (max-width: 768px) {
     .site-header.home-hero-search:not(.hero-search-scrolled) {
-        position: relative;
-        inset: auto;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
         z-index: 110;
+        width: 100%;
         background: transparent;
-        border-bottom-color: transparent;
+        border: 0;
         box-shadow: none;
     }
 
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-header-inner {
-        padding-top: max(4px, env(safe-area-inset-top));
-        padding-bottom: 4px;
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-bottom: 8px;
     }
 
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form {
-        background: rgba(255, 255, 255, .16);
-        border: 1px solid rgba(255, 255, 255, .42);
+        background: rgba(255, 255, 255, .18);
+        border: 1px solid rgba(255, 255, 255, .48);
         box-shadow:
-            0 8px 24px rgba(15, 23, 42, .10),
-            inset 0 1px 0 rgba(255, 255, 255, .34);
-        -webkit-backdrop-filter: blur(18px) saturate(135%);
-        backdrop-filter: blur(18px) saturate(135%);
+            0 5px 18px rgba(0, 0, 0, .10),
+            inset 0 1px 0 rgba(255, 255, 255, .38);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
     }
 
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form button,
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form input,
     .site-header.home-hero-search:not(.hero-search-scrolled) .mobile-search-form input::placeholder {
         color: #fff;
-        text-shadow: 0 1px 8px rgba(8, 42, 78, .28);
+        text-shadow: 0 1px 7px rgba(0, 0, 0, .32);
     }
 
     .site-header.home-hero-search.hero-search-scrolled {
-        position: sticky;
+        position: fixed;
         top: 0;
+        left: 0;
+        right: 0;
+        z-index: 110;
+        width: 100%;
         background: var(--primary);
-        border-bottom-color: rgba(255,255,255,.24);
+        border-bottom: 1px solid rgba(255,255,255,.24);
         box-shadow: var(--shadow-soft);
     }
 }
