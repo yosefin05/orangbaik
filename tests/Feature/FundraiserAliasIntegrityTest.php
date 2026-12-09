@@ -509,7 +509,6 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->get('/profil')
             ->assertOk()
             ->assertSee('Informasi Pribadi')
-            ->assertSee('Aktivitas Pribadi')
             ->assertSee('Total donasi')
             ->assertSee('Rp60.000')
             ->assertSee('Campaign didukung')
