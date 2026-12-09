@@ -62,6 +62,7 @@ class RegisteredUserController extends Controller
 
         // Event verifikasi email dijalankan dengan proteksi try-catch
         // agar kegagalan/timeout SMTP tidak menggagalkan proses registrasi yang sudah dibuat.
+        $verificationEmailSent = true;
         try {
             event(new Registered($user));
         } catch (\Throwable $e) {
@@ -69,6 +70,7 @@ class RegisteredUserController extends Controller
                 'user_id' => $user->getKey(),
                 'exception_class' => get_class($e),
             ]);
+            $verificationEmailSent = false;
         }
 
         // Langsung autentikasi pengguna
@@ -78,6 +80,9 @@ class RegisteredUserController extends Controller
         $request->session()->regenerate();
 
         // Redirect langsung ke beranda tanpa harus login ulang
-        return redirect()->route('home')->with('success', 'Registrasi berhasil! Selamat datang di OrangBaik.id.');
+        return redirect()->route('home')->with('success', 'Registrasi berhasil! Selamat datang di OrangBaik.id.')
+            ->with($verificationEmailSent ? 'verification_notice' : 'verification_error', $verificationEmailSent
+                ? 'Tautan verifikasi telah diminta dikirim ke email Anda. Periksa kotak masuk dan folder spam.'
+                : 'Akun berhasil dibuat, tetapi email verifikasi gagal dikirim. Silakan coba kirim ulang atau hubungi admin.');
     }
 }
