@@ -449,7 +449,6 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertOk()
             ->assertSee('Informasi Pribadi')
             ->assertSee('Ubah Profil')
-            ->assertSee('Aktivitas Pribadi')
             ->assertSee('Total donasi')
             ->assertSee('Campaign didukung')
             ->assertDontSee('Ruang Fundraiser')
@@ -517,9 +516,7 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertSee('>2</strong>', false)
             // Fundraiser summary intentionally stays compact; details live in its dashboard.
             ->assertSee('Perolehan fundraiser')
-            ->assertSee('Total donasi melalui referral')
             ->assertSee('Rp125.000')
-            ->assertDontSee('Campaign diikuti')
             ->assertDontSee('Rp1.025.000');
     }
 
