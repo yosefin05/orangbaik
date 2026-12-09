@@ -1351,3 +1351,106 @@
         justify-content: center;
     }
 }
+
+
+/* Compact overview restored in the profile's left summary panel. */
+.profile-quick-overview {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-soft);
+}
+.profile-quick-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.profile-quick-eyebrow {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: var(--fw-bold);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+.profile-quick-caption { color: var(--muted-light); font-size: 10px; }
+.profile-quick-group { padding: 0 0 12px; }
+.profile-quick-group + .profile-quick-group {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+}
+.profile-quick-group-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+    font-size: 12px;
+    font-weight: var(--fw-bold);
+}
+.profile-quick-group-title > i { color: var(--primary); font-size: 13px; }
+.profile-quick-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--success-light);
+    color: var(--success);
+    font-size: 9px;
+    font-weight: var(--fw-bold);
+}
+.profile-quick-status span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.profile-quick-stat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+}
+.profile-quick-stat span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.profile-quick-stat strong {
+    max-width: 58%;
+    color: var(--text-dark);
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: var(--fw-bold);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.profile-quick-group.is-fundraiser .profile-quick-stat strong { color: var(--primary); }
+.profile-quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+}
+.profile-quick-link:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+    .profile-quick-overview {
+        width: 100%;
+        max-width: 440px;
+        margin: 20px auto 0;
+        padding: 16px;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-md);
+        background: var(--bg-soft);
+        text-align: left;
+    }
+    .profile-quick-stat span,
+    .profile-quick-stat strong { font-size: 12px; }
+}
