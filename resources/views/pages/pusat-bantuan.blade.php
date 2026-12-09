@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pusat Bantuan - orangbaik.id</title>
+    <title>Pusat Bantuan dan FAQ - Orangbaik.id</title>
+    <meta name="description" content="Temukan jawaban atas pertanyaan tentang donasi, campaign, akun, pembayaran, dan layanan Orangbaik.id melalui pusat bantuan kami.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('pusat.bantuan') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
