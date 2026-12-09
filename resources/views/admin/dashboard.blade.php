@@ -13,22 +13,12 @@
     {{-- ========================================================== --}}
     {{-- WELCOME BANNER                                             --}}
     {{-- ========================================================== --}}
-    <section class="welcome-banner">
+    <section class="dashboard-heading">
         <div>
-            <h2>
-                Selamat datang, {{ auth()->user()->name }}
-                <i class="bi bi-stars"></i>
-            </h2>
-            <p>Berikut ringkasan aktivitas platform OrangBaik.id hari ini.</p>
+            <span class="dashboard-heading-kicker">ORANGBAIK.ID · ADMIN</span>
+            <h2>Ringkasan Platform</h2>
+            <p>Pantau donasi, transaksi, campaign, dan aktivitas pengguna dalam satu tempat.</p>
         </div>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="btn-logout logout-trigger">
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Logout</span>
-            </button>
-        </form>
     </section>
 
     {{-- ========================================================== --}}
