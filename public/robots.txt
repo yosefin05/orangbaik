@@ -15,6 +15,7 @@ Disallow: /donasi/instruksi/
 Disallow: /donasi/status/
 Disallow: /donasi/pembayaran/
 Disallow: /donasi/bayar-login
+Disallow: /donasi/*/bayar
 Disallow: /kwitansi/
 Disallow: /campaign/create
 Disallow: /campaign/*/edit
