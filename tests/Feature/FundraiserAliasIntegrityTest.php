@@ -515,11 +515,10 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertSee('Rp60.000')
             ->assertSee('Campaign didukung')
             ->assertSee('>2</strong>', false)
-            ->assertSee('Ruang Fundraiser')
-            ->assertSee('Donasi terkumpul')
+            ->assertSee('Perolehan fundraiser')
+            ->assertSee('Total donasi melalui referral')
             ->assertSee('Rp125.000')
-            ->assertSee('Campaign diikuti')
-            ->assertSee('>1</strong>', false)
+            ->assertDontSee('Campaign diikuti')
             ->assertDontSee('Rp1.025.000');
     }
 
