@@ -72,41 +72,19 @@
 
 
 
-                    <div class="profile-quick-overview">
-                        <div class="profile-quick-heading">
-                            <span class="profile-quick-eyebrow">Aktivitas Pribadi</span>
-                            <span class="profile-quick-caption">Ringkasan</span>
+                    <div class="profile-quick-overview" aria-label="Ringkasan aktivitas">
+                        <div class="profile-quick-stat">
+                            <span>Total donasi</span>
+                            <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
                         </div>
-
-                        <div class="profile-quick-group">
-                            <div class="profile-quick-group-title">
-                                <i class="bi bi-heart-fill" aria-hidden="true"></i>
-                                <span>Donasi pribadi</span>
-                            </div>
-                            <div class="profile-quick-stat">
-                                <span>Total donasi</span>
-                                <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
-                            </div>
-                            <div class="profile-quick-stat">
-                                <span>Campaign didukung</span>
-                                <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
-                            </div>
-                            <a href="{{ route('riwayat.donasi') }}" class="profile-quick-link">
-                                Riwayat donasi <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                            </a>
+                        <div class="profile-quick-stat">
+                            <span>Campaign didukung</span>
+                            <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
                         </div>
-
                         @if ($isActiveFundraiser)
-                            <div class="profile-quick-group is-fundraiser">
-                                <div class="profile-quick-group-title">
-                                    <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
-                                    <span>Perolehan fundraiser</span>
-                                    <span class="profile-quick-status"><span></span> Aktif</span>
-                                </div>
-                                <div class="profile-quick-stat">
-                                    <span>Total donasi melalui referral</span>
-                                    <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
-                                </div>
+                            <div class="profile-quick-stat">
+                                <span>Perolehan fundraiser</span>
+                                <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
                             </div>
                         @endif
                     </div>
