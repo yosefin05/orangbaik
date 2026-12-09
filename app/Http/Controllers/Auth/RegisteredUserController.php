@@ -62,6 +62,7 @@ class RegisteredUserController extends Controller
 
         // Event verifikasi email dijalankan dengan proteksi try-catch
         // agar kegagalan/timeout SMTP tidak menggagalkan proses registrasi yang sudah dibuat.
+        $verificationEmailSent = true;
         try {
             event(new Registered($user));
         } catch (\Throwable $e) {
