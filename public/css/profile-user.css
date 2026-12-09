@@ -1454,3 +1454,62 @@
     .profile-quick-stat span,
     .profile-quick-stat strong { font-size: 12px; }
 }
+
+
+/* Final compact profile metrics: three quiet rows, no extra actions or captions. */
+.profile-page .profile-quick-overview {
+    display: grid;
+    gap: 0;
+    margin-top: 22px;
+    padding: 0;
+    border-top: 1px solid var(--border-soft);
+}
+.profile-page .profile-quick-heading,
+.profile-page .profile-quick-group-title,
+.profile-page .profile-quick-status,
+.profile-page .profile-quick-link { display: none !important; }
+.profile-page .profile-quick-group {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.profile-page .profile-quick-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+.profile-page .profile-quick-stat:last-child { border-bottom: 0; }
+.profile-page .profile-quick-stat span {
+    max-width: 60%;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+.profile-page .profile-quick-stat strong {
+    max-width: 60%;
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: var(--fw-bold);
+    line-height: 1.35;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+    .profile-page .profile-layout > .profile-summary .profile-quick-overview {
+        max-width: 440px;
+        margin: 18px auto 0;
+        padding: 0;
+        border: 0;
+        border-top: 1px solid var(--border-soft);
+        border-radius: 0;
+        background: transparent;
+    }
+    .profile-page .profile-quick-stat { padding: 11px 0; }
+    .profile-page .profile-quick-stat span { font-size: 12px; }
+    .profile-page .profile-quick-stat strong { font-size: 13px; }
+}
