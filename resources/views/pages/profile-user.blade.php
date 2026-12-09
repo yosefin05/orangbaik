@@ -21,7 +21,7 @@
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
         // Ringkasan donasi pribadi hanya menghitung transaksi yang sudah settlement.
-        $donasiPribadi = \\App\\Models\\Donasi::where('user_id', $user->id)
+        $donasiPribadi = \App\Models\Donasi::where('user_id', $user->id)
             ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'));
 
         $totalDonasiPribadi = (int) (clone $donasiPribadi)->sum('nominal');
