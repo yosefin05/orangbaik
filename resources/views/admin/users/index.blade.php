@@ -10,10 +10,20 @@
             <div>
                 <h2>Data User</h2>
                 <p class="card-subtitle">
-                    Kelola seluruh pengguna terdaftar di platform orangbaik.id.
+                    Kelola pengguna dan status verifikasi email akun Orangbaik.id.
                 </p>
             </div>
         </div>
+
+        @if(session('success'))
+            <div class="alert alert-success" role="status">{{ session('success') }}</div>
+        @endif
+        @if(session('info'))
+            <div class="alert alert-info" role="status">{{ session('info') }}</div>
+        @endif
+        @if(session('error'))
+            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+        @endif
 
         <div class="table-wrapper">
             <table class="data-table">
@@ -98,6 +108,17 @@
 
                             <td class="text-center">
                                 <div class="action-group action-group-center">
+                                    @unless($user->hasVerifiedEmail())
+                                        <form action="{{ route('admin.users.verify-email', $user) }}" method="POST" class="inline-form"
+                                            onsubmit="return confirm('Verifikasi email untuk {{ addslashes($user->email) }} secara manual? Pastikan identitas/alamat email sudah diperiksa.')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="action-link link-green">
+                                                <i class="bi bi-patch-check-fill"></i>
+                                                Verifikasi
+                                            </button>
+                                        </form>
+                                    @endunless
                                     <a href="{{ route('admin.users.edit', $user) }}" class="action-link link-blue">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
