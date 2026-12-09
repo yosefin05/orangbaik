@@ -263,4 +263,33 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         nominalInput.disabled = !nominalCheckbox.checked;
     }
+
+    // Main campaign thumbnail preview (edit form).
+    const thumbnailInput = document.getElementById("thumbnail");
+    const thumbnailPreview = document.querySelector('[data-preview="thumbnail"]');
+    const thumbnailPlaceholder = document.querySelector(".campaign-upload-placeholder");
+    if (thumbnailInput && thumbnailPreview) {
+        thumbnailInput.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                window.alert("Gunakan gambar JPG, PNG, atau WebP.");
+                this.value = "";
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                window.alert("Ukuran thumbnail maksimal 5 MB.");
+                this.value = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                thumbnailPreview.src = event.target.result;
+                thumbnailPreview.hidden = false;
+                if (thumbnailPlaceholder) thumbnailPlaceholder.hidden = true;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
 });
