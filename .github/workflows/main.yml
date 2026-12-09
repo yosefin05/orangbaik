@@ -109,7 +109,7 @@ jobs:
                 $root = dirname(__DIR__);
                 require_once $root . '/vendor/autoload.php';
                 $app = require $root . '/bootstrap/app.php';
-                $kernel = $app->make(\\Illuminate\\Contracts\\Console\\Kernel::class);
+                $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
                 $kernel->bootstrap();
                 $exitCode = $kernel->call('migrate', [
                     '--force' => true,
