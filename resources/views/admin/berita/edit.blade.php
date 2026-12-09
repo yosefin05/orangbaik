@@ -96,7 +96,7 @@
                         <div class="upload-placeholder" id="thumbnailPlaceholder">
                             <i class="bi bi-image"></i>
                             <p>Klik atau seret gambar untuk thumbnail baru</p>
-                            <span class="text-muted">Format: JPG, PNG, JPEG • Maks: 2MB</span>
+                            <span class="text-muted">Format: JPG, PNG, WebP • Maks: 2MB • Rasio disarankan 16:9</span>
                         </div>
 
                         {{-- Preview --}}
