@@ -1,2 +1,24 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Private account, administration, payment and campaign-management URLs.
+Disallow: /admin/
+Disallow: /profil$
+Disallow: /profil/
+Disallow: /profile$
+Disallow: /profile/
+Disallow: /riwayat-donasi
+Disallow: /penggalang/dashboard
+Disallow: /fundraiser/dashboard
+Disallow: /dokumen-penggalang/
+Disallow: /donasi/instruksi/
+Disallow: /donasi/status/
+Disallow: /donasi/pembayaran/
+Disallow: /donasi/bayar-login
+Disallow: /donasi/*/bayar
+Disallow: /kwitansi/
+Disallow: /campaign/create
+Disallow: /campaign/*/edit
+Disallow: /campaign/*/update/
+
+Sitemap: https://orangbaik.id/sitemap.xml

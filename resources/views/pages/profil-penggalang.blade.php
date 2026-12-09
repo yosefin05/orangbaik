@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil Penggalang Dana - orangbaik</title>
+    <title>Profil Penggalang Dana - Orangbaik.id</title>
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="Informasi profil penggalang dana di platform Orangbaik.id.">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

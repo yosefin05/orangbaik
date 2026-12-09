@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Syarat & Ketentuan - orangbaik.id</title>
+    <title>Syarat dan Ketentuan Penggunaan - Orangbaik.id</title>
+    <meta name="description" content="Baca syarat dan ketentuan penggunaan platform Orangbaik.id, termasuk ketentuan donasi, galang dana, hak dan kewajiban pengguna, serta layanan pengaduan.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('syarat.ketentuan') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

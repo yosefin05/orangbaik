@@ -5,7 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Berita - orangbaik.id</title>
+    <title>Berita dan Kabar Kebaikan - Orangbaik.id</title>
+    <meta name="description" content="Baca berita terbaru, kabar penyaluran bantuan, kegiatan sosial, dan perkembangan program Dompet Al-Qur'an Indonesia melalui Orangbaik.id.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ route('berita.index') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Orangbaik.id">
+    <meta property="og:title" content="Berita dan Kabar Kebaikan - Orangbaik.id">
+    <meta property="og:description" content="Ikuti berita terbaru dan kabar penyaluran kebaikan dari Orangbaik.id.">
+    <meta property="og:url" content="{{ route('berita.index') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

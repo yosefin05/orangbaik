@@ -4,7 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beranda - orangbaik</title>
+    <title>Orangbaik.id - Platform Donasi dan Galang Dana Online</title>
+    <meta name="description" content="Salurkan zakat, infak, sedekah, dan donasi melalui Orangbaik.id. Temukan campaign terpercaya dan ikut hadirkan kebaikan bagi sesama.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ route('home') }}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Orangbaik.id">
+    <meta property="og:title" content="Orangbaik.id - Platform Donasi dan Galang Dana Online">
+    <meta property="og:description" content="Salurkan zakat, infak, sedekah, dan donasi melalui Orangbaik.id. Temukan campaign terpercaya dan ikut hadirkan kebaikan bagi sesama.">
+    <meta property="og:url" content="{{ route('home') }}">
+    <meta name="twitter:card" content="summary">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

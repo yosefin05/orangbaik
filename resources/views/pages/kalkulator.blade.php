@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Zakat - OrangBaik.id</title>
+    <title>Kalkulator Zakat Online - Hitung Zakat dengan Mudah | Orangbaik.id</title>
+    <meta name="description" content="Gunakan kalkulator zakat Orangbaik.id untuk membantu menghitung zakat secara praktis. Pelajari perhitungan zakat dan persiapkan penyalurannya.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('kalkulator.index') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

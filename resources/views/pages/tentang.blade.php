@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tentang orangbaik.id</title>
+    <title>Tentang Orangbaik.id - Platform Donasi dan Galang Dana</title>
+    <meta name="description" content="Kenali Orangbaik.id, platform donasi dan galang dana online yang dikelola Yayasan Dompet Al-Qur'an Indonesia untuk mendukung program sosial, pendidikan, dakwah, ekonomi, dan kemanusiaan.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('tentang') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

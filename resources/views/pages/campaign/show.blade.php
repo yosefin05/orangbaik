@@ -4,7 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $campaign->judul }} - orangbaik.id</title>
+    @php
+        $seoDescription = \Illuminate\Support\Str::limit(
+            trim(preg_replace('/\\s+/', ' ', strip_tags($campaign->deskripsi ?? ''))),
+            155,
+            ''
+        );
+        $seoDescription = $seoDescription ?: 'Dukung campaign ' . $campaign->judul . ' melalui Orangbaik.id. Salurkan donasi dan ikut hadirkan manfaat bagi sesama.';
+        $seoImage = asset('storage/' . $campaign->thumbnail);
+        $seoUrl = $campaign->public_url;
+    @endphp
+    <title>{{ \Illuminate\Support\Str::limit($campaign->judul, 55, '') }} - Orangbaik.id</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ $seoUrl }}">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Orangbaik.id">
+    <meta property="og:title" content="{{ $campaign->judul }} - Orangbaik.id">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoUrl }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $campaign->judul }} - Orangbaik.id">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

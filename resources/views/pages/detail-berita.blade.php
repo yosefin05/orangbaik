@@ -4,7 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{{ $berita->judul ?? 'Detail Berita' }} - OrangBaik.id</title>
+    @php
+        $newsSeoDescription = \Illuminate\Support\Str::limit(
+            trim(preg_replace('/\\s+/', ' ', strip_tags($berita->isi ?? ''))),
+            155,
+            ''
+        );
+        $newsSeoDescription = $newsSeoDescription ?: 'Baca berita dan kabar terbaru dari Orangbaik.id.';
+        $newsSeoUrl = route('berita.show', $berita->custom_slug ?: $berita->slug);
+        $newsSeoImage = $berita->thumbnail ? asset('storage/' . $berita->thumbnail) : null;
+    @endphp
+    <title>{{ \Illuminate\Support\Str::limit($berita->judul, 55, '') }} - Orangbaik.id</title>
+    <meta name="description" content="{{ $newsSeoDescription }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ $newsSeoUrl }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Orangbaik.id">
+    <meta property="og:title" content="{{ $berita->judul }} - Orangbaik.id">
+    <meta property="og:description" content="{{ $newsSeoDescription }}">
+    <meta property="og:url" content="{{ $newsSeoUrl }}">
+    @if ($newsSeoImage)
+        <meta property="og:image" content="{{ $newsSeoImage }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="{{ $newsSeoImage }}">
+    @else
+        <meta name="twitter:card" content="summary">
+    @endif
+    <meta name="twitter:title" content="{{ $berita->judul }} - Orangbaik.id">
+    <meta name="twitter:description" content="{{ $newsSeoDescription }}">
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">

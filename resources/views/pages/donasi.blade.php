@@ -44,7 +44,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $kategoriAktif?->nama_kategori ?? 'Donasi' }} - OrangBaik</title>
+    @php
+        $donasiSeoTitle = $kategoriAktif?->nama_kategori
+            ? 'Donasi ' . $kategoriAktif->nama_kategori . ' Online - Orangbaik.id'
+            : 'Donasi Online - Temukan Campaign Kebaikan | Orangbaik.id';
+    @endphp
+    <title>{{ $donasiSeoTitle }}</title>
+    <meta name="description" content="Temukan berbagai campaign donasi untuk pendidikan, kemanusiaan, sosial, zakat, infak, dan sedekah. Pilih program kebaikan dan salurkan bantuan melalui Orangbaik.id.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ route('donasi') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Orangbaik.id">
+    <meta property="og:title" content="{{ $donasiSeoTitle }}">
+    <meta property="og:description" content="Temukan berbagai campaign donasi dan salurkan kebaikan melalui Orangbaik.id.">
+    <meta property="og:url" content="{{ route('donasi') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

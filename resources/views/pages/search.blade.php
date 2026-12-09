@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Pencarian - OrangBaik.id</title>
+    <title>Hasil Pencarian - Orangbaik.id</title>
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="{{ route('search') }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
