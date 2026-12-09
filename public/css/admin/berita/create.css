@@ -174,10 +174,12 @@ textarea.form-control {
     z-index:2;
 }
 
-.upload-preview img {
+.upload-preview.thumbnail-preview img {
     width: 100%;
     max-height: 400px;
-    object-fit: cover;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--bg-soft);
     display: block;
 }
 
