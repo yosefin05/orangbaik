@@ -343,14 +343,12 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;\n    background: var(--bg-soft);
     object-position: center;
     transition: transform .5s ease;
 }
 
-.campaign-card:hover .campaign-thumb img {
-    transform: scale(1.05);
-}
+.campaign-card:hover .campaign-thumb img {\n    transform: none;\n}
 
 /* Badge sisa hari */
 
