@@ -9,7 +9,8 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/penggalang-register.css') }}">\n    <link rel="stylesheet" href="{{ asset('css/verify-penggalang.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/penggalang-register.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/verify-penggalang.css') }}">
 </head>
 
 <body>
@@ -110,12 +111,15 @@
                                 </div>
                                 <label class="verify-upload-button">
                                     <input type="file" name="foto_profil" id="fotoProfilInput" accept="image/*" {{ $isPending ? 'disabled' : '' }}>
-                                    @if($penggalang->foto_profil)
-                                        <label><input type="checkbox" name="remove_foto_profil" value="1" {{ $isPending ? 'disabled' : '' }}> Hapus foto</label>
-                                    @endif
                                     <i class="bi bi-camera-fill"></i>
                                     <span>Ganti Foto</span>
                                 </label>
+                                @if($penggalang->foto_profil)
+                                    <label class="verify-remove-media">
+                                        <input type="checkbox" name="remove_foto_profil" value="1" {{ $isPending ? 'disabled' : '' }}>
+                                        <span>Hapus foto profil</span>
+                                    </label>
+                                @endif
                             </div>
 
                             <div class="verify-fields">
@@ -263,15 +267,19 @@
                         </div>
                         <div class="reg-grid-2 verify-grid-2">
                             <label class="reg-field verify-field">
+                                <span>Instagram</span>
                                 <input type="text" name="instagram" value="{{ old('instagram', ltrim((string) $penggalang->instagram, '@')) }}" placeholder="Username Instagram" {{ $isPending ? 'disabled' : '' }}>
                             </label>
                             <label class="reg-field verify-field">
+                                <span>Facebook</span>
                                 <input type="text" name="facebook" value="{{ old('facebook', $penggalang->facebook) }}" placeholder="Facebook" {{ $isPending ? 'disabled' : '' }}>
                             </label>
                             <label class="reg-field verify-field">
-                                <input type="text" name="youtube" value="{{ old('youtube', $penggalang->youtube) }}" placeholder="Youtube" {{ $isPending ? 'disabled' : '' }}>
+                                <span>YouTube</span>
+                                <input type="text" name="youtube" value="{{ old('youtube', $penggalang->youtube) }}" placeholder="Username YouTube" {{ $isPending ? 'disabled' : '' }}>
                             </label>
                             <label class="reg-field verify-field">
+                                <span>TikTok</span>
                                 <input type="text" name="tiktok" value="{{ old('tiktok', ltrim((string) $penggalang->tiktok, '@')) }}" placeholder="Username TikTok" {{ $isPending ? 'disabled' : '' }}>
                             </label>
                         </div>
@@ -295,7 +303,8 @@
     @include('components.footer')
 
     <script>
-        document.getElementById('fotoProfilInput').addEventListener('change', function () {
+        const fotoInput = document.getElementById('fotoProfilInput');
+        if (fotoInput) fotoInput.addEventListener('change', function () {
             const file = this.files[0];
             if (!file) return;
             const reader = new FileReader();
