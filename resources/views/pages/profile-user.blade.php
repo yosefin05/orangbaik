@@ -30,7 +30,8 @@
         $totalDonasiFundraiser = $isActiveFundraiser
             ? (int) \App\Models\Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
                 ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))
-                ->sum('nominal');
+                ->sum('nominal')
+            : 0;
 
     @endphp
 
