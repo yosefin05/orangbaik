@@ -113,7 +113,7 @@
                                             onsubmit="return confirm('Verifikasi email untuk {{ addslashes($user->email) }} secara manual? Pastikan identitas/alamat email sudah diperiksa.')">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="action-link link-green">
+                                            <button type="submit" class="action-link link-blue">
                                                 <i class="bi bi-patch-check-fill"></i>
                                                 Verifikasi
                                             </button>
