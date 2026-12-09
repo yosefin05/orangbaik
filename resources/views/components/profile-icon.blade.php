@@ -9,6 +9,26 @@
             </svg>
             @break
 
+        {{-- Dashboard Admin --}}
+        @case('dashboard-admin')
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="13" y="3" width="8" height="5" rx="1.5"/>
+                <rect x="13" y="10" width="8" height="11" rx="1.5"/>
+                <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+            </svg>
+            @break
+
+        {{-- Dashboard Fundraiser --}}
+        @case('fundraiser-dashboard')
+        @case('fundraiser')
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 11l18-5v12L3 13z"/>
+                <path d="M7 14l2 7h4l-2-7"/>
+                <path d="M21 10l2-2M21 14l2 2"/>
+            </svg>
+            @break
+
         {{-- Bahasa --}}
         @case('language')
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
