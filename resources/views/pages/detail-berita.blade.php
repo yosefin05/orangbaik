@@ -33,29 +33,31 @@
     <meta name="twitter:title" content="{{ $berita->judul }} - Orangbaik.id">
     <meta name="twitter:description" content="{{ $newsSeoDescription }}">
     <script type="application/ld+json">
-        @json([
-            '@context' => 'https://schema.org',
-            '@type' => 'Article',
-            'mainEntityOfPage' => [
-                '@type' => 'WebPage',
-                '@id' => $newsSeoUrl,
-            ],
-            'headline' => $berita->judul,
-            'description' => $newsSeoDescription,
-            'datePublished' => $berita->created_at?->toAtomString(),
-            'dateModified' => ($berita->updated_at ?? $berita->created_at)?->toAtomString(),
-            'author' => [
-                '@type' => 'Person',
-                'name' => $berita->user?->name ?: 'Tim Orangbaik.id',
-            ],
-            'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'Orangbaik.id',
-                'url' => url('/'),
-            ],
-            'image' => $newsSeoImage,
-            'inLanguage' => 'id-ID',
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        @php
+            echo json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'Article',
+                'mainEntityOfPage' => [
+                    '@type' => 'WebPage',
+                    '@id' => $newsSeoUrl,
+                ],
+                'headline' => $berita->judul,
+                'description' => $newsSeoDescription,
+                'datePublished' => $berita->created_at?->toAtomString(),
+                'dateModified' => ($berita->updated_at ?? $berita->created_at)?->toAtomString(),
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => $berita->user?->name ?: 'Tim Orangbaik.id',
+                ],
+                'publisher' => [
+                    '@type' => 'Organization',
+                    'name' => 'Orangbaik.id',
+                    'url' => url('/'),
+                ],
+                'image' => $newsSeoImage,
+                'inLanguage' => 'id-ID',
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+        @endphp
     </script>
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
