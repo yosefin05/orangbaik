@@ -9,7 +9,8 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/penggalang-register.css') }}">\n    <link rel="stylesheet" href="{{ asset('css/verify-penggalang.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/penggalang-register.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/verify-penggalang.css') }}">
 </head>
 
 <body>
@@ -121,12 +122,15 @@
                             <label class="verify-cover-button">
                                 <input type="file" id="thumbnailInput" name="thumbnail" accept="image/*"
                                     {{ $isPending ? 'disabled' : '' }}>
-                                @if($penggalang->thumbnail)
-                                    <label><input type="checkbox" name="remove_thumbnail" value="1" {{ $isPending ? 'disabled' : '' }}> Hapus banner</label>
-                                @endif
                                 <i class="bi bi-camera-fill"></i>
                                 <span>{{ $penggalang->thumbnail ? 'Ganti Banner' : 'Pilih Banner' }}</span>
                             </label>
+                            @if($penggalang->thumbnail)
+                                <label class="verify-remove-media">
+                                    <input type="checkbox" name="remove_thumbnail" value="1" {{ $isPending ? 'disabled' : '' }}>
+                                    <span>Hapus banner</span>
+                                </label>
+                            @endif
                         </div>
                     </section>
 
@@ -151,12 +155,15 @@
                                 <label class="verify-upload-button">
                                     <input type="file" id="fotoProfilInput" name="foto_profil" accept="image/*"
                                         {{ $isPending ? 'disabled' : '' }}>
-                                    @if($penggalang->foto_profil)
-                                        <label><input type="checkbox" name="remove_foto_profil" value="1" {{ $isPending ? 'disabled' : '' }}> Hapus logo</label>
-                                    @endif
                                     <i class="bi bi-camera-fill"></i>
                                     <span>Ganti Logo</span>
                                 </label>
+                                @if($penggalang->foto_profil)
+                                    <label class="verify-remove-media">
+                                        <input type="checkbox" name="remove_foto_profil" value="1" {{ $isPending ? 'disabled' : '' }}>
+                                        <span>Hapus logo</span>
+                                    </label>
+                                @endif
                             </div>
 
                             <div class="verify-fields">
@@ -449,7 +456,8 @@
         });
 
         // Preview foto profil
-        document.getElementById('fotoProfilInput').addEventListener('change', function() {
+        const fotoInput = document.getElementById('fotoProfilInput');
+        if (fotoInput) fotoInput.addEventListener('change', function() {
             const file = this.files[0];
             if (!file) return;
             const reader = new FileReader();
