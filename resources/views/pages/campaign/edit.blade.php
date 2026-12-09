@@ -64,7 +64,7 @@
                                 </span>
                             </label>
 
-                            <small class="campaign-note">Catatan: Gunakan rasio 16:9 (contoh 1600 × 900 px). Gambar akan ditampilkan tanpa dipotong.
+                            <small class="campaign-note">Catatan: Gunakan rasio 16:9 (disarankan 1600 × 900 px). Gambar akan menyesuaikan area pratinjau; pastikan objek utama berada di tengah.
                                 Kosongkan jika tidak ingin mengubah.</small>
                         </section>
 

@@ -234,7 +234,7 @@
                                     <label class="reg-field">
                                         <span class="reg-label">Misi <em>(opsional)</em></span>
 
-                                        <textarea name="misi" rows="4" placeholder="Langkah untuk mencapainya, satu poin per baris">{{ old('misi') }}</textarea>
+                                        <textarea name="misi" rows="4" placeholder="Tulis setiap misi pada baris terpisah. Sistem akan menampilkannya otomatis sebagai daftar poin.">{{ old('misi') }}</textarea>
 
                                         @error('misi')
                                             <small class="reg-error">{{ $message }}</small>

@@ -243,7 +243,7 @@
                             <label class="reg-field verify-field">
                                 <span>Misi <b>*</b></span>
                                 <textarea name="misi" rows="4"
-                                    placeholder="Masukkan misi organisasi, satu poin per baris" {{ $isPending ? 'disabled' : '' }}>{{ old('misi', $penggalang->misi) }}</textarea>
+                                    placeholder="Tulis setiap misi organisasi pada baris terpisah. Sistem akan menampilkannya otomatis sebagai daftar poin." {{ $isPending ? 'disabled' : '' }}>{{ old('misi', $penggalang->misi) }}</textarea>
                                 @error('misi')
                                     <small class="text-danger">{{ $message }}</small>
                                 @enderror

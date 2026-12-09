@@ -56,7 +56,7 @@
                         <section class="campaign-create-card">
                             <div class="campaign-create-card-head">
                                 <h2>Thumbnail / Poster Campaign</h2>
-                                <p>Unggah gambar landscape dengan rasio 16:9 agar tampil utuh dan konsisten di seluruh halaman.</p>
+                                <p>Unggah gambar landscape dengan rasio 16:9 (disarankan 1600 × 900 px) agar tampil utuh dan konsisten di seluruh halaman.</p>
                             </div>
                             <label class="campaign-upload-large" for="thumbnail">
                                 <input type="file" id="thumbnail" name="thumbnail"

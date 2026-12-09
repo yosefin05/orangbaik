@@ -9,7 +9,7 @@ use DOMNode;
 class RichText
 {
     private const ALLOWED_TAGS = [
-        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li',
+        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'ul', 'ol', 'li',
         'blockquote', 'h2', 'h3', 'h4', 'a', 'img', 'div', 'span',
     ];
 
@@ -93,6 +93,7 @@ class RichText
     {
         $allowed = match ($tag) {
             'a' => ['href', 'title', 'target'],
+            'p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote' => ['style'],
             'img' => ['src', 'alt', 'title', 'width', 'height'],
             default => [],
         };
@@ -101,6 +102,16 @@ class RichText
             $name = strtolower($attribute->name);
             if (!in_array($name, $allowed, true)) {
                 $element->removeAttributeNode($attribute);
+            }
+        }
+
+        if ($element->hasAttribute('style')) {
+            $style = strtolower(trim($element->getAttribute('style')));
+            if (preg_match('/^text-align\s*:\s*(left|center|right|justify)\s*;?$/i', $style, $match)
+                && in_array($tag, ['p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote'], true)) {
+                $element->setAttribute('style', 'text-align: ' . strtolower($match[1]) . ';');
+            } else {
+                $element->removeAttribute('style');
             }
         }
 

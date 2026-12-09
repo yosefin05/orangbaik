@@ -74,7 +74,7 @@
                                     <div class="upload-placeholder" id="thumbnailPlaceholder">
                                         <i class="bi bi-image"></i>
                                         <p>Klik atau seret gambar thumbnail</p>
-                                        <span class="text-muted">Format: JPG, PNG, WebP • Maks: 2MB • Rasio disarankan 16:9</span>
+                                        <span class="text-muted">Format: JPG, PNG, WebP • Maks: 2MB • Disarankan 1200 × 675 px (16:9); gambar hero akan di-crop di tengah</span>
                                     </div>
                                     <div class="upload-preview thumbnail-preview" id="thumbnailPreview" style="display: none;">
                                         <div class="thumbnail-wrapper">

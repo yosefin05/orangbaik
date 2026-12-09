@@ -2443,3 +2443,21 @@ body.filter-open .floating-wa-container {
         padding: 0;
     }
 }
+
+
+/* Hero berita: visual editorial tanpa bingkai card; foto mengisi area
+   dengan crop terpusat agar komposisi tetap kuat pada semua rasio. */
+.hero-layout > .hero-side-slider {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.hero-side-card img {
+    object-fit: cover;
+    object-position: center;
+    background: transparent;
+}
+.hero-side-card {
+    overflow: hidden;
+}
