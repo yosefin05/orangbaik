@@ -72,14 +72,14 @@
                                     <div style="margin-bottom: 12px; border-radius: 10px; overflow: hidden; max-width: 300px;">
                                         <img src="{{ asset('storage/' . $berita->thumbnail) }}"
                                             alt="Thumbnail Saat Ini" style="width: 100%; border-radius: 10px; display:block;">
-                                        <small style="color: var(--muted); font-size: 12px; margin-top: 6px; display:block;">Thumbnail saat ini. Upload gambar baru untuk menggantinya.</small>
+                                        <small style="color: var(--muted); font-size: 12px; margin-top: 6px; display:block;">Thumbnail saat ini. Gunakan rasio 16:9 untuk gambar baru agar tampil utuh.</small>
                                     </div>
                                 @endif
                                 <div class="upload-dropzone" id="thumbnailDropzone">
                                     <div class="upload-placeholder" id="thumbnailPlaceholder">
                                         <i class="bi bi-image"></i>
                                         <p>Klik untuk upload thumbnail baru</p>
-                                        <span class="text-muted">Format: JPG, PNG, WebP • Maks: 2MB</span>
+                                        <span class="text-muted">Format: JPG, PNG, WebP • Maks: 2MB • Rasio disarankan 16:9</span>
                                     </div>
                                     <div class="upload-preview thumbnail-preview" id="thumbnailPreview" style="display: none;">
                                         <div class="thumbnail-wrapper">
