@@ -3,8 +3,10 @@ Allow: /
 
 # Private account, administration, payment and campaign-management URLs.
 Disallow: /admin/
-Disallow: /profil
-Disallow: /profile
+Disallow: /profil$
+Disallow: /profil/
+Disallow: /profile$
+Disallow: /profile/
 Disallow: /riwayat-donasi
 Disallow: /penggalang/dashboard
 Disallow: /fundraiser/dashboard
