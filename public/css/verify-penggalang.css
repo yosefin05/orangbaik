@@ -748,3 +748,72 @@
         width: 100%;
     }
 }
+
+
+/* Edit form refinements: consistent controls, clear upload actions, and mobile spacing. */
+.verify-page .container {
+    width: min(100% - 32px, 1080px);
+}
+.verify-page .verify-section > .container > .verify-card,
+.verify-page .verify-section > .container > .reg-card {
+    margin-bottom: var(--space-5);
+}
+.verify-page .verify-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.verify-page .verify-field > span:first-child {
+    line-height: 1.45;
+}
+.verify-page .verify-field input:disabled,
+.verify-page .verify-field textarea:disabled,
+.verify-page .verify-field select:disabled {
+    opacity: .72;
+    cursor: not-allowed;
+}
+.verify-remove-media {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--danger);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+.verify-remove-media input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--danger);
+}
+.verify-avatar-upload .verify-upload-button,
+.verify-cover-upload .verify-cover-button {
+    flex: 0 0 auto;
+}
+.verify-profile-grid {
+    align-items: center;
+}
+.verify-actions {
+    flex-wrap: wrap;
+}
+.verify-actions form {
+    margin: 0;
+}
+@media (max-width: 640px) {
+    .verify-page .container {
+        width: min(100% - 24px, 1080px);
+    }
+    .verify-page .verify-card {
+        padding: 20px 16px;
+    }
+    .verify-avatar-upload {
+        align-items: center;
+    }
+    .verify-remove-media {
+        justify-content: center;
+    }
+    .verify-actions {
+        gap: 10px;
+    }
+}
