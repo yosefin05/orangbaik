@@ -14,12 +14,13 @@
 }
 
 .current-thumbnail {
-    width: 100px;
-    height: 100px;
+    width: 180px;
+    height: auto;
+    aspect-ratio: 16 / 9;
     border-radius: var(--radius);
-    object-fit: cover;
-    flex-shrink: 0;
+    object-fit: contain;
     background: var(--bg-soft);
+    flex-shrink: 0;
     border: 1px solid var(--border);
 }
 
@@ -924,4 +925,11 @@
     .fundraiser-admin-stat strong {
         font-size: 16px;
     }
+}
+
+@media (max-width: 768px) {
+    .current-thumbnail { width: 140px; height: auto; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 480px) {
+    .current-thumbnail { width: 112px; height: auto; aspect-ratio: 16 / 9; }
 }
