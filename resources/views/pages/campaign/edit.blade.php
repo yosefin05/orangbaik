@@ -48,7 +48,7 @@
                         <section class="campaign-create-card">
                             <div class="campaign-create-card-head">
                                 <h2>Thumbnail / Poster Campaign</h2>
-                                <p>Unggah thumbnail atau poster yang menarik dan sesuai dengan tujuan campaign.</p>
+                                <p>Unggah gambar landscape dengan rasio 16:9 agar tampil utuh dan konsisten di seluruh halaman.</p>
                             </div>
 
                             <label class="campaign-upload-large" for="thumbnail">
@@ -64,7 +64,7 @@
                                 </span>
                             </label>
 
-                            <small class="campaign-note">Catatan: Ukuran thumbnail/poster disarankan 734 × 394 px.
+                            <small class="campaign-note">Catatan: Gunakan rasio 16:9 (contoh 1600 × 900 px). Gambar akan ditampilkan tanpa dipotong.
                                 Kosongkan jika tidak ingin mengubah.</small>
                         </section>
 
