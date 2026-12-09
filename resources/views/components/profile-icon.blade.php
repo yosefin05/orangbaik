@@ -21,11 +21,17 @@
 
         {{-- Dashboard Fundraiser --}}
         @case('fundraiser-dashboard')
-        @case('fundraiser')
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 11l18-5v12L3 13z"/>
-                <path d="M7 14l2 7h4l-2-7"/>
-                <path d="M21 10l2-2M21 14l2 2"/>
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+                <path d="m3 7 5-3 5 4 7-6"/>
+            </svg>
+            @break
+
+        {{-- Penggalang Dana: kepedulian dan dukungan --}}
+        @case('fundraiser')
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.2s-7.2-4.4-8.8-8.8A4.7 4.7 0 0 1 12 7.9a4.7 4.7 0 0 1 8.8 3.5c-1.6 4.4-8.8 8.8-8.8 8.8Z"/>
+                <path d="M2.5 15.5h4l2.1-2.4a1.5 1.5 0 0 1 2.2 0l1.1 1.1a1.5 1.5 0 0 0 2.1 0l1.4-1.3a1.5 1.5 0 0 1 2.1 0l2 1.9"/>
             </svg>
             @break
 
