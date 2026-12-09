@@ -16,6 +16,36 @@
     <meta property="og:url" content="{{ route('home') }}">
     <meta name="twitter:card" content="summary">
 
+    <script type="application/ld+json">
+        @php
+            echo json_encode([
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'Organization',
+                        '@id' => url('/') . '#organization',
+                        'name' => 'Orangbaik.id',
+                        'url' => url('/'),
+                        'description' => "Platform donasi dan galang dana online yang dikelola Yayasan Dompet Al-Qur'an Indonesia.",
+                    ],
+                    [
+                        '@type' => 'WebSite',
+                        '@id' => url('/') . '#website',
+                        'url' => url('/'),
+                        'name' => 'Orangbaik.id',
+                        'inLanguage' => 'id-ID',
+                        'publisher' => ['@id' => url('/') . '#organization'],
+                        'potentialAction' => [
+                            '@type' => 'SearchAction',
+                            'target' => url('/search') . '?q={search_term_string}',
+                            'query-input' => 'required name=search_term_string',
+                        ],
+                    ],
+                ],
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+        @endphp
+    </script>
+
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}?v={{ filemtime(public_path('css/header-footer.css')) }}">

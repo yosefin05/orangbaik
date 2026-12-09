@@ -24,11 +24,15 @@
     <meta property="og:title" content="{{ $campaign->judul }} - Orangbaik.id">
     <meta property="og:description" content="{{ $seoDescription }}">
     <meta property="og:url" content="{{ $seoUrl }}">
-    <meta property="og:image" content="{{ $seoImage }}">
-    <meta name="twitter:card" content="summary_large_image">
+    @if ($campaign->thumbnail)
+        <meta property="og:image" content="{{ $seoImage }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="{{ $seoImage }}">
+    @else
+        <meta name="twitter:card" content="summary">
+    @endif
     <meta name="twitter:title" content="{{ $campaign->judul }} - Orangbaik.id">
     <meta name="twitter:description" content="{{ $seoDescription }}">
-    <meta name="twitter:image" content="{{ $seoImage }}">
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">

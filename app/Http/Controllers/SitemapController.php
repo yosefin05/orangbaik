@@ -22,14 +22,13 @@ class SitemapController extends Controller
 
         $campaigns = Campaign::query()
             ->where('is_active', true)
-            ->where('tanggal_mulai', '<=', now())
-            ->where(function ($query) {
-                $query->whereNull('tanggal_berakhir')
-                    ->orWhere('tanggal_berakhir', '>=', now());
-            })
+            // Keep sitemap eligibility aligned with CampaignController::show().
+            // A campaign must be active and pass the same public approval gate
+            // used by the public detail route.
             ->where(function ($query) {
                 $query->where('campaign_type', 'regular')
-                    ->orWhere('approval_status', 'approved');
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
             })
             ->get(['slug', 'custom_slug', 'updated_at'])
             ->map(fn (Campaign $campaign) => [
