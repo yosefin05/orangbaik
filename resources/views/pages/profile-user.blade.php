@@ -20,33 +20,17 @@
         $penggalangStatus = $penggalang?->status;
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
-        // Statistik donasi pribadi: hanya pembayaran yang sudah settlement.
-        $donasiPribadi = \App\Models\Donasi::where('user_id', $user->id)
-            ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'));
-
-        $totalDonasiPribadi = (int) (clone $donasiPribadi)->sum('nominal');
-        $jumlahCampaignDidukung = (clone $donasiPribadi)
-            ->distinct()
-            ->count('campaign_id');
-
-        // Statistik fundraiser hanya berasal dari keikutsertaan yang masih aktif.
-        $activeFundraiserIds = \App\Models\Campaign_Fundraiser::where('user_id', $user->id)
+        // Ringkasan fundraiser hanya menghitung donasi yang sudah settlement.
+        $activeFundraiserIds = \\App\\Models\\Campaign_Fundraiser::where('user_id', $user->id)
             ->where('status', 'active')
             ->pluck('id');
 
         $isActiveFundraiser = $activeFundraiserIds->isNotEmpty();
 
         $totalDonasiFundraiser = $isActiveFundraiser
-            ? (int) \App\Models\Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
+            ? (int) \\App\\Models\\Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
                 ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))
-                ->sum('nominal')
-            : 0;
-
-        $jumlahCampaignFundraiser = $isActiveFundraiser
-            ? \App\Models\Campaign_Fundraiser::whereIn('id', $activeFundraiserIds)
-                ->distinct()
-                ->count('campaign_id')
-            : 0;
+                ->sum('nominal');
 
     @endphp
 
@@ -80,47 +64,17 @@
 
 
 
-                    <div class="profile-quick-overview">
-                        <div class="profile-quick-heading">
-                            <span class="profile-quick-eyebrow">Aktivitas Pribadi</span>
-                            <span class="profile-quick-caption">Ringkasan</span>
+                    @if ($isActiveFundraiser)
+                        <div class="profile-earnings-summary">
+                            <span class="profile-earnings-label">
+                                <i class="bi bi-heart-fill" aria-hidden="true"></i>
+                                Perolehan fundraiser
+                            </span>
+                            <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
+                            <span class="profile-earnings-note">Dari donasi berhasil melalui referral</span>
                         </div>
-                        <div class="profile-quick-group">
-                            <div class="profile-quick-group-title">
-                                <span>Donasi pribadi</span>
-                            </div>
-                            <div class="profile-quick-stat">
-                                <span>Total donasi</span>
-                                <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
-                            </div>
-                            <div class="profile-quick-stat">
-                                <span>Campaign didukung</span>
-                                <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
-                            </div>
-                            <a href="{{ route('riwayat.donasi') }}" class="profile-quick-link">
-                                Riwayat donasi <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                        @if ($isActiveFundraiser)
-                            <div class="profile-quick-group is-fundraiser">
-                                <div class="profile-quick-group-title">
-                                    <span>Ruang Fundraiser</span>
-                                    <span class="profile-quick-status"><span></span> Aktif</span>
-                                </div>
-                                <div class="profile-quick-stat">
-                                    <span>Donasi terkumpul dari referral</span>
-                                    <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
-                                </div>
-                                <div class="profile-quick-stat">
-                                    <span>Campaign diikuti</span>
-                                    <strong>{{ number_format($jumlahCampaignFundraiser, 0, ',', '.') }}</strong>
-                                </div>
-                                <a href="{{ route('fundraiser.dashboard') }}" class="profile-quick-link">
-                                    Dashboard fundraiser <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                        @endif
-                    </div>
+                    @endif
+
                 </aside>
 
                 {{-- ==========================================
@@ -141,7 +95,30 @@
                                     </span>
                                     <span class="menu-text">
                                         <strong>Dashboard Admin</strong>
-                                        <small>Masuk ke halaman administrator</small>
+                                        <small>Kelola platform OrangBaik</small>
+                                    </span>
+                                    <span class="menu-arrow" aria-hidden="true"></span>
+                                </a>
+                                @if ($isActiveFundraiser)
+                                    <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
+                                        <span class="menu-icon">
+                                            @include('components.profile-icon', ['type' => 'dashboard'])
+                                        </span>
+                                        <span class="menu-text">
+                                            <strong>Dashboard Fundraiser</strong>
+                                            <small>Pantau perolehan dan aktivitas referral</small>
+                                        </span>
+                                        <span class="menu-arrow" aria-hidden="true"></span>
+                                    </a>
+                                @endif
+                            @elseif ($isActiveFundraiser)
+                                <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
+                                    <span class="menu-icon">
+                                        @include('components.profile-icon', ['type' => 'dashboard'])
+                                    </span>
+                                    <span class="menu-text">
+                                        <strong>Dashboard Fundraiser</strong>
+                                        <small>Pantau perolehan dan aktivitas referral</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
