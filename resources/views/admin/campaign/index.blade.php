@@ -18,7 +18,7 @@
     .campaign-filter input,.campaign-filter select{width:100%;min-height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff}
     .campaign-admin-table .campaign-name{font-weight:700;color:#0f172a;margin:0;max-width:260px}
     .campaign-admin-table .campaign-meta{font-size:12px;color:#64748b;margin-top:4px}
-    .campaign-admin-table .table-thumbnail{width:62px;height:48px;object-fit:cover;border-radius:8px}
+    .campaign-admin-table .table-thumbnail{width:96px;height:54px;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#f1f5f9;border-radius:8px}
     .campaign-admin-table .action-group{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
     .campaign-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
     .campaign-status.active{background:#dcfce7;color:#166534}.campaign-status.pending{background:#fef3c7;color:#92400e}
