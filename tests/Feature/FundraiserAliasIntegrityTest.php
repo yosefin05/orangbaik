@@ -423,7 +423,7 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertSee('yosi-kedua')
             ->assertSee('/makan')
             ->assertSee('data-copy-link', false)
-            ->assertSee('Berhenti jadi fundraiser');
+            ->assertSee('Berhenti ikut');
 
         $this->assertNotNull($secondFundraiser->id);
     }
@@ -435,7 +435,7 @@ class FundraiserAliasIntegrityTest extends TestCase
         $this->actingAs($this->yosi)
             ->get(route('fundraiser.dashboard'))
             ->assertOk()
-            ->assertSee('Belum ada fundraiser aktif')
+            ->assertSee('Belum ada campaign')
             ->assertDontSee('Berhenti jadi fundraiser');
     }
 
