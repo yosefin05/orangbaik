@@ -212,10 +212,12 @@ body {
 .kw-campaign img,
 .kw-campaign-icon {
     flex-shrink: 0;
-    width: 72px;
-    height: 72px;
+    width: 108px;
+    height: auto;
+    aspect-ratio: 16 / 9;
     border-radius: var(--radius-md);
-    object-fit: cover;
+    object-fit: contain;
+    background: var(--bg-soft);
 }
 .kw-campaign-icon {
     display: grid;
