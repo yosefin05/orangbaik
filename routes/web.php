@@ -42,6 +42,9 @@ use Illuminate\Http\Request;
 // Homepage
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// XML sitemap for public, indexable content.
+Route::get('/sitemap.xml', [\\App\\Http\\Controllers\\SitemapController::class, '__invoke'])->name('sitemap');
+
 // Authentication (Breeze)
 require __DIR__ . '/auth.php';
 
