@@ -25,34 +25,18 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'name' => 'required|max:255',
+            'email' => 'required|email',
             'nomor' => 'nullable|max:20',
             'jenis_kelamin' => 'nullable',
-            'role' => 'required|in:user,admin',
+            'role' => 'required'
         ]);
 
-        $emailChanged = strtolower(trim($validated['email'])) !== strtolower($user->email);
         $user->update($validated);
-
-        if ($emailChanged) {
-            $user->forceFill(['email_verified_at' => null])->save();
-            try {
-                $user->sendEmailVerificationNotification();
-            } catch (\Throwable $e) {
-                Log::warning('Verification email could not be sent after admin changed a user email.', [
-                    'user_id' => $user->getKey(),
-                    'admin_id' => $request->user()->getKey(),
-                    'exception_class' => get_class($e),
-                ]);
-            }
-        }
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', $emailChanged
-                ? 'Data user diperbarui. Email baru perlu diverifikasi kembali.'
-                : 'User berhasil diperbarui');
+            ->with('success', 'User berhasil diperbarui');
     }
 
     /**
@@ -72,18 +56,17 @@ class UserController extends Controller
                 'user_id' => $user->getKey(),
                 'admin_id' => $request->user()->getKey(),
             ]);
+
+            return redirect()->route('admin.users.index')
+                ->with('success', 'Email ' . $user->email . ' berhasil diverifikasi oleh admin.');
         }
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Email ' . $user->email . ' berhasil diverifikasi oleh admin.');
+            ->with('error', 'Status verifikasi email gagal diperbarui. Silakan coba kembali.');
     }
 
     public function destroy(User $user)
     {
-        if ($requestUser = request()->user()) {
-            abort_if($requestUser->is($user), 403, 'Admin tidak dapat menghapus akun sendiri.');
-        }
-
         $user->delete();
 
         return redirect()
