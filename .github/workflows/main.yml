@@ -250,7 +250,7 @@ jobs:
               fi
               if [ "$REPAIR_CREATED" -eq 1 ]; then rm -f "$REPAIR_SCRIPT" || true; fi
               rm -rf "$BUILD_STAGE" || true
-              rm -f "$COMPOSER_PHAR" /tmp/orangbaik-up-response /tmp/orangbaik-home-response || true
+              rm -f "$COMPOSER_PHAR" /tmp/orangbaik-up-response /tmp/orangbaik-home-response /tmp/orangbaik-sitemap-response /tmp/orangbaik-robots-response || true
               exit "$status"
             }
             trap rollback_on_failure EXIT
@@ -328,8 +328,24 @@ jobs:
               print_laravel_diagnosis
               exit 1
             fi
+            if ! check_endpoint "Staging XML sitemap" "https://staging.orangbaik.id/sitemap.xml" /tmp/orangbaik-sitemap-response; then
+              print_laravel_diagnosis
+              exit 1
+            fi
+            if ! grep -q '<urlset' /tmp/orangbaik-sitemap-response; then
+              echo "Staging sitemap did not contain the expected XML urlset root."
+              exit 1
+            fi
+            if ! curl --fail --silent --show-error --max-time "$HEALTH_REQUEST_TIMEOUT" "https://staging.orangbaik.id/robots.txt" -o /tmp/orangbaik-robots-response; then
+              echo "Staging robots.txt could not be retrieved."
+              exit 1
+            fi
+            if ! grep -Fq 'Sitemap: https://orangbaik.id/sitemap.xml' /tmp/orangbaik-robots-response; then
+              echo "Staging robots.txt is missing the production sitemap declaration."
+              exit 1
+            fi
 
             trap - EXIT
             rm -rf "$BUILD_STAGE" "$PREVIOUS_BUILD" || true
-            rm -f "$COMPOSER_PHAR" "$REPAIR_SCRIPT" /tmp/orangbaik-up-response /tmp/orangbaik-home-response || true
-            echo "Staging deployed and health endpoint plus homepage returned HTTP success at $DEPLOYED_COMMIT"
+            rm -f "$COMPOSER_PHAR" "$REPAIR_SCRIPT" /tmp/orangbaik-up-response /tmp/orangbaik-home-response /tmp/orangbaik-sitemap-response /tmp/orangbaik-robots-response || true
+            echo "Staging deployed and health, homepage, sitemap, and robots checks passed at $DEPLOYED_COMMIT"
