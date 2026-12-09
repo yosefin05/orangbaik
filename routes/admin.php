@@ -33,6 +33,8 @@ Route::middleware(['auth', 'admin'])
 
         Route::resource('users', UserController::class)
             ->except(['show']);
+        Route::patch('/users/{user}/verify-email', [UserController::class, 'verifyEmail'])
+            ->name('users.verify-email');
 
         Route::resource('berita', BeritaController::class);
         Route::resource('komentar', KomentarController::class)
