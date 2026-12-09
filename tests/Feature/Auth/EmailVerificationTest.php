@@ -164,4 +164,36 @@ class EmailVerificationTest extends TestCase
             ->assertRedirect(route('verification.notice'));
     }
 
+
+    public function test_admin_can_manually_verify_an_unverified_users_email(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+        $user = User::factory()->unverified()->create();
+
+        Event::fake();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.verify-email', $user))
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('success');
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        Event::assertDispatched(Verified::class);
+    }
+
+    public function test_regular_user_cannot_manually_verify_another_users_email(): void
+    {
+        $regularUser = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($regularUser)
+            ->patch(route('admin.users.verify-email', $user))
+            ->assertForbidden();
+
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
 }
