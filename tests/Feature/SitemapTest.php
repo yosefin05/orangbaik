@@ -96,6 +96,7 @@ class SitemapTest extends TestCase
         $user = User::factory()->create();
 
         Berita::create([
+            'thumbnail' => 'berita-sitemap-test.jpg',
             'judul' => 'Berita Sitemap Test',
             'isi' => 'Isi berita untuk pengujian sitemap.',
             'slug' => 'berita-sitemap-test',
