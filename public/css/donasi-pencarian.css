@@ -114,7 +114,8 @@
 .result-image {
     width: 100%;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
+    object-fit: contain;
+    background: var(--bg-soft);
     object-position: center;
     border-radius: 4px;
     background: var(--border);
@@ -291,9 +292,7 @@
         margin-bottom: 18px;
     }
 
-    .result-image {
-        aspect-ratio: 4 / 3;
-    }
+    .result-image { aspect-ratio: 16 / 9; }
 
     .result-body h2 {
         font-size: 11px;
