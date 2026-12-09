@@ -248,6 +248,11 @@ jobs:
             # dev-only Pail, and old package manifests may still reference it.
             php "$COMPOSER_PHAR" install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts
 
+            # Apply only the additive campaign-hero migration required by the
+            # current application. Avoid running unrelated pending migrations
+            # against the staging database during this targeted repair.
+            php artisan migrate --force --path=database/migrations/2026_12_08_000001_add_hero_featured_to_campaign_table.php
+
             if [ -d public/build ]; then
               mv public/build "$PREVIOUS_BUILD"
             fi
