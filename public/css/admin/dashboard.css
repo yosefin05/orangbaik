@@ -548,3 +548,44 @@
         text-align: left;
     }
 }
+
+/* Clean dashboard heading: concise, informative, and responsive. */
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: var(--space-6);
+    padding: 4px 0 var(--space-5);
+    border-bottom: 1px solid var(--border-soft);
+}
+.dashboard-heading-kicker {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: var(--fw-bold);
+    letter-spacing: .12em;
+}
+.dashboard-heading h2 {
+    margin: 0 0 6px;
+    color: var(--text-dark);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: var(--fw-extrabold);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+}
+.dashboard-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+}
+@media (max-width: 576px) {
+    .dashboard-heading {
+        margin-bottom: var(--space-5);
+        padding-bottom: var(--space-4);
+    }
+    .dashboard-heading h2 { font-size: 20px; }
+    .dashboard-heading p { max-width: 34ch; }
+}
