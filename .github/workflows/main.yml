@@ -105,6 +105,22 @@ jobs:
             }
             $action = (string) ($_POST['action'] ?? 'clear');
             header('Content-Type: application/json');
+            if ($action === 'migrate') {
+                $root = dirname(__DIR__);
+                require_once $root . '/vendor/autoload.php';
+                $app = require $root . '/bootstrap/app.php';
+                $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
+                $kernel->bootstrap();
+                $exitCode = $kernel->call('migrate', [
+                    '--force' => true,
+                    '--path' => 'database/migrations/2026_12_08_000001_add_hero_featured_to_campaign_table.php',
+                ]);
+                echo json_encode([
+                    'exit_code' => $exitCode,
+                    'output' => substr($kernel->output(), 0, 6000),
+                ], JSON_THROW_ON_ERROR);
+                exit($exitCode === 0 ? 0 : 1);
+            }
             $logPath = dirname(__DIR__) . '/storage/logs/laravel.log';
             if ($action === 'mark') {
                 // Baseline taken before the first request of this deployment:
@@ -208,6 +224,15 @@ jobs:
               esac
             }
 
+            run_staging_migration() {
+              RESPONSE="$(curl --fail --silent --show-error --max-time 120 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=migrate" "https://staging.orangbaik.id/$REPAIR_NAME")"
+              echo "Staging migration response: $RESPONSE"
+              case "$RESPONSE" in
+                *'"exit_code":0'*) ;;
+                *) echo "Required staging migration did not complete successfully."; return 1 ;;
+              esac
+            }
+
             rollback_on_failure() {
               status=$?
               if [ "$status" -ne 0 ]; then
@@ -248,11 +273,6 @@ jobs:
             # dev-only Pail, and old package manifests may still reference it.
             php "$COMPOSER_PHAR" install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts
 
-            # Apply only the additive campaign-hero migration required by the
-            # current application. Avoid running unrelated pending migrations
-            # against the staging database during this targeted repair.
-            php artisan migrate --force --path=database/migrations/2026_12_08_000001_add_hero_featured_to_campaign_table.php
-
             if [ -d public/build ]; then
               mv public/build "$PREVIOUS_BUILD"
             fi
@@ -261,6 +281,10 @@ jobs:
             cp -a "$BUILD_STAGE/." public/build/
 
             clear_laravel_runtime_cache
+            # Run the additive migration through the temporary token-protected
+            # PHP endpoint so it executes as the same web user that owns
+            # bootstrap/cache and storage, avoiding CLI permission mismatches.
+            run_staging_migration
 
             print_laravel_diagnosis() {
               echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
