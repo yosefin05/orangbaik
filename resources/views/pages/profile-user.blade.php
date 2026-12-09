@@ -21,14 +21,14 @@
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
         // Ringkasan fundraiser hanya menghitung donasi yang sudah settlement.
-        $activeFundraiserIds = \\App\\Models\\Campaign_Fundraiser::where('user_id', $user->id)
+        $activeFundraiserIds = \App\Models\\Campaign_Fundraiser::where('user_id', $user->id)
             ->where('status', 'active')
             ->pluck('id');
 
         $isActiveFundraiser = $activeFundraiserIds->isNotEmpty();
 
         $totalDonasiFundraiser = $isActiveFundraiser
-            ? (int) \\App\\Models\\Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
+            ? (int) \App\Models\\Donasi::whereIn('fundraiser_id', $activeFundraiserIds)
                 ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))
                 ->sum('nominal');
 
