@@ -20,6 +20,13 @@
         $penggalangStatus = $penggalang?->status;
         $avatarInitial = strtoupper(substr($user->name ?? 'U', 0, 1));
 
+        // Ringkasan donasi pribadi hanya menghitung transaksi yang sudah settlement.
+        $donasiPribadi = \\App\\Models\\Donasi::where('user_id', $user->id)
+            ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'));
+
+        $totalDonasiPribadi = (int) (clone $donasiPribadi)->sum('nominal');
+        $jumlahCampaignDidukung = (clone $donasiPribadi)->distinct()->count('campaign_id');
+
         // Ringkasan fundraiser hanya menghitung donasi yang sudah settlement.
         $activeFundraiserIds = \App\Models\Campaign_Fundraiser::where('user_id', $user->id)
             ->where('status', 'active')
@@ -65,16 +72,44 @@
 
 
 
-                    @if ($isActiveFundraiser)
-                        <div class="profile-earnings-summary">
-                            <span class="profile-earnings-label">
-                                <i class="bi bi-heart-fill" aria-hidden="true"></i>
-                                Perolehan fundraiser
-                            </span>
-                            <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
-                            <span class="profile-earnings-note">Dari donasi berhasil melalui referral</span>
+                    <div class="profile-quick-overview">
+                        <div class="profile-quick-heading">
+                            <span class="profile-quick-eyebrow">Aktivitas Pribadi</span>
+                            <span class="profile-quick-caption">Ringkasan</span>
                         </div>
-                    @endif
+
+                        <div class="profile-quick-group">
+                            <div class="profile-quick-group-title">
+                                <i class="bi bi-heart-fill" aria-hidden="true"></i>
+                                <span>Donasi pribadi</span>
+                            </div>
+                            <div class="profile-quick-stat">
+                                <span>Total donasi</span>
+                                <strong>Rp{{ number_format($totalDonasiPribadi, 0, ',', '.') }}</strong>
+                            </div>
+                            <div class="profile-quick-stat">
+                                <span>Campaign didukung</span>
+                                <strong>{{ number_format($jumlahCampaignDidukung, 0, ',', '.') }}</strong>
+                            </div>
+                            <a href="{{ route('riwayat.donasi') }}" class="profile-quick-link">
+                                Riwayat donasi <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        @if ($isActiveFundraiser)
+                            <div class="profile-quick-group is-fundraiser">
+                                <div class="profile-quick-group-title">
+                                    <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+                                    <span>Perolehan fundraiser</span>
+                                    <span class="profile-quick-status"><span></span> Aktif</span>
+                                </div>
+                                <div class="profile-quick-stat">
+                                    <span>Total donasi melalui referral</span>
+                                    <strong>Rp{{ number_format($totalDonasiFundraiser, 0, ',', '.') }}</strong>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
 
                 </aside>
 
@@ -92,7 +127,7 @@
                             @if ($user->role === 'admin')
                                 <a href="{{ route('admin.dashboard') }}" class="profile-menu-item">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'dashboard'])
+                                        @include('components.profile-icon', ['type' => 'dashboard-admin'])
                                     </span>
                                     <span class="menu-text">
                                         <strong>Dashboard Admin</strong>
@@ -103,7 +138,7 @@
                                 @if ($isActiveFundraiser)
                                     <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
                                         <span class="menu-icon">
-                                            @include('components.profile-icon', ['type' => 'dashboard'])
+                                            @include('components.profile-icon', ['type' => 'fundraiser-dashboard'])
                                         </span>
                                         <span class="menu-text">
                                             <strong>Dashboard Fundraiser</strong>
@@ -115,7 +150,7 @@
                             @elseif ($isActiveFundraiser)
                                 <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'dashboard'])
+                                        @include('components.profile-icon', ['type' => 'fundraiser-dashboard'])
                                     </span>
                                     <span class="menu-text">
                                         <strong>Dashboard Fundraiser</strong>
@@ -150,7 +185,7 @@
                             @if (!$penggalang)
                                 <a href="#" class="profile-menu-item" id="openPenggalangModal">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'handshake'])
+                                        @include('components.profile-icon', ['type' => 'fundraiser'])
                                     </span>
                                     <span class="menu-text">
                                         <strong>Daftar sebagai Penggalang Dana</strong>
@@ -161,7 +196,7 @@
                             @elseif ($penggalangStatus === 'pending')
                                 <a href="{{ route('profil.penggalang', $penggalang->slug) }}" class="profile-menu-item">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'handshake'])
+                                        @include('components.profile-icon', ['type' => 'fundraiser'])
                                     </span>
                                     <span class="menu-text">
                                         <strong>
@@ -175,7 +210,7 @@
                             @elseif ($penggalangStatus === 'rejected')
                                 <a href="{{ route('penggalang_dana.rejected') }}" class="profile-menu-item">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'handshake'])
+                                        @include('components.profile-icon', ['type' => 'fundraiser'])
                                         @if (!$penggalang->status_read)
                                             <span class="notif-dot"></span>
                                         @endif
@@ -189,7 +224,7 @@
                             @elseif ($penggalangStatus === 'approved')
                             <a href="{{ route('profil.penggalang', $penggalang->slug) }}" class="profile-menu-item">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'handshake'])
+                                        @include('components.profile-icon', ['type' => 'fundraiser'])
                                         @if (!$penggalang->status_read)
                                             <span class="notif-dot"></span>
                                         @endif
@@ -273,7 +308,7 @@
     <div class="modal-overlay" id="penggalangModal">
         <div class="penggalang-modal" role="dialog" aria-modal="true" aria-labelledby="penggalangTitle">
             <span class="modal-icon" aria-hidden="true">
-                @include('components.profile-icon', ['type' => 'handshake'])
+                @include('components.profile-icon', ['type' => 'fundraiser'])
             </span>
 
             <h2 id="penggalangTitle">Daftar Penggalang Dana</h2>
