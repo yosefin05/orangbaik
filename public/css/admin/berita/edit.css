@@ -104,8 +104,7 @@ textarea.form-control {
 
 .current-thumbnail {
     width: 200px;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
+    aspect-ratio: 16 / 9;\n    object-fit: contain;\n    background: var(--bg-soft);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-soft);
@@ -366,7 +365,7 @@ textarea.form-control {
 .thumbnail-wrapper img {
     width: 100%;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
+    object-fit: contain;\n    background: var(--bg-soft);
     display: block;
 }
 
