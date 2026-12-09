@@ -249,7 +249,9 @@
 
     border-radius: var(--radius-md);
     background: var(--bg-soft);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--bg-soft);
 }
 
 .campaign-mini-body {
