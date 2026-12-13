@@ -101,7 +101,7 @@
                     </div>
                     <section class="description-section">
                         <h1>{{ $campaign->judul }}</h1>
-                        <div class="rich-text-output">{!! $campaign->deskripsi !!}</div>
+                        <div class="rich-text-output">{!! \\App\\Support\\RichText::clean($campaign->deskripsi) !!}</div>
                     </section>
 
                     {{-- ========================================================== --}}
