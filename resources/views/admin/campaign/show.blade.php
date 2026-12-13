@@ -281,7 +281,7 @@
             </div>
         </div>
         <div class="detail-content">
-            {!! $campaign->deskripsi !!}
+            {!! \App\Support\RichText::clean($campaign->deskripsi) !!}
         </div>
     </section>
 

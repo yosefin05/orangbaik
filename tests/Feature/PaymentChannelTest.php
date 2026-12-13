@@ -1371,4 +1371,25 @@ class PaymentChannelTest extends TestCase
     }
 
 
+
+    public function test_admin_can_view_private_manual_transfer_proof_from_donation_detail(): void
+    {
+        Storage::fake('private');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $donasi = $this->createDonasi();
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)->firstOrFail();
+
+        $service = new ManualTransferService();
+        $payment = $service->createTransaction($donasi, $manualChannel);
+        $service->saveBuktiTransfer($payment, UploadedFile::fake()->image('admin-proof.jpg'));
+
+        $this->actingAs($admin)
+            ->get(route('donasi.bayar.bukti_transfer', $payment->id))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
 }
