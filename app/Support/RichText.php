@@ -135,6 +135,12 @@ class RichText
                 return;
             }
 
+            // Serve public-storage rich-text images through Laravel so display does
+            // not depend on the public/storage symlink being present on the host.
+            if (str_starts_with($src, '/storage/')) {
+                $element->setAttribute('src', '/media/' . ltrim(substr($src, strlen('/storage/')), '/'));
+            }
+
             foreach (['width', 'height'] as $dimension) {
                 if ($element->hasAttribute($dimension)) {
                     $value = $element->getAttribute($dimension);
