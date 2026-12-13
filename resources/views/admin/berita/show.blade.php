@@ -45,7 +45,7 @@
 
         <div class="detail-section">
             <h3>Isi Berita</h3>
-            <div class="detail-content">{!! \\App\\Support\\RichText::clean($berita->isi) !!}</div>
+            <div class="detail-content">{!! \App\Support\RichText::clean($berita->isi) !!}</div>
         </div>
 
         <div class="form-actions">
