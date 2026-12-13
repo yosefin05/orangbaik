@@ -270,6 +270,21 @@
                     <span>Nomor donasi: {{ $pembayaran->order_id }}</span>
                     <p>Terima kasih sudah ikut menyisihkan kebaikan untuk campaign ini.</p>
                 </section>
+
+                <nav class="payment-next-actions" aria-label="Navigasi setelah pembayaran">
+                    <a href="{{ route('home') }}" class="btn-outline">
+                        <i class="bi bi-house-door"></i> Kembali ke Beranda
+                    </a>
+                    @if ($donasi->campaign)
+                        <a href="{{ route('campaign.show', $donasi->campaign->getRouteSlug()) }}" class="btn-outline">
+                            <i class="bi bi-heart"></i> Donasi Lainnya
+                        </a>
+                    @else
+                        <a href="{{ route('donasi') }}" class="btn-outline">
+                            <i class="bi bi-heart"></i> Donasi Lainnya
+                        </a>
+                    @endif
+                </nav>
             </div>
 
             {{-- spacer biar konten terakhir ga ketutup sticky bar mobile --}}
