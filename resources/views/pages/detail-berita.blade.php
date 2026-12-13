@@ -93,7 +93,7 @@
                         <span>{{ $berita->created_at->translatedFormat('d F Y') }}</span>
                     </div>
                     <div class="news-content">
-                        {!! $berita->isi !!}
+                        {!! \\App\\Support\\RichText::clean($berita->isi) !!}
                     </div>
                     {{-- COMMENT --}}
                     <section class="comment-section">
