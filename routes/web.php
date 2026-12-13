@@ -69,6 +69,23 @@ Route::get('/media/{path}', function (string $path) {
         'Cache-Control' => 'public, max-age=86400',
     ]);
 })->where('path', '.*')->name('media.public');
+ 
+// Compatibility fallback for every existing asset('storage/...') URL.
+// When the web server cannot resolve public/storage (missing/broken symlink),
+// Laravel serves the same file from the configured public disk. This disk
+// contains public media only; private documents and payment proofs are excluded.
+Route::get('/storage/{path}', function (string $path) {
+    abort_if($path === '' || str_contains($path, '..') || str_starts_with($path, '/'), 404);
+
+    $disk = Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+
+    return response()->file($disk->path($path), [
+        'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
+        'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->name('media.storage.fallback');
 
 // ============================================================
 // PAYMENT WEBHOOKS (PUBLIC - Dynamic & Modular Gateway Webhooks)
