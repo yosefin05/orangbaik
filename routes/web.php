@@ -25,6 +25,7 @@ use App\Http\Controllers\{
     DokumenPenggalangController
 };
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
 /*
@@ -56,7 +57,7 @@ Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/media/{path}', function (string $path) {
     abort_if($path === '' || str_contains($path, '..') || str_starts_with($path, '/'), 404);
 
-    $disk = \\Illuminate\\Support\\Facades\\Storage::disk('public');
+    $disk = Storage::disk('public');
     abort_unless($disk->exists($path), 404);
 
     $fullPath = $disk->path($path);
