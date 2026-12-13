@@ -51,6 +51,24 @@ require __DIR__ . '/auth.php';
 // Search
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
+// Public rich-text media is read from the public disk directly. This avoids
+// broken campaign/news images when public/storage is not symlinked correctly.
+Route::get('/media/{path}', function (string $path) {
+    abort_if($path === '' || str_contains($path, '..') || str_starts_with($path, '/'), 404);
+
+    $disk = \\Illuminate\\Support\\Facades\\Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+
+    $fullPath = $disk->path($path);
+    $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
+
+    return response()->file($fullPath, [
+        'Content-Type' => $mimeType,
+        'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->name('media.public');
+
 // ============================================================
 // PAYMENT WEBHOOKS (PUBLIC - Dynamic & Modular Gateway Webhooks)
 // ============================================================
