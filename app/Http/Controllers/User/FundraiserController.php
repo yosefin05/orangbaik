@@ -213,18 +213,36 @@ class FundraiserController extends Controller
 
         $shortAlias = $validated['short_alias'] ?? null;
 
-        DB::transaction(function () use ($fundraiser, $shortAlias): void {
-            if ($fundraiser->short_alias !== $shortAlias) {
-                if ($fundraiser->short_alias) {
-                    Campaign_Fundraiser_Alias::firstOrCreate(
-                        ['alias' => $fundraiser->short_alias],
-                        ['campaign_fundraiser_id' => $fundraiser->id, 'alias_type' => 'short']
-                    );
-                }
+        try {
+            DB::transaction(function () use ($fundraiser, $shortAlias): void {
+                if ($fundraiser->short_alias !== $shortAlias) {
+                    if ($fundraiser->short_alias) {
+                        Campaign_Fundraiser_Alias::firstOrCreate(
+                            ['alias' => $fundraiser->short_alias],
+                            ['campaign_fundraiser_id' => $fundraiser->id, 'alias_type' => 'short']
+                        );
+                    }
 
-                $fundraiser->update(['short_alias' => $shortAlias]);
+                    $fundraiser->update(['short_alias' => $shortAlias]);
+                }
+            });
+        } catch (\\Illuminate\\Database\\QueryException $exception) {
+            $sqlState = $exception->errorInfo[0] ?? null;
+            $databaseMessage = strtolower($exception->getMessage());
+            $isUniqueConflict = in_array($sqlState, ['23000', '23505'], true)
+                && (
+                    str_contains($databaseMessage, 'unique')
+                    || str_contains($databaseMessage, 'duplicate')
+                );
+
+            if (!$isUniqueConflict) {
+                throw $exception;
             }
-        });
+
+            return back()
+                ->withErrors(['short_alias' => 'Alias pendek tersebut baru saja digunakan atau berbenturan dengan URL lain. Silakan pilih alias berbeda.'])
+                ->withInput();
+        }
 
         return back()->with('success', 'Alias pendek berhasil diperbarui.');
     }
