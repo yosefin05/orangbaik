@@ -226,7 +226,7 @@ class FundraiserController extends Controller
                     $fundraiser->update(['short_alias' => $shortAlias]);
                 }
             });
-        } catch (\\Illuminate\\Database\\QueryException $exception) {
+        } catch (\Illuminate\Database\QueryException $exception) {
             $sqlState = $exception->errorInfo[0] ?? null;
             $databaseMessage = strtolower($exception->getMessage());
             $isUniqueConflict = in_array($sqlState, ['23000', '23505'], true)
