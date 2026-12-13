@@ -33,6 +33,20 @@ class PublicRichTextMediaTest extends TestCase
         $this->assertStringContainsString('public', strtolower((string) $response->headers->get('Cache-Control')));
     }
 
+    public function test_legacy_storage_urls_are_served_from_the_public_disk_without_a_symlink(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('campaign/cover.png', base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
+            true
+        ));
+
+        $this->get('/storage/campaign/cover.png')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
     public function test_public_media_route_rejects_path_traversal_and_missing_files(): void
     {
         $this->get('/media/../../.env')->assertNotFound();
