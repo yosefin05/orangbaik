@@ -89,9 +89,25 @@ class FundraiserController extends Controller
                         ->withInput();
                 }
 
-                // Alias otomatis atau kode referral bertabrakan dengan request lain: coba lagi
-                // dengan nilai baru. Selain itu, ini bukan benturan yang dikenal.
+                // Alias otomatis atau kode referral dapat bertabrakan pada request bersamaan.
+                // Coba ulang dengan nilai baru; jika tetap terkena unique constraint,
+                // tampilkan validasi yang bisa ditindaklanjuti, bukan halaman error database.
                 if ($attempt === 3) {
+                    $sqlState = $exception->errorInfo[0] ?? null;
+                    $databaseMessage = strtolower($exception->getMessage());
+                    $isUniqueConflict = in_array($sqlState, ['23000', '23505'], true)
+                        && (
+                            str_contains($databaseMessage, 'unique')
+                            || str_contains($databaseMessage, 'duplicate')
+                        );
+
+                    if ($isUniqueConflict) {
+                        return back()
+                            ->withErrors(['alias' => 'Tautan referral tersebut baru saja digunakan. Silakan pilih alias lain atau coba lagi.'])
+                            ->withInput();
+                    }
+
+                    // Jangan menyamarkan kegagalan database lain sebagai konflik referral.
                     throw $exception;
                 }
             }
