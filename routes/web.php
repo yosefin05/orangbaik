@@ -272,7 +272,17 @@ require __DIR__ . '/admin.php';
 
 // ============================================================
 // URL campaign canonical: slug otomatis berada di /campaign, custom URL di root.
-Route::get('/campaign/{slug}', [CampaignController::class, 'show'])->name('campaign.show');
+Route::get('/campaign/{slug}', function (string $slug) {
+    // Link pendek fundraiser yang dibuka sebagai /campaign/{alias} tetap menuju referralnya.
+    // Campaign dengan slug yang sama selalu diutamakan.
+    $isCampaign = \App\Models\Campaign::where('slug', $slug)->orWhere('custom_slug', $slug)->exists();
+
+    if (!$isCampaign && \App\Models\Campaign_Fundraiser::where('short_alias', $slug)->exists()) {
+        return app(FundraiserController::class)->trackShort($slug);
+    }
+
+    return app(CampaignController::class)->show($slug);
+})->name('campaign.show');
 Route::get('/donasi/{slug}', function (string $slug) {
     $campaign = \App\Models\Campaign::where('slug', $slug)->orWhere('custom_slug', $slug)->firstOrFail();
     return redirect($campaign->public_url, 301);

@@ -624,4 +624,20 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertDontSee('Fundraiser Campaign Lain');
     }
 
+    public function test_short_alias_opened_under_the_campaign_path_still_reaches_the_referral(): void
+    {
+        $this->get('/campaign/makan')->assertRedirect($this->fundraiser->fresh()->referral_url);
+    }
+
+    public function test_campaign_slug_wins_over_a_short_alias_with_the_same_name(): void
+    {
+        $this->makeCampaign('Makan');
+
+        $this->get('/campaign/makan')->assertOk();
+    }
+
+    public function test_unknown_campaign_path_stays_not_found(): void
+    {
+        $this->get('/campaign/tidak-ada')->assertNotFound();
+    }
 }
