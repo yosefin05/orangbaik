@@ -245,6 +245,7 @@
                 <tr><th>Penggalang Dana</th><td>{{ $campaign->penggalangDana->nama_penggalang ?? '-' }}</td></tr>
                 <tr><th>Target Donasi</th><td><span class="text-muted-strong">Rp {{ number_format($campaign->target_donasi, 0, ',', '.') }}</span></td></tr>
                 <tr><th>Minimal Donasi</th><td><span class="text-muted-strong">Rp {{ number_format($campaign->minimal_donasi, 0, ',', '.') }}</span></td></tr>
+                <tr><th>Nama Pekurban</th><td>{{ $campaign->enable_nama_pekurban ? 'Aktif' : 'Tidak aktif' }}</td></tr>
                 <tr><th>Tanggal Mulai</th><td>{{ $campaign->tanggal_mulai ? \Carbon\Carbon::parse($campaign->tanggal_mulai)->format('d M Y') : '-' }}</td></tr>
                 <tr><th>Tanggal Berakhir</th><td>{{ $campaign->tanggal_berakhir ? \Carbon\Carbon::parse($campaign->tanggal_berakhir)->format('d M Y') : '-' }}</td></tr>
                 <tr>

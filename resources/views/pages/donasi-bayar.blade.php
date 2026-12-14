@@ -146,7 +146,21 @@
                         <div id="error-package_quantity" class="error-text" role="alert" style="display:none;"></div>
                     @endif
 
-                    @if ($campaign->enable_custom_nominal)
+                    @if ($campaign->enable_nama_pekurban && $selectablePackages->isNotEmpty())
+                        <div class="package-pekurban-fields" id="pekurbanFieldGroup">
+                            <strong>Nama Pekurban <span>(opsional)</span></strong>
+                            <div id="pekurbanFields">
+                                <label class="package-pekurban-field">
+                                    <span>Nama Pekurban 1</span>
+                                    <input type="text" name="nama_pekurban[0]" maxlength="100"
+                                        value="{{ old('nama_pekurban.0') }}" autocomplete="off">
+                                </label>
+                            </div>
+                            <div id="error-nama_pekurban" class="error-text" role="alert" style="display:none;"></div>
+                        </div>
+                    @endif
+
+                    @if ($campaign->enable_custom_nominal && $selectablePackages->isEmpty())
                     <label class="custom-amount-label" for="nominal_lainnya">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i> Atau masukkan nominal lainnya
                     </label>
@@ -479,6 +493,8 @@
         const quantityControl = document.getElementById('packageQuantityControl');
         const quantitySummaryRow = document.getElementById('summary-quantity-row');
         const quantitySummary = document.getElementById('summary-quantity');
+        const pekurbanFieldGroup = document.getElementById('pekurbanFieldGroup');
+        const pekurbanFields = document.getElementById('pekurbanFields');
         const channelRadios = document.querySelectorAll('input[name="payment_channel_id"]');
         const channelGroups = document.querySelectorAll('.channel-group');
         const charCounter = document.getElementById('charCount');
@@ -525,12 +541,43 @@
             return getNominal() * getQuantity();
         }
 
+        function renderPekurbanFields(packageSelected) {
+            if (!pekurbanFields) return;
+
+            if (pekurbanFieldGroup) pekurbanFieldGroup.hidden = !packageSelected;
+            if (!packageSelected) return;
+
+            const existingNames = Array.from(pekurbanFields.querySelectorAll('input[name^="nama_pekurban["]'))
+                .map(function (input) { return input.value; });
+            const count = getQuantity();
+            pekurbanFields.replaceChildren();
+
+            for (let index = 0; index < count; index++) {
+                const label = document.createElement('label');
+                label.className = 'package-pekurban-field';
+
+                const caption = document.createElement('span');
+                caption.textContent = 'Nama Pekurban ' + (index + 1);
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = 'nama_pekurban[' + index + ']';
+                input.maxLength = 100;
+                input.autocomplete = 'off';
+                input.value = existingNames[index] || '';
+
+                label.append(caption, input);
+                pekurbanFields.appendChild(label);
+            }
+        }
+
         function updatePackageQuantityUI() {
             const selectedRadio = document.querySelector('input[name="nominal"]:checked');
             const packageSelected = Boolean(selectedRadio?.dataset.packageId);
             if (quantityControl) quantityControl.hidden = !packageSelected;
             if (quantitySummaryRow) quantitySummaryRow.hidden = !packageSelected || !quantityInput;
             if (quantitySummary) quantitySummary.textContent = String(getQuantity());
+            renderPekurbanFields(packageSelected);
         }
 
         if (nominalLainnya) nominalLainnya.value = formatCustomNominal(nominalLainnya.value);
@@ -693,6 +740,13 @@
                 }
             });
         });
+        pekurbanFields?.addEventListener('input', function () {
+            const errorEl = document.getElementById('error-nama_pekurban');
+            if (errorEl) {
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+            }
+        });
 
         function showError(field, message) {
             const errorEl = document.getElementById('error-' + field);
@@ -765,8 +819,9 @@
                     if (result?.errors) {
                         let firstField = null;
                         for (const [field, messages] of Object.entries(result.errors)) {
-                            showError(field, messages[0]);
-                            if (!firstField) firstField = field;
+                            const displayField = field.startsWith('nama_pekurban.') ? 'nama_pekurban' : field;
+                            showError(displayField, messages[0]);
+                            if (!firstField) firstField = displayField;
                         }
                         const firstEl = firstField && document.getElementById('error-' + firstField);
                         if (firstEl) firstEl.scrollIntoView({ block: 'center', behavior: 'smooth' });

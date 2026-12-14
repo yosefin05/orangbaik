@@ -90,7 +90,7 @@ class RiwayatDonasiController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk melihat kwitansi ini.');
         }
 
-        $donasi->load(['campaign.penggalangDana', 'pembayaran.paymentChannel', 'user']);
+        $donasi->load(['campaign.penggalangDana', 'package', 'pekurban', 'pembayaran.paymentChannel', 'user']);
         if ($donasi->pembayaran?->transaction_status !== 'settlement') {
             abort(404, 'E-Kwitansi resmi hanya tersedia setelah pembayaran donasi berhasil dikonfirmasi.');
         }
@@ -102,7 +102,7 @@ class RiwayatDonasiController extends Controller
     {
         abort_unless($request->hasValidSignature(), 403);
 
-        $donasi->load(['campaign.penggalangDana', 'pembayaran.paymentChannel', 'user']);
+        $donasi->load(['campaign.penggalangDana', 'package', 'pekurban', 'pembayaran.paymentChannel', 'user']);
         abort_unless($donasi->pembayaran?->transaction_status === 'settlement', 404);
 
         return view('pages.kwitansi', compact('donasi'));

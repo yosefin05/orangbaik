@@ -412,10 +412,21 @@
                                     <span></span>
                                 </label>
                                 <div class="feature-input">
-                                    <input type="text" placeholder="Nama Pekurban"
-                                        value="Nama Pekurban">
-                                    <small>Masukkan Atas Nama Pekurban</small>
+                                    <input type="text" placeholder="Nama Donatur"
+                                        value="Nama Donatur">
+                                    <small>Donatur dapat mengisi nama pada formulir donasi</small>
                                     <i class="bi bi-pencil-fill"></i>
+                                </div>
+                            </div>
+
+                            <div class="feature-row">
+                                <label class="feature-check">
+                                    <input type="checkbox" id="togglePekurban" name="enable_nama_pekurban" value="1" {{ $campaign->enable_nama_pekurban ? 'checked' : '' }}>
+                                    <span></span>
+                                </label>
+                                <div class="feature-row-body">
+                                    <strong>Nama Pekurban</strong>
+                                    <small>Donatur dapat mencantumkan satu nama untuk setiap package yang dipilih</small>
                                 </div>
                             </div>
 

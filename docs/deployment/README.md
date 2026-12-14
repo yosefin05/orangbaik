@@ -73,7 +73,7 @@ mysqldump --single-transaction --routines --triggers --events --user="$DB_USER" 
 tar -czf "$BACKUP_DIR/storage-$(date +%F-%H%M%S).tar.gz" storage/app/public storage/app/private
 ```
 
-Inspect `php artisan migrate:status` and review any pending migration before running it. The media/error/dependency changes documented in this release add no database migrations.
+Inspect `php artisan migrate:status` and review any pending migration before running it. The package-beneficiary feature adds an additive migration: it creates `campaign.enable_nama_pekurban` with a disabled default and the `donasi_pekurban` table. It does not backfill or modify existing donations. Test the migration against a production-like backup in staging before applying it to production.
 
 ```bash
 # 1. Update source code without overwriting local work

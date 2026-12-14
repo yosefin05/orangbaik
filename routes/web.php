@@ -285,6 +285,18 @@ Route::get('/{campaignSlug}/{fundraiserAlias}', [FundraiserController::class, 's
     ->name('fundraiser.referral')
     ->where(['campaignSlug' => '[A-Za-z0-9][A-Za-z0-9-]*', 'fundraiserAlias' => '[A-Za-z0-9][A-Za-z0-9_-]*']);
 Route::get('/{slug}', function (string $slug) {
+    // Older data can contain a custom campaign URL that overlaps a legacy
+    // fundraiser short alias. Keep the referral target authoritative; the
+    // campaign remains available through its /campaign/{slug} URL.
+    $hasShortAlias = \App\Models\Campaign_Fundraiser::where('short_alias', $slug)->exists()
+        || \App\Models\Campaign_Fundraiser_Alias::where('alias', $slug)
+            ->where('alias_type', 'short')
+            ->exists();
+
+    if ($hasShortAlias) {
+        return app(FundraiserController::class)->trackShort($slug);
+    }
+
     $campaign = \App\Models\Campaign::where('custom_slug', $slug)->first();
     if ($campaign) {
         return app(CampaignController::class)->show($slug);

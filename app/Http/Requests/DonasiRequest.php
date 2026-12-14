@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Campaign;
 use App\Models\Campaign_Package;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class DonasiRequest extends FormRequest
 {
@@ -118,10 +119,13 @@ class DonasiRequest extends FormRequest
     public function rules(): array
     {
         $minDonasi = $this->minimumDonation();
+        $campaign = $this->resolveCampaign();
+        $hasSelectablePackages = $campaign
+            ? $campaign->packages()->where('is_active', true)->where('nominal', '>', 0)->exists()
+            : false;
 
-        return [
+        $rules = [
             'payment_channel_id' => 'required|integer|exists:payment_channels,id',
-            'campaign_package_id' => 'nullable|integer|min:1',
             'package_quantity' => 'required|integer|min:1|max:99',
             'nominal' => 'required|integer|min:' . $minDonasi,
             'nominal_lainnya' => 'nullable|integer|min:' . $minDonasi,
@@ -131,6 +135,36 @@ class DonasiRequest extends FormRequest
             'pesan' => 'nullable|string|max:255',
             'is_anonim' => 'boolean',
         ];
+
+        $rules['campaign_package_id'] = $hasSelectablePackages
+            ? [
+                'required',
+                'integer',
+                Rule::exists('campaign_package', 'id')->where(
+                    fn ($query) => $query
+                        ->where('campaign_id', $campaign->id)
+                        ->where('is_active', true)
+                        ->where('nominal', '>', 0)
+                ),
+            ]
+            : 'prohibited';
+
+        $canCollectPekurban = $hasSelectablePackages
+            && $campaign?->enable_nama_pekurban
+            && $this->package() !== null;
+
+        if ($canCollectPekurban) {
+            $maxNames = $campaign->enable_quantity
+                ? min(99, max(1, $this->packageQuantity()))
+                : 1;
+            $rules['nama_pekurban'] = ['nullable', 'array', 'max:' . $maxNames];
+            $rules['nama_pekurban.*'] = ['nullable', 'string', 'max:100'];
+        } else {
+            $rules['nama_pekurban'] = 'prohibited';
+            $rules['nama_pekurban.*'] = 'prohibited';
+        }
+
+        return $rules;
     }
 
     public function messages(): array
@@ -141,8 +175,11 @@ class DonasiRequest extends FormRequest
             'payment_channel_id.required' => 'Silakan pilih metode pembayaran.',
             'payment_channel_id.exists' => 'Metode pembayaran tidak valid.',
             'campaign_package_id.min' => 'Package yang dipilih tidak tersedia. Silakan pilih ulang.',
+            'campaign_package_id.required' => 'Silakan pilih package donasi.',
+            'campaign_package_id.exists' => 'Package yang dipilih tidak tersedia untuk campaign ini.',
             'package_quantity.min' => 'Jumlah package minimal 1.',
             'package_quantity.max' => 'Jumlah package maksimal 99.',
+            'nama_pekurban.max' => 'Nama pekurban tidak boleh melebihi jumlah package.',
             'nominal.required' => 'Silakan masukkan nominal donasi.',
             'nominal.min' => 'Minimal donasi ' . $minimumLabel . '.',
             'nominal_lainnya.min' => 'Minimal donasi ' . $minimumLabel . '.',

@@ -26,6 +26,7 @@ class Campaign extends Model
         'enable_quantity',
         'default_quantity',
         'enable_nama_donatur',
+        'enable_nama_pekurban',
         'enable_custom_nominal',
         'campaign_type',
         'approval_status',
@@ -43,6 +44,10 @@ class Campaign extends Model
         'tanggal_mulai' => 'datetime',
         'tanggal_berakhir' => 'datetime',
         'default_quantity' => 'integer',
+        'enable_quantity' => 'boolean',
+        'enable_nama_donatur' => 'boolean',
+        'enable_nama_pekurban' => 'boolean',
+        'enable_custom_nominal' => 'boolean',
         'is_featured_hero' => 'boolean',
         'hero_sort_order' => 'integer',
     ];

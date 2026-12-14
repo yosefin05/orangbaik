@@ -280,6 +280,7 @@ class FullFormAuditTest extends TestCase
             'kategori_id' => $this->kategori->id,
             'campaign_type' => 'regular',
             'filter' => [$this->filter->id],
+            'enable_nama_pekurban' => '1',
             'packages' => [
                 [
                     'title' => 'Paket Semen',
@@ -294,10 +295,15 @@ class FullFormAuditTest extends TestCase
             'judul' => 'Bantu Pembangunan Masjid',
             'custom_slug' => 'bantu-masjid-desa',
             'target_donasi' => 50000000,
+            'enable_nama_pekurban' => 1,
         ]);
 
         $campaign = Campaign::where('custom_slug', 'bantu-masjid-desa')->first();
         $this->assertNotNull($campaign);
+        $this->actingAs($this->user)
+            ->get(route('campaign.edit', $campaign->id))
+            ->assertOk()
+            ->assertSee('name="enable_nama_pekurban" value="1" checked', false);
 
         // Edit campaign form — pass custom_slug so it is preserved and redirect is predictable
         $responseEdit = $this->actingAs($this->user)->put(route('campaign.update', $campaign->id), [
@@ -318,6 +324,7 @@ class FullFormAuditTest extends TestCase
             'id' => $campaign->id,
             'judul' => 'Bantu Pembangunan Masjid Megah',
             'target_donasi' => 75000000,
+            'enable_nama_pekurban' => 0,
         ]);
     }
 

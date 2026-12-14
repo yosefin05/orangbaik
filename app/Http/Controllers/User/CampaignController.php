@@ -200,6 +200,7 @@ class CampaignController extends Controller
             'minimal_donasi' => 'nullable|numeric|min:0',
             'kategori_id' => 'required|exists:kategori,id',
             'campaign_type' => 'required|in:regular,emergency,sustainable',
+            'enable_nama_pekurban' => 'sometimes|boolean',
             'filter' => 'required|array|min:1|max:4',
             'filter.*' => 'exists:filter,id',
             'packages' => 'nullable|array',
@@ -246,6 +247,7 @@ class CampaignController extends Controller
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
                 'enable_nama_donatur' => $request->boolean('enable_donatur_name'),
+                'enable_nama_pekurban' => $request->boolean('enable_nama_pekurban'),
                 'enable_custom_nominal' => $request->boolean('enable_custom_nominal'),
                 'custom_slug' => $customSlug,
             ]);
@@ -551,6 +553,7 @@ class CampaignController extends Controller
             'minimal_donasi' => ['nullable', 'numeric', 'min:0'],
             'kategori_id' => ['required', 'exists:kategori,id'],
             'campaign_type' => ['required', 'in:regular,emergency,sustainable'],
+            'enable_nama_pekurban' => ['sometimes', 'boolean'],
 
             // WEBP SUPPORT
             'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
@@ -639,6 +642,7 @@ class CampaignController extends Controller
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
                 'enable_nama_donatur' => $request->boolean('enable_nama_donatur') || $request->boolean('enable_donatur_name'),
+                'enable_nama_pekurban' => $request->boolean('enable_nama_pekurban'),
                 'enable_custom_nominal' => $request->boolean('enable_custom_nominal'),
                 'custom_slug' => $request->custom_slug ?: null,
             ];

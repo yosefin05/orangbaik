@@ -18,6 +18,11 @@ class Donasi extends Model
         return $this->belongsTo(Campaign_Package::class, 'campaign_package_id');
     }
 
+    public function pekurban()
+    {
+        return $this->hasMany(DonasiPekurban::class)->orderBy('urutan');
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
