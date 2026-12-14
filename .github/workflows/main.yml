@@ -55,6 +55,7 @@ jobs:
             command -v git
             command -v php
             command -v curl
+            command -v sha256sum
 
             if ! git diff --quiet || ! git diff --cached --quiet; then
               echo "Refusing deployment: staging checkout contains uncommitted tracked changes."
@@ -78,6 +79,7 @@ jobs:
             REPAIR_SCRIPT="public/$REPAIR_NAME"
             REPAIR_TOKEN="$(php -r 'echo bin2hex(random_bytes(32));')"
             PREVIOUS_COMMIT="$(git rev-parse HEAD)"
+            DEPLOY_CONFLICT_BACKUP=".git/orangbaik-deploy-conflicts/${PREVIOUS_COMMIT}-$(date -u '+%Y%m%dT%H%M%SZ')"
             BUILD_SWAPPED=0
             REPAIR_CREATED=0
             LOG_OFFSET=""
@@ -106,6 +108,16 @@ jobs:
             $action = (string) ($_POST['action'] ?? 'clear');
             header('Content-Type: application/json');
             if ($action === 'migrate') {
+                $migration = (string) ($_POST['migration'] ?? '');
+                $allowedMigrations = [
+                    '2026_12_08_000001_add_hero_featured_to_campaign_table.php',
+                    '2026_12_14_000001_add_package_beneficiary_names.php',
+                ];
+                if (!in_array($migration, $allowedMigrations, true)) {
+                    http_response_code(400);
+                    echo json_encode(['message' => 'Migration is not approved by this deployment workflow.'], JSON_THROW_ON_ERROR);
+                    exit(1);
+                }
                 $root = dirname(__DIR__);
                 require_once $root . '/vendor/autoload.php';
                 $app = require $root . '/bootstrap/app.php';
@@ -113,7 +125,7 @@ jobs:
                 $kernel->bootstrap();
                 $exitCode = $kernel->call('migrate', [
                     '--force' => true,
-                    '--path' => 'database/migrations/2026_12_08_000001_add_hero_featured_to_campaign_table.php',
+                    '--path' => 'database/migrations/' . $migration,
                 ]);
                 echo json_encode([
                     'exit_code' => $exitCode,
@@ -225,12 +237,64 @@ jobs:
             }
 
             run_staging_migration() {
-              RESPONSE="$(curl --fail --silent --show-error --max-time 120 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=migrate" "https://staging.orangbaik.id/$REPAIR_NAME")"
-              echo "Staging migration response: $RESPONSE"
+              migration="$1"
+              RESPONSE="$(curl --fail --silent --show-error --max-time 120 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=migrate" --data-urlencode "migration=$migration" "https://staging.orangbaik.id/$REPAIR_NAME")"
+              echo "Staging migration $migration response: $RESPONSE"
               case "$RESPONSE" in
                 *'"exit_code":0'*) ;;
-                *) echo "Required staging migration did not complete successfully."; return 1 ;;
+                *) echo "Required staging migration $migration did not complete successfully."; return 1 ;;
               esac
+            }
+
+            preserve_known_untracked_conflicts() {
+              conflict_found=0
+
+              for relative_path in \
+                resources/views/errors/page.blade.php \
+                tests/Feature/ErrorHandlingTest.php; do
+                if git ls-files --error-unmatch "$relative_path" >/dev/null 2>&1; then
+                  continue
+                fi
+                if [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
+                  continue
+                fi
+                if [ -L "$relative_path" ] || [ ! -f "$relative_path" ]; then
+                  echo "Refusing deployment: unexpected untracked file type at $relative_path."
+                  return 1
+                fi
+                if ! git cat-file -e "origin/main:$relative_path" 2>/dev/null; then
+                  echo "Refusing deployment: no committed comparison exists for $relative_path."
+                  return 1
+                fi
+
+                expected_hash="$(git show "origin/main:$relative_path" | sha256sum | cut -d ' ' -f 1)"
+                actual_hash="$(sha256sum "$relative_path" | cut -d ' ' -f 1)"
+                if [ "$expected_hash" != "$actual_hash" ]; then
+                  echo "Refusing deployment: untracked staging file differs from origin/main: $relative_path."
+                  echo "The file has not been moved or changed; inspect it on staging before retrying."
+                  return 1
+                fi
+                conflict_found=1
+              done
+
+              if [ "$conflict_found" -eq 0 ]; then
+                return 0
+              fi
+
+              mkdir -p "$DEPLOY_CONFLICT_BACKUP"
+              for relative_path in \
+                resources/views/errors/page.blade.php \
+                tests/Feature/ErrorHandlingTest.php; do
+                if git ls-files --error-unmatch "$relative_path" >/dev/null 2>&1; then
+                  continue
+                fi
+                if [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
+                  continue
+                fi
+                mkdir -p "$DEPLOY_CONFLICT_BACKUP/$(dirname "$relative_path")"
+                mv -- "$relative_path" "$DEPLOY_CONFLICT_BACKUP/$relative_path"
+                echo "Preserved byte-identical untracked file in $DEPLOY_CONFLICT_BACKUP/$relative_path."
+              done
             }
 
             rollback_on_failure() {
@@ -247,6 +311,17 @@ jobs:
                     mv "$PREVIOUS_BUILD" public/build || true
                   fi
                 fi
+                if [ -d "$DEPLOY_CONFLICT_BACKUP" ]; then
+                  for relative_path in \
+                    resources/views/errors/page.blade.php \
+                    tests/Feature/ErrorHandlingTest.php; do
+                    backup_path="$DEPLOY_CONFLICT_BACKUP/$relative_path"
+                    if [ -f "$backup_path" ] && [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
+                      mkdir -p "$(dirname "$relative_path")" || true
+                      mv -- "$backup_path" "$relative_path" || echo "Could not restore preserved staging file: $relative_path"
+                    fi
+                  done
+                fi
               fi
               if [ "$REPAIR_CREATED" -eq 1 ]; then rm -f "$REPAIR_SCRIPT" || true; fi
               rm -rf "$BUILD_STAGE" || true
@@ -256,6 +331,7 @@ jobs:
             trap rollback_on_failure EXIT
 
             git fetch origin main
+            preserve_known_untracked_conflicts
             if ! git pull --ff-only origin main; then
               echo "git pull failed. Deploy user: $(id -un). Owner/permissions of paths git must write:"
               stat -c '%A %U:%G %n' bootstrap bootstrap/app.php bootstrap/cache .git public 2>&1 || true
@@ -284,7 +360,8 @@ jobs:
             # Run the additive migration through the temporary token-protected
             # PHP endpoint so it executes as the same web user that owns
             # bootstrap/cache and storage, avoiding CLI permission mismatches.
-            run_staging_migration
+            run_staging_migration "2026_12_08_000001_add_hero_featured_to_campaign_table.php"
+            run_staging_migration "2026_12_14_000001_add_package_beneficiary_names.php"
 
             print_laravel_diagnosis() {
               echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
