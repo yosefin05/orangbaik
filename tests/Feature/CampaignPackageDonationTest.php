@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Campaign;
 use App\Models\Campaign_Package;
+use App\Models\Donasi;
+use App\Models\Pembayaran;
 use App\Models\Kategori;
 use App\Models\PaymentChannel;
 use App\Models\PaymentGateway;
@@ -119,13 +121,16 @@ class CampaignPackageDonationTest extends TestCase
         $this->campaign->update([
             'enable_quantity' => true,
             'enable_custom_nominal' => true,
+            'enable_nama_pekurban' => true,
         ]);
         $this->package($this->campaign, 50000, ['judul' => 'Paket Berbagi']);
 
         $this->get(route('donasi.create', $this->campaign->slug))
             ->assertOk()
             ->assertSee('id="package_quantity"', false)
-            ->assertSee('id="nominal_lainnya"', false)
+            ->assertDontSee('id="nominal_lainnya"', false)
+            ->assertSee('name="nama_pekurban[0]"', false)
+            ->assertSee('id="error-nama_pekurban"', false)
             ->assertSee('Paket Berbagi');
     }
 
@@ -161,22 +166,21 @@ class CampaignPackageDonationTest extends TestCase
         ]);
     }
 
-    public function test_custom_nominal_can_be_used_alongside_packages_when_enabled(): void
+    public function test_package_campaign_requires_package_and_hides_custom_nominal(): void
     {
         $this->campaign->update(['enable_custom_nominal' => true]);
         $this->package($this->campaign, 50000);
 
+        $this->get(route('donasi.create', $this->campaign->slug))
+            ->assertOk()
+            ->assertDontSee('id="nominal_lainnya"', false);
+
         $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
             'nominal' => 10000,
             'nominal_lainnya' => 125000,
-        ]))->assertOk()->assertJson(['success' => true]);
+        ]))->assertStatus(422)->assertJsonValidationErrors('campaign_package_id');
 
-        $this->assertDatabaseHas('donasi', [
-            'campaign_id' => $this->campaign->id,
-            'campaign_package_id' => null,
-            'package_quantity' => 1,
-            'nominal' => 125000,
-        ]);
+        $this->assertDatabaseCount('donasi', 0);
     }
 
     public function test_package_nominal_comes_from_database_not_from_frontend(): void
@@ -227,7 +231,6 @@ class CampaignPackageDonationTest extends TestCase
     public function test_regular_donation_without_package_is_unaffected(): void
     {
         $this->campaign->update(['enable_custom_nominal' => true]);
-        $this->package($this->campaign, 50000);
 
         $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
             'nominal_lainnya' => 150000,
@@ -238,6 +241,70 @@ class CampaignPackageDonationTest extends TestCase
             'campaign_package_id' => null,
             'nominal' => 150000,
         ]);
+    }
+
+    public function test_package_donation_saves_pekurban_names_separately_from_donor(): void
+    {
+        $this->campaign->update([
+            'enable_quantity' => true,
+            'enable_nama_donatur' => true,
+            'enable_nama_pekurban' => true,
+        ]);
+        $package = $this->package($this->campaign, 50000);
+        $donor = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($donor)
+            ->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
+                'campaign_package_id' => $package->id,
+                'package_quantity' => 3,
+                'nominal' => 50000,
+                'nama_pekurban' => ['Alya', 'Bima', 'Citra'],
+            ]))
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $donasi = Donasi::query()->latest('id')->firstOrFail();
+        $this->assertSame('Donatur Baik', $donasi->nama_donatur);
+        $this->assertSame(150000, $donasi->nominal);
+        $this->assertDatabaseCount('donasi_pekurban', 3);
+        $this->assertSame(['Alya', 'Bima', 'Citra'], $donasi->pekurban->pluck('nama_pekurban')->all());
+
+        Pembayaran::where('donasi_id', $donasi->id)->update(['transaction_status' => 'settlement']);
+
+        $this->get(route('riwayat-donasi.kwitansi', $donasi))
+            ->assertOk()
+            ->assertSee('Nama pekurban: Alya, Bima, Citra')
+            ->assertSee('Package: Paket 50000 × 3');
+    }
+
+    public function test_pekurban_names_are_rejected_when_campaign_feature_is_disabled(): void
+    {
+        $package = $this->package($this->campaign, 50000);
+
+        $this->get(route('donasi.create', $this->campaign->slug))
+            ->assertOk()
+            ->assertDontSee('name="nama_pekurban[0]"', false);
+
+        $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
+            'campaign_package_id' => $package->id,
+            'nama_pekurban' => ['Alya'],
+        ]))->assertStatus(422)->assertJsonValidationErrors('nama_pekurban');
+
+        $this->assertDatabaseCount('donasi', 0);
+    }
+
+    public function test_pekurban_name_count_cannot_exceed_selected_package_quantity(): void
+    {
+        $this->campaign->update(['enable_nama_pekurban' => true]);
+        $package = $this->package($this->campaign, 50000);
+
+        $this->postJson(route('donasi.store', $this->campaign->slug), $this->payload([
+            'campaign_package_id' => $package->id,
+            'package_quantity' => 1,
+            'nama_pekurban' => ['Alya', 'Bima'],
+        ]))->assertStatus(422)->assertJsonValidationErrors('nama_pekurban');
+
+        $this->assertDatabaseCount('donasi', 0);
     }
 
     public function test_custom_amount_still_respects_campaign_minimum(): void

@@ -149,6 +149,12 @@
                         @if($donasi->campaign && $donasi->campaign->penggalangDana)
                             <p>Oleh {{ $donasi->campaign->penggalangDana->nama_penggalang }}</p>
                         @endif
+                        @if($donasi->package)
+                            <p>Package: {{ $donasi->package->judul }} × {{ $donasi->package_quantity ?: 1 }}</p>
+                        @endif
+                        @if($donasi->pekurban->isNotEmpty())
+                            <p>Nama pekurban: {{ $donasi->pekurban->pluck('nama_pekurban')->implode(', ') }}</p>
+                        @endif
                     </div>
                 </div>
             </section>

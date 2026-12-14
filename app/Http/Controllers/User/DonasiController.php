@@ -226,6 +226,17 @@ class DonasiController extends Controller
                 'is_anonim'    => $isAnonim,
             ]);
 
+            foreach (array_values($request->validated('nama_pekurban', [])) as $index => $namaPekurban) {
+                $namaPekurban = trim((string) $namaPekurban);
+
+                if ($namaPekurban !== '') {
+                    $donasi->pekurban()->create([
+                        'urutan' => $index + 1,
+                        'nama_pekurban' => $namaPekurban,
+                    ]);
+                }
+            }
+
             $orderId = $this->generateOrderId($donasi);
 
             $pembayaran = Pembayaran::create([

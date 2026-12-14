@@ -244,5 +244,14 @@ Dokumen audit, perbaikan keamanan, hardening arsitektur, dan status testing untu
 - Updated Guzzle to 7.18.0, Laravel to 12.77.0, and Carbon to 3.15.2. Removed vulnerable Pint: the patched release requires PHP 8.3 while the application supports PHP 8.2, and repository CI does not invoke Pint. Bounded the existing QR package to `^4.2`.
 - Replaced two alias model files that contained only NUL bytes with the models required by the existing migrations and routes. Stabilized test session lifetime configuration and updated the rich-text assertion for the established `/media` rewrite.
 - Verification on the local review branch: Composer strict validation passed; Composer audit reported no advisories; all 255 Laravel tests passed (1,150 assertions); PHP syntax passed for 213 files; frontend production build passed.
-- No migration, production mutation, Git push, PR update, merge, or branch deletion was performed. PR #60 remains open with failing checks on its prior revision; retest is required after these changes are proposed.
+- No migration, production mutation, Git push, PR update, merge, or branch deletion was performed. PR #60 is closed and was superseded by merged PR #61; its previous revision failed Composer audit.
 - The exact list of four original revisions remains unrecovered. Prior session history confirms package-donation requirements and earlier authentication/fundraiser/payment tasks, but it does not establish which four are the authoritative set.
+
+### [2026-12-14] Package beneficiary names and Flip channel coverage
+- Added a separate campaign flag and donation relation for pekurban names; these remain distinct from the donor's name.
+- Package checkouts can collect up to one beneficiary name per selected package quantity. The names are validated, stored transactionally, and shown in admin donation details and settled e-receipts.
+- Package campaigns require selection of an active package; custom nominal remains available only to campaigns without selectable packages.
+- Ported the safe portions of PR #18: Flip ShopeePay, LinkAja, and BCA VA Facilitator catalog entries and adapter allowlists. Newly registered methods remain inactive until merchant verification and explicit activation.
+- The OVO logo mapping is already `ovo.svg` on the current main base; it was retained. No credential, merchant, activation, or live transaction state was changed.
+- **Verification**: full Laravel suite passed (262 tests / 1,221 assertions); this includes regression coverage for BCA Direct registration and the existing OVO logo asset. Composer validation/audit passed with no advisories; npm audit found 0 vulnerabilities; production frontend build, route registration, PHP syntax, and diff checks passed. GitHub CI remains pending.
+- **Deployment note**: review and test the additive beneficiary-name migration in staging after taking a verified database backup. No production migration or deployment was performed.

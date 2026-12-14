@@ -328,6 +328,44 @@ class FundraiserAliasIntegrityTest extends TestCase
         $this->get('/beasiswa-yatim-dhuafa/yosi-3')->assertNotFound();
     }
 
+    public function test_changed_short_alias_keeps_legacy_apk_link_attributing_when_it_overlaps_campaign_url(): void
+    {
+        $this->fundraiser->update(['short_alias' => 'sedekahmakan']);
+        DB::table('campaign')->where('id', $this->campaign->id)->update([
+            'custom_slug' => 'sedekahmakan',
+        ]);
+
+        $this->actingAs($this->yosi)
+            ->patch(route('fundraiser.alias.update', $this->fundraiser), ['short_alias' => 'rian-makan'])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('campaign_fundraiser_alias', [
+            'campaign_fundraiser_id' => $this->fundraiser->id,
+            'alias' => 'sedekahmakan',
+            'alias_type' => 'short',
+        ]);
+
+        $referralUrl = $this->fundraiser->fresh()->referral_url;
+        $this->get('/sedekahmakan')->assertRedirect($referralUrl);
+        $this->get('/rian-makan')->assertRedirect($referralUrl);
+        $this->get($referralUrl)->assertOk();
+
+        $this->assertSame(
+            $this->fundraiser->referral_code,
+            session('campaign_referral.' . $this->campaign->id)
+        );
+
+        $this->get(route('donasi.create', $this->campaign->slug))
+            ->assertOk()
+            ->assertSee('name="ref" value="' . $this->fundraiser->referral_code . '"', false);
+
+        $this->donate($this->campaign)->assertOk();
+        $this->assertDatabaseHas('donasi', [
+            'campaign_id' => $this->campaign->id,
+            'fundraiser_id' => $this->fundraiser->id,
+        ]);
+    }
+
     // ------------------------------------------------------------------
     // Referral -> donation attribution
     // ------------------------------------------------------------------

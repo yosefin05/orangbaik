@@ -1855,6 +1855,45 @@
     font-size: 11px;
 }
 
+#summary-quantity-row[hidden],
+.package-quantity-control[hidden],
+.package-pekurban-fields[hidden] {
+    display: none;
+}
+
+.package-pekurban-fields {
+    display: grid;
+    gap: 12px;
+}
+
+.package-pekurban-fields > strong {
+    color: var(--text-dark);
+    font-size: 14px;
+}
+
+.package-pekurban-fields > strong span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.package-pekurban-field {
+    display: grid;
+    gap: 6px;
+    color: var(--text-dark);
+    font-size: 13px;
+}
+
+.package-pekurban-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-dark);
+    background: var(--bg);
+}
+
 .quantity-stepper {
     display: inline-flex;
     align-items: center;

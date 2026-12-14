@@ -161,7 +161,7 @@ class DonasiController extends Controller
 
     public function show($id)
     {
-        $donasi = Donasi::with(['campaign', 'user', 'pembayaran.paymentChannel.gateway'])->findOrFail($id);
+        $donasi = Donasi::with(['campaign', 'package', 'pekurban', 'user', 'pembayaran.paymentChannel.gateway'])->findOrFail($id);
         return view('admin.donasi.show', compact('donasi'));
     }
 

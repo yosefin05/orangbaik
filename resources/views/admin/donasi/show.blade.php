@@ -108,6 +108,18 @@
                                 </a>
                             </td>
                         </tr>
+                        @if ($donasi->package)
+                            <tr>
+                                <th>Package</th>
+                                <td>{{ $donasi->package->judul }} × {{ $donasi->package_quantity ?: 1 }}</td>
+                            </tr>
+                        @endif
+                        @if ($donasi->pekurban->isNotEmpty())
+                            <tr>
+                                <th>Nama Pekurban</th>
+                                <td>{{ $donasi->pekurban->pluck('nama_pekurban')->implode(', ') }}</td>
+                            </tr>
+                        @endif
                         <tr>
                             <th>Nama Donatur</th>
                             <td>
