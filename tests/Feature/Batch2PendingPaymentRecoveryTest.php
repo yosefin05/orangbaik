@@ -332,6 +332,49 @@ class Batch2PendingPaymentRecoveryTest extends TestCase
 
     /**  */
     #[\PHPUnit\Framework\Attributes\Test]
+    public function truncated_transfer_proof_is_rejected()
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => null,
+            'nama_donatur' => 'Guest Donatur',
+            'no_hp'        => '081299990008',
+            'nominal'      => 75000,
+        ]);
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => (string) Str::uuid(),
+            'order_id'           => 'OB-TEST-TRUNCATED',
+            'transaction_status' => 'pending',
+            'payment_type'       => 'transfer',
+        ]);
+
+        foreach (['png', 'jpg', 'webp'] as $extension) {
+            $complete = UploadedFile::fake()->image('utuh.' . $extension, 200, 400)->getContent();
+
+            $this->post(route('donasi.bayar.upload_bukti', [
+                'pembayaran' => $pembayaran->id,
+                'token'      => $pembayaran->payment_token,
+            ]), [
+                'bukti_transfer' => UploadedFile::fake()->createWithContent('bukti.' . $extension, substr($complete, 0, 62)),
+                'token'          => $pembayaran->payment_token,
+            ])->assertSessionHasErrors('bukti_transfer');
+        }
+
+        $this->assertNull($pembayaran->fresh()->bukti_transfer);
+        $this->assertEmpty(Storage::disk('private')->allFiles());
+
+        // Pesan penolakan harus terlihat oleh donatur di halaman instruksi.
+        $this->get(route('donasi.bayar.instruksi', [
+            'pembayaran' => $pembayaran->id,
+            'token'      => $pembayaran->payment_token,
+        ]))->assertSee('Foto tidak terunggah utuh');
+    }
+
+    /**  */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function guest_cannot_upload_transfer_proof_after_payment_is_terminal()
     {
         foreach (['settlement', 'failed', 'expired', 'expire'] as $status) {

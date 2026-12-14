@@ -420,6 +420,12 @@ return response()->json(array_merge([
                 'file',
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
+                // Header gambar saja lolos 'mimes', jadi pastikan isinya utuh.
+                function (string $attribute, mixed $file, \Closure $fail): void {
+                    if ($file instanceof \Illuminate\Http\UploadedFile && !self::isCompleteImage($file)) {
+                        $fail('Foto tidak terunggah utuh. Pilih ulang fotonya, atau ambil screenshot baru.');
+                    }
+                },
             ],
         ], [
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
@@ -443,6 +449,21 @@ return response()->json(array_merge([
 
             return back()->with('error', 'Gagal mengunggah bukti transfer. Silakan coba lagi.');
         }
+    }
+
+    /**
+     * Cek penanda akhir file untuk menolak gambar yang terpotong.
+     */
+    private static function isCompleteImage(\Illuminate\Http\UploadedFile $file): bool
+    {
+        $data = (string) file_get_contents($file->getRealPath());
+
+        return match (true) {
+            str_starts_with($data, "\x89PNG") => str_contains($data, "IEND\xAE\x42\x60\x82"),
+            str_starts_with($data, "\xFF\xD8") => str_contains($data, "\xFF\xD9"),
+            str_starts_with($data, 'RIFF') => strlen($data) >= 12 && strlen($data) >= unpack('V', substr($data, 4, 4))[1] + 8,
+            default => false,
+        };
     }
 
     /**

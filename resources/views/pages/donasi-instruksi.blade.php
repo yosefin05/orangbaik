@@ -81,6 +81,11 @@
     <main class="pay-page">
         <div class="pay-container">
 
+            @error('bukti_transfer')
+                <div class="alert alert--danger">
+                    <span>{{ $message }}</span>
+                </div>
+            @enderror
             @if (session('success') || session('error'))
                 <div class="pay-alerts">
                     @if (session('success'))
