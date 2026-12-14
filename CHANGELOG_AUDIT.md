@@ -234,3 +234,15 @@ Dokumen audit, perbaikan keamanan, hardening arsitektur, dan status testing untu
 - Latest verified CI before this continued pass: 160 Laravel tests passed (710 assertions), strict PSR-4 validation passed, frontend build passed, npm audit reported zero vulnerabilities, and Composer audit reported no known security advisories.
 
 **Release boundary:** no database migration, live payment, production domain, gateway credential, or production deployment was performed. The updated staging deploy workflow still requires confirmation that the VPS has Composer, PHP, npm/Node.js, and curl available before the next main-branch deployment.
+
+### [2026-12-14] Media, Error Handling, and Dependency Remediation
+- Added safe `/storage/{path}` fallback alongside `/media/{path}` for files on the public disk. The controller rejects traversal, verifies real-path containment, and refuses public serving of `bukti-transfer` paths.
+- Denied direct Apache access to legacy public-disk payment proofs; deployment notes include the equivalent Nginx deny rule. Legacy files remain untouched. New proof uploads continue to use private storage and their authenticated endpoint.
+- Disabled Laravel's private-disk local serving route to avoid its `/storage/{path}` collision with the public-media fallback.
+- Added Indonesian HTML/JSON handling for HTTP 400, 401, 403, 404, 419, 422, 429, 500, and 503. Unexpected exceptions retain Laravel's secure reporting while user responses stay generic; validation responses keep field-specific errors and statuses.
+- Improved donation submission and payment-status polling messages for server/network failures without treating failed requests as success.
+- Updated Guzzle to 7.18.0, Laravel to 12.77.0, and Carbon to 3.15.2. Removed vulnerable Pint: the patched release requires PHP 8.3 while the application supports PHP 8.2, and repository CI does not invoke Pint. Bounded the existing QR package to `^4.2`.
+- Replaced two alias model files that contained only NUL bytes with the models required by the existing migrations and routes. Stabilized test session lifetime configuration and updated the rich-text assertion for the established `/media` rewrite.
+- Verification on the local review branch: Composer strict validation passed; Composer audit reported no advisories; all 255 Laravel tests passed (1,150 assertions); PHP syntax passed for 213 files; frontend production build passed.
+- No migration, production mutation, Git push, PR update, merge, or branch deletion was performed. PR #60 remains open with failing checks on its prior revision; retest is required after these changes are proposed.
+- The exact list of four original revisions remains unrecovered. Prior session history confirms package-donation requirements and earlier authentication/fundraiser/payment tasks, but it does not establish which four are the authoritative set.

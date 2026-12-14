@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Legacy transfer proofs may exist on the public disk; never serve them directly.
+    RewriteRule ^storage/bukti-transfer(?:/|$) - [F,NC,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

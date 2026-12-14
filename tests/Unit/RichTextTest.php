@@ -14,7 +14,8 @@ class RichTextTest extends TestCase
         );
 
         $this->assertStringContainsString('Hello', $clean);
-        $this->assertStringContainsString('/storage/safe.jpg', $clean);
+        $this->assertStringContainsString('/media/safe.jpg', $clean);
+        $this->assertStringNotContainsString('/storage/safe.jpg', $clean);
         $this->assertStringNotContainsString('<script', strtolower($clean));
         $this->assertStringNotContainsString('onclick', strtolower($clean));
         $this->assertStringNotContainsString('onerror', strtolower($clean));
