@@ -759,10 +759,10 @@
                     body: formData
                 });
 
-                const result = await response.json();
+                const result = await response.json().catch(() => null);
 
                 if (!response.ok) {
-                    if (result.errors) {
+                    if (result?.errors) {
                         let firstField = null;
                         for (const [field, messages] of Object.entries(result.errors)) {
                             showError(field, messages[0]);
@@ -771,8 +771,16 @@
                         const firstEl = firstField && document.getElementById('error-' + firstField);
                         if (firstEl) firstEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
                     } else {
-                        alert(result.message || 'Terjadi kesalahan. Silakan coba lagi.');
+                        alert(result?.message || (response.status >= 500
+                            ? 'Maaf, permintaanmu belum dapat diproses. Silakan coba beberapa saat lagi.'
+                            : 'Permintaan belum dapat diproses. Silakan periksa kembali data dan coba lagi.'));
                     }
+                    setLoading(false);
+                    return;
+                }
+
+                if (!result || typeof result !== 'object') {
+                    alert('Respons pembayaran belum dapat dibaca. Silakan coba kembali.');
                     setLoading(false);
                     return;
                 }

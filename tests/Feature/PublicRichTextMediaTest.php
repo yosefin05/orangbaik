@@ -33,9 +33,33 @@ class PublicRichTextMediaTest extends TestCase
         $this->assertStringContainsString('public', strtolower((string) $response->headers->get('Cache-Control')));
     }
 
+    public function test_storage_url_fallback_streams_public_files_when_the_symlink_is_unavailable(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('campaign/cover.png', base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
+            true
+        ));
+
+        $this->get('/storage/campaign/cover.png')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_public_media_endpoints_never_serve_legacy_transfer_proofs(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('bukti-transfer/legacy-proof.jpg', 'private payment evidence');
+
+        $this->get('/media/bukti-transfer/legacy-proof.jpg')->assertNotFound();
+        $this->get('/storage/bukti-transfer/legacy-proof.jpg')->assertNotFound();
+    }
+
     public function test_public_media_route_rejects_path_traversal_and_missing_files(): void
     {
         $this->get('/media/../../.env')->assertNotFound();
+        $this->get('/storage/../../.env')->assertNotFound();
         $this->get('/media/berita/not-found.png')->assertNotFound();
     }
 }

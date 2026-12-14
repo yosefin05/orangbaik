@@ -417,16 +417,25 @@
                         credentials: 'same-origin',
                         cache: 'no-store'
                     });
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (data.redirect_url) {
-                            window.clearInterval(timer);
-                            window.location.replace(data.redirect_url);
-                            return;
+                    if (!response.ok) {
+                        const error = await response.json().catch(() => null);
+                        if (note) {
+                            note.textContent = error?.message
+                                || 'Koneksi sedang mengalami gangguan. Kami akan mencoba kembali.';
                         }
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (data.redirect_url) {
+                        window.clearInterval(timer);
+                        window.location.replace(data.redirect_url);
+                        return;
                     }
                 } catch (error) {
-                    // Gangguan jaringan sementara tidak mengubah status transaksi.
+                    if (note) {
+                        note.textContent = 'Koneksi sedang mengalami gangguan. Kami akan mencoba kembali.';
+                    }
                 } finally {
                     checking = false;
                 }

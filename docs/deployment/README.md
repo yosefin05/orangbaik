@@ -45,36 +45,72 @@ FLIP_WEBHOOK_TOKEN=YOUR_STRONG_RANDOM_WEBHOOK_TOKEN
 
 ---
 
-## 3. Langkah Deployment
+## 3. Media and Private File Protection
 
-```bash
-# 1. Update source code
-git pull origin main
+- The `public` disk is served at `/storage/...`; the application also provides `/media/...` and `/storage/...` fallbacks when the public symlink is unavailable.
+- Keep `storage/app/private` outside the web root and never include it in `storage:link`.
+- Newly uploaded payment proofs use the private disk. Legacy files under `storage/app/public/bukti-transfer` are blocked by the application routes and Apache's `public/.htaccess` while remaining intact on disk.
+- Nginx does not read `.htaccess`. Add this rule before any general `/storage` static-file mapping:
 
-# 2. Install dependencies (tanpa dev tools)
-composer install --no-dev --optimize-autoloader
-
-# 3. Optimasi Classmap Linux Case-Sensitivity
-composer dump-autoload -o
-
-# 4. Jalankan migration additive
-php artisan migrate --force
-
-# 5. Link storage publik
-php artisan storage:link
-
-# 6. Cache config & routing untuk performa
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-
-# 7. Restart queue worker jika menggunakan background queue
-php artisan queue:restart
+```nginx
+location ^~ /storage/bukti-transfer/ {
+    deny all;
+}
 ```
 
 ---
 
-## 4. Webhook URL Configuration di Dashboard Gateway
+## 4. Langkah Deployment Aman
+
+Back up the database and both media locations before updating the application. Use a protected backup directory, keep credentials out of command-line arguments, and verify restoration in an isolated database before relying on the backup:
+Set `BACKUP_DIR`, `DB_USER`, and `DB_NAME` from the deployment environment or secret manager; do not put database passwords in shell history.
+
+```bash
+mkdir -p "$BACKUP_DIR" storage/app/public storage/app/private
+chmod 700 "$BACKUP_DIR"
+mysqldump --single-transaction --routines --triggers --events --user="$DB_USER" --password "$DB_NAME" \
+  > "$BACKUP_DIR/database-$(date +%F-%H%M%S).sql"
+tar -czf "$BACKUP_DIR/storage-$(date +%F-%H%M%S).tar.gz" storage/app/public storage/app/private
+```
+
+Inspect `php artisan migrate:status` and review any pending migration before running it. The media/error/dependency changes documented in this release add no database migrations.
+
+```bash
+# 1. Update source code without overwriting local work
+git fetch origin
+git checkout main
+git pull --ff-only origin main
+
+# 2. Install dependencies (tanpa dev tools)
+composer install --no-dev --optimize-autoloader
+
+# 3. Review pending migration SQL before applying any migration
+php artisan migrate:status
+# If a reviewed, additive migration is pending:
+# php artisan migrate --pretend --force
+# php artisan migrate --force
+
+# 4. Link storage publik (only if the link is missing)
+php artisan storage:link
+
+# 5. Rebuild safe caches
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# 6. Restart queue worker jika menggunakan background queue
+php artisan queue:restart
+
+# 7. Verify the Laravel health endpoint and the deployed release
+curl --fail --silent --show-error https://orangbaik.id/up
+```
+
+If frontend assets are not built in CI, run `npm ci && npm run build` in the deployment build stage and publish `public/build` with the same release. Do not edit `.env` during this procedure. For rollback, restore the previous application release; restore the database backup only when an approved recovery plan requires it, rather than blindly running `migrate:rollback`.
+
+---
+
+## 5. Webhook URL Configuration di Dashboard Gateway
 
 1. **Midtrans Dashboard**:
    - Notification URL: `https://orangbaik.id/payment/midtrans/webhook`

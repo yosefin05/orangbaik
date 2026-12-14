@@ -52,23 +52,46 @@ require __DIR__ . '/auth.php';
 // Search
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
-// Public rich-text media is read from the public disk directly. This avoids
-// broken campaign/news images when public/storage is not symlinked correctly.
-Route::get('/media/{path}', function (string $path) {
-    abort_if($path === '' || str_contains($path, '..') || str_starts_with($path, '/'), 404);
+// Read public media through Laravel when the public/storage symlink is absent.
+$servePublicMedia = static function (string $path) {
+    $path = str_replace('\\', '/', $path);
+    $segments = explode('/', $path);
+
+    abort_if(
+        $path === ''
+            || str_starts_with($path, '/')
+            || str_contains($path, "\0")
+            || preg_match('~(^|/)\.{1,2}(/|$)~', $path) === 1,
+        404
+    );
+    abort_if(in_array('bukti-transfer', array_map('strtolower', $segments), true), 404);
 
     $disk = Storage::disk('public');
     abort_unless($disk->exists($path), 404);
 
-    $fullPath = $disk->path($path);
-    $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
+    $rootPath = realpath($disk->path(''));
+    $fullPath = realpath($disk->path($path));
+    abort_unless(
+        $rootPath
+            && $fullPath
+            && $fullPath !== $rootPath
+            && str_starts_with($fullPath, $rootPath . DIRECTORY_SEPARATOR),
+        404
+    );
 
     return response()->file($fullPath, [
-        'Content-Type' => $mimeType,
+        'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
         'X-Content-Type-Options' => 'nosniff',
         'Cache-Control' => 'public, max-age=86400',
     ]);
-})->where('path', '.*')->name('media.public');
+};
+
+Route::get('/media/{path}', $servePublicMedia)
+    ->where('path', '.*')
+    ->name('media.public');
+Route::get('/storage/{path}', $servePublicMedia)
+    ->where('path', '.*')
+    ->name('storage.public');
 
 // ============================================================
 // PAYMENT WEBHOOKS (PUBLIC - Dynamic & Modular Gateway Webhooks)
