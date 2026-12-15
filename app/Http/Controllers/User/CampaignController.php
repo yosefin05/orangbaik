@@ -406,6 +406,7 @@ class CampaignController extends Controller
                     'total_amount' => (int) $settledDonations->sum('nominal'),
                 ];
             })
+            ->filter(fn ($fundraiser) => $fundraiser['total_amount'] > 0)
             ->sortByDesc('total_amount')
             ->take(3)
             ->values();

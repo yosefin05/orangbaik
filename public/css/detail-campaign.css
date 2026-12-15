@@ -3354,3 +3354,29 @@ body {
         order: 9 !important;
     }
 }
+
+
+/* Judul campaign dan tombol berbagi berada pada satu baris. */
+.content-title-share-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: var(--space-4) 0 var(--space-3);
+}
+
+.content-title-share-row h1 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.content-title-share-row .btn-icon-action {
+    flex: 0 0 40px;
+}
+
+@media (max-width: 480px) {
+    .content-title-share-row { gap: var(--space-2); }
+    .content-title-share-row h1 { font-size: var(--fs-md); }
+}
