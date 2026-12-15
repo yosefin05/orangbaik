@@ -617,7 +617,7 @@ class FundraiserAliasIntegrityTest extends TestCase
             ->assertOk()
             ->assertSee('Fundraiser Aktif')
             ->assertSee($activeName)
-            ->assertSee('Fundraiser Aktif Tanpa Donasi')
+            ->assertDontSee('Fundraiser Aktif Tanpa Donasi')
             ->assertSee('Rp50.000')
             ->assertDontSee('Rp999.000')
             ->assertDontSee('Fundraiser Sudah Nonaktif')
