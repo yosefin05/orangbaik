@@ -88,6 +88,12 @@
                         </div>
                     @endif
                     <h1>{{ $berita->judul }}</h1>
+                    <div class="news-share-row">
+                        <button type="button" class="news-share-button" onclick="shareNews()">
+                            <i class="bi bi-share-fill" aria-hidden="true"></i>
+                            <span>Bagikan berita</span>
+                        </button>
+                    </div>
                     <div class="news-meta-row">
                         <span>OrangBaik</span>
                         <span>{{ $berita->created_at->translatedFormat('d F Y') }}</span>

@@ -92,3 +92,39 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
+
+
+/* ============================================================
+   SHARE BERITA
+============================================================ */
+function shareNews() {
+    const heading = document.querySelector('.news-detail-main h1');
+    const title = ((heading && heading.textContent) || document.title).trim();
+    const url = window.location.href;
+    const shareData = {
+        title: title,
+        text: 'Baca berita ini di OrangBaik.id',
+        url: url
+    };
+
+    if (navigator.share) {
+        navigator.share(shareData).catch(function (error) {
+            if (error && error.name === 'AbortError') return;
+            copyNewsLink(url);
+        });
+        return;
+    }
+
+    copyNewsLink(url);
+}
+
+function copyNewsLink(url) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url)
+            .then(function () { alert('Link berita berhasil disalin!'); })
+            .catch(function () { prompt('Salin link berita ini:', url); });
+        return;
+    }
+
+    prompt('Salin link berita ini:', url);
+}
