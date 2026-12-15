@@ -87,11 +87,11 @@
                                 class="news-hero-image">
                         </div>
                     @endif
-                    <h1>{{ $berita->judul }}</h1>
-                    <div class="news-share-row">
-                        <button type="button" class="news-share-button" onclick="shareNews()">
+                    <div class="content-title-share-row news-title-share-row">
+                        <h1>{{ $berita->judul }}</h1>
+                        <button type="button" class="btn-icon-action" onclick="shareNews()"
+                            title="Bagikan berita" aria-label="Bagikan berita">
                             <i class="bi bi-share-fill" aria-hidden="true"></i>
-                            <span>Bagikan berita</span>
                         </button>
                     </div>
                     <div class="news-meta-row">

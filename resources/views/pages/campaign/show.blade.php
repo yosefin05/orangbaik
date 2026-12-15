@@ -100,11 +100,11 @@
                         </span>
                     </div>
                     <section class="description-section">
-                        <h1>{{ $campaign->judul }}</h1>
-                        <div class="campaign-description-share">
+                        <div class="content-title-share-row">
+                            <h1>{{ $campaign->judul }}</h1>
                             <button type="button" class="btn-icon-action" onclick="shareCampaign()"
                                 title="Bagikan campaign" aria-label="Bagikan campaign">
-                                <i class="bi bi-share-fill"></i>
+                                <i class="bi bi-share-fill" aria-hidden="true"></i>
                             </button>
                         </div>
                         <div class="rich-text-output">{!! \App\Support\RichText::clean($campaign->deskripsi) !!}</div>
