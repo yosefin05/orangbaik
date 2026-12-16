@@ -75,6 +75,37 @@ class RichText
                 continue;
             }
 
+            if ($tag === 'font') {
+                $span = $node->ownerDocument->createElement('span');
+                $styles = [];
+                $color = trim($node->getAttribute('color'));
+                if (preg_match('/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i', $color)) {
+                    $styles[] = 'color: ' . strtolower($color);
+                }
+                $fontSizeMap = [
+                    '1' => '10px',
+                    '2' => '12px',
+                    '3' => '15px',
+                    '4' => '18px',
+                    '5' => '22px',
+                    '6' => '26px',
+                    '7' => '30px',
+                ];
+                $fontSize = $fontSizeMap[$node->getAttribute('size')] ?? null;
+                if ($fontSize) {
+                    $styles[] = 'font-size: ' . $fontSize;
+                }
+                if ($styles) {
+                    $span->setAttribute('style', implode('; ', $styles) . ';');
+                }
+                while ($node->firstChild) {
+                    $span->appendChild($node->firstChild);
+                }
+                $node->parentNode?->replaceChild($span, $node);
+                self::sanitizeChildren($span);
+                continue;
+            }
+
             if (!in_array($tag, self::ALLOWED_TAGS, true)) {
                 self::sanitizeChildren($node);
                 while ($node->firstChild) {
@@ -93,7 +124,7 @@ class RichText
     {
         $allowed = match ($tag) {
             'a' => ['href', 'title', 'target'],
-            'p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote' => ['style'],
+            'p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote', 'span' => ['style'],
             'img' => ['src', 'alt', 'title', 'width', 'height'],
             default => [],
         };
@@ -106,10 +137,20 @@ class RichText
         }
 
         if ($element->hasAttribute('style')) {
-            $style = strtolower(trim($element->getAttribute('style')));
-            if (preg_match('/^text-align\s*:\s*(left|center|right|justify)\s*;?$/i', $style, $match)
-                && in_array($tag, ['p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote'], true)) {
-                $element->setAttribute('style', 'text-align: ' . strtolower($match[1]) . ';');
+            $safeStyles = [];
+            foreach (explode(';', strtolower($element->getAttribute('style'))) as $declaration) {
+                if (preg_match('/^\s*text-align\s*:\s*(left|center|right|justify)\s*$/i', trim($declaration), $match)
+                    && in_array($tag, ['p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote'], true)) {
+                    $safeStyles[] = 'text-align: ' . strtolower($match[1]);
+                } elseif ($tag === 'span' && preg_match('/^\s*color\s*:\s*(#[0-9a-f]{3}(?:[0-9a-f]{3})?)\s*$/i', trim($declaration), $match)) {
+                    $safeStyles[] = 'color: ' . strtolower($match[1]);
+                } elseif ($tag === 'span' && preg_match('/^\s*font-size\s*:\s*(10|12|15|18|22|26|30)px\s*$/i', trim($declaration), $match)) {
+                    $safeStyles[] = 'font-size: ' . $match[1] . 'px';
+                }
+            }
+
+            if ($safeStyles) {
+                $element->setAttribute('style', implode('; ', $safeStyles) . ';');
             } else {
                 $element->removeAttribute('style');
             }
