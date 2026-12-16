@@ -36,7 +36,7 @@ class Campaign extends Model
         'custom_slug',
         'is_featured_hero',
         'hero_sort_order',
-        'status',
+        'publication_status',
     ];
 
     protected $casts = [
