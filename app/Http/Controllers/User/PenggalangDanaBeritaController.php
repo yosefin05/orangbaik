@@ -113,7 +113,7 @@ class PenggalangDanaBeritaController extends Controller
             'status'      => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
-        return redirect($berita->status === 'draft' ? route('pages.berita.edit', $berita) : route('berita.index'))
+        return redirect($berita->status === 'draft' ? route('penggalang.berita.edit', $berita) : route('berita.index'))
             ->with('success', $berita->status === 'draft' ? 'Draft berita berhasil disimpan.' : 'Berita berhasil ditambahkan.');
     }
 
@@ -165,7 +165,7 @@ class PenggalangDanaBeritaController extends Controller
 
         $beritum->update($data);
 
-        return redirect($beritum->status === 'draft' ? route('pages.berita.edit', $beritum) : route('berita.show', $beritum->custom_slug ?? $beritum->slug))
+        return redirect($beritum->status === 'draft' ? route('penggalang.berita.edit', $beritum) : route('berita.show', $beritum->custom_slug ?? $beritum->slug))
             ->with('success', $beritum->status === 'draft' ? 'Draft berita berhasil diperbarui.' : 'Berita berhasil diperbarui.');
     }
 
