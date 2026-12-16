@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -58,7 +59,7 @@ class BeritaController extends Controller
                 ->file('thumbnail')
                 ->store('berita/thumbnail', 'public');
             if (!$thumbnail) {
-                throw \Illuminate\Validation\\ValidationException::withMessages([
+                ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
@@ -172,7 +173,7 @@ class BeritaController extends Controller
                 $path = 'berita/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    throw \Illuminate\Validation\\ValidationException::withMessages([
+                    ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
