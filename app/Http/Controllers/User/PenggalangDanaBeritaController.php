@@ -87,6 +87,7 @@ class PenggalangDanaBeritaController extends Controller
      */
     public function store(Request $request)
     {
+        $isDraft = $request->input('action') === 'draft';
         $penggalang = $this->getPenggalangDana();
 
         if (!$penggalang) {
@@ -94,20 +95,22 @@ class PenggalangDanaBeritaController extends Controller
         }
 
         $request->validate([
-            'thumbnail' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'judul'     => 'required|max:255',
-            'isi'       => 'required',
+            'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'judul'     => 'required|string|max:255',
+            'isi'       => ($isDraft ? 'nullable' : 'required') . '|string',
             'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug',
         ]);
 
-        $thumbnail = $request->file('thumbnail')->store('berita/thumbnail', 'public');
-        if (!$thumbnail) {
+        $thumbnail = $request->hasFile('thumbnail')
+            ? $request->file('thumbnail')->store('berita/thumbnail', 'public')
+            : null;
+        if ($request->hasFile('thumbnail') && !$thumbnail) {
             throw ValidationException::withMessages([
                 'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
             ]);
         }
 
-        $isi = $this->processImages($request->isi);
+        $isi = $this->processImages($request->input('isi', ''));
 
         $berita = Berita::create([
             'thumbnail'   => $thumbnail,
@@ -143,16 +146,17 @@ class PenggalangDanaBeritaController extends Controller
      */
     public function update(Request $request, Berita $beritum)
     {
+        $isDraft = $request->input('action') === 'draft';
         $this->authorizeBerita($beritum);
 
         $request->validate([
             'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'judul'       => 'required|max:255',
-            'isi'         => 'required',
+            'judul'       => 'required|string|max:255',
+            'isi'         => ($isDraft ? 'nullable' : 'required') . '|string',
             'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
         ]);
 
-        $isi = $this->processImages($request->isi);
+        $isi = $this->processImages($request->input('isi', ''));
 
         $data = [
             'judul'       => $request->judul,
