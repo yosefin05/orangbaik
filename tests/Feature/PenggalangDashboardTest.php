@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Campaign;
+use App\Models\Campaign_Update;
 use App\Models\Donasi;
 use App\Models\Kategori;
 use App\Models\Pembayaran;
@@ -228,6 +229,29 @@ class PenggalangDashboardTest extends TestCase
         $this->assertNull($campaign->target_donasi);
         $this->assertNull($campaign->kategori_id);
         $this->assertSame($penggalang->id, $campaign->penggalang_dana_id);
+    }
+
+    public function test_campaign_update_drafts_are_hidden_from_public_relation_and_listed_for_the_owner(): void
+    {
+        [$user, $penggalang] = $this->penggalang('Yayasan Kabar Draft');
+        $campaign = $this->campaign($penggalang, 'Campaign dengan Draft Kabar');
+
+        $draft = Campaign_Update::create([
+            'judul_update' => 'Kabar Belum Diterbitkan',
+            'isi_update' => null,
+            'campaign_id' => $campaign->id,
+            'user_id' => $user->id,
+            'status' => 'draft',
+        ]);
+
+        $this->assertCount(0, $campaign->fresh()->campaignUpdates);
+
+        $this->actingAs($user)
+            ->get(route('penggalang.dashboard'))
+            ->assertOk()
+            ->assertSee('Draft Kabar Campaign')
+            ->assertSee('Kabar Belum Diterbitkan')
+            ->assertSee(route('campaign.update.edit', [$campaign->slug, $draft->id]));
     }
 
 }
