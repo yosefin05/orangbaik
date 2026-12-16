@@ -150,7 +150,7 @@ class PenggalangDanaBeritaController extends Controller
         $this->authorizeBerita($beritum);
 
         $request->validate([
-            'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'thumbnail'   => [($isDraft || $beritum->thumbnail) ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'judul'       => 'required|string|max:255',
             'isi'         => ($isDraft ? 'nullable' : 'required') . '|string',
             'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
