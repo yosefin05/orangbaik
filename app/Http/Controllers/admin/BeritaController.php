@@ -65,7 +65,7 @@ class BeritaController extends Controller
                 ]);
             }
 
-            $isi = $this->processImages($request->input('isi', ''));
+            $isi = $this->processImages(($request->input('isi') ?? ''));
 
             $berita = Berita::create([
                 'thumbnail' => $thumbnail,
@@ -111,7 +111,7 @@ class BeritaController extends Controller
             ]
         );
 
-        $isi = $this->processImages($request->input('isi', ''));
+        $isi = $this->processImages(($request->input('isi') ?? ''));
 
         $data = [
             'judul' => $request->judul,
