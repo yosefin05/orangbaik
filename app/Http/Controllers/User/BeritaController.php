@@ -15,7 +15,11 @@ class BeritaController extends Controller
             ->latest()
             ->paginate(12);
 
-        return view('pages.berita', compact('beritas'));
+        $myDrafts = auth()->check()
+            ? Berita::where('user_id', auth()->id())->where('status', 'draft')->latest()->get()
+            : collect();
+
+        return view('pages.berita', compact('beritas', 'myDrafts'));
     }
     public function show($slug)
     {
