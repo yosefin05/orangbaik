@@ -25,7 +25,7 @@ class FundraiserController extends Controller
             ->orWhere('custom_slug', $slug)
             ->firstOrFail();
 
-        abort_unless($campaign->is_active && $campaign->isApproved(), 404);
+        abort_unless($campaign->publication_status === 'published' && $campaign->is_active && $campaign->isApproved(), 404);
 
         // Satu user hanya boleh memiliki satu record fundraiser per campaign.
         // Jika record lama nonaktif, aktifkan kembali record yang sama agar tidak membuat duplikat.
@@ -176,6 +176,7 @@ class FundraiserController extends Controller
 
         abort_unless(
             $fundraiser?->status === 'active'
+                && $fundraiser->campaign?->publication_status === 'published'
                 && $fundraiser->campaign?->is_active
                 && $fundraiser->campaign?->isApproved(),
             404
