@@ -452,7 +452,7 @@ class DonasiController extends Controller
         $zip = '';
         $centralDirectory = '';
         $offset = 0;
-        $dosTime = (int) (date('G') << 11 | date('i') << 5 | (int) floor(date('s') / 2));
+        $dosTime = ((int) date('G') << 11) | ((int) date('i') << 5) | (int) floor((int) date('s') / 2);
         $dosDate = (int) (((int) date('Y') - 1980) << 9 | (int) date('n') << 5 | (int) date('j'));
 
         foreach ($files as $fileName => $contents) {
@@ -541,5 +541,4 @@ class DonasiController extends Controller
             'Expires' => '0',
         ]);
     }
-}
 }
