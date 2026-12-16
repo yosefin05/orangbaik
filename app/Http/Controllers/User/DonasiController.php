@@ -416,19 +416,27 @@ return response()->json(array_merge([
 
         $request->validate([
             'bukti_transfer' => [
+                // Stop at the first failure so a PHP-level upload error is not
+                // misreported as a corrupt image by the integrity callback.
+                'bail',
                 'required',
                 'file',
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
-                // Header gambar saja lolos 'mimes', jadi pastikan isinya utuh.
-                function (string $attribute, mixed $file, \Closure $fail): void {
-                    if ($file instanceof \Illuminate\Http\UploadedFile && !self::isCompleteImage($file)) {
-                        $fail('Foto tidak terunggah utuh. Pilih ulang fotonya, atau ambil screenshot baru.');
+                function (string $attribute, mixed $file, \\Closure $fail): void {
+                    if (
+                        $file instanceof \\Illuminate\\Http\\UploadedFile
+                        && $file->isValid()
+                        && !self::isCompleteImage($file)
+                    ) {
+                        $fail('File gambar tidak utuh atau rusak. Silakan pilih ulang foto bukti transfer.');
                     }
                 },
             ],
         ], [
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
+            'bukti_transfer.file'     => 'File bukti transfer tidak berhasil diterima server. Periksa koneksi dan coba unggah kembali.',
+            'bukti_transfer.uploaded' => 'Unggahan terputus atau melebihi batas upload server. Silakan coba file yang lebih kecil atau hubungi admin.',
             'bukti_transfer.mimes'    => 'File harus berupa gambar (JPG, PNG, WEBP).',
             'bukti_transfer.max'      => 'Ukuran file maksimal 5MB.',
         ]);
@@ -454,18 +462,29 @@ return response()->json(array_merge([
     /**
      * Cek penanda akhir file untuk menolak gambar yang terpotong.
      */
-    private static function isCompleteImage(\Illuminate\Http\UploadedFile $file): bool
+    private static function isCompleteImage(\\Illuminate\\Http\\UploadedFile $file): bool
     {
-        $data = (string) file_get_contents($file->getRealPath());
+        if (!$file->isValid()) {
+            return false;
+        }
+
+        $realPath = $file->getRealPath();
+        if ($realPath === false) {
+            return false;
+        }
+
+        $data = file_get_contents($realPath);
+        if (!is_string($data) || $data === '') {
+            return false;
+        }
 
         return match (true) {
-            str_starts_with($data, "\x89PNG") => str_contains($data, "IEND\xAE\x42\x60\x82"),
-            str_starts_with($data, "\xFF\xD8") => str_contains($data, "\xFF\xD9"),
+            str_starts_with($data, "\\x89PNG") => str_contains($data, "IEND\\xAE\\x42\\x60\\x82"),
+            str_starts_with($data, "\\xFF\\xD8") => str_contains($data, "\\xFF\\xD9"),
             str_starts_with($data, 'RIFF') => strlen($data) >= 12 && strlen($data) >= unpack('V', substr($data, 4, 4))[1] + 8,
             default => false,
         };
     }
-
     /**
      * Endpoint aman untuk melihat file bukti transfer.
      * Hanya Admin, Pemilik donasi (user_id), atau Guest dengan payment_token valid yang dapat mengakses.
