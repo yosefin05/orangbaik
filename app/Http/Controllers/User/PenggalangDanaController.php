@@ -328,7 +328,7 @@ class PenggalangDanaController extends Controller
             $penggalang->load('campaign');
         } else {
             $penggalang->setRelation('campaign', $penggalang->campaign
-                ->filter(fn ($campaign) => $campaign->is_active && $campaign->isApproved())
+                ->filter(fn ($campaign) => $campaign->publication_status === 'published' && $campaign->is_active && $campaign->isApproved())
                 ->values());
         }
 
