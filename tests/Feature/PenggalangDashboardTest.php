@@ -217,6 +217,7 @@ class PenggalangDashboardTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('success');
         $campaign = Campaign::where('judul', 'Draft Campaign Belum Lengkap')->firstOrFail();
 
         $response->assertRedirect(route('campaign.edit', $campaign));
