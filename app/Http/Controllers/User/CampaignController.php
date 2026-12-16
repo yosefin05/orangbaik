@@ -590,7 +590,7 @@ class CampaignController extends Controller
             'enable_nama_pekurban' => ['sometimes', 'boolean'],
 
             // WEBP SUPPORT
-            'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'thumbnail' => [($isDraft || $campaign->thumbnail) ? 'nullable' : 'required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
 
             'filter' => [$isDraft ? 'nullable' : 'required', 'array', 'min:1', 'max:4'],
             'filter.*' => ['exists:filter,id'],
