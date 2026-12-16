@@ -220,7 +220,7 @@ class CampaignController extends Controller
             // Upload thumbnail
             $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
             if (!$thumbnail) {
-                ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
@@ -932,7 +932,7 @@ class CampaignController extends Controller
                 $path = 'campaign/gambar/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
