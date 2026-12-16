@@ -33,7 +33,7 @@
         {{-- ========================================================== --}}
         {{-- FORM --}}
         {{-- ========================================================== --}}
-        <form action="{{ route('admin.berita.store') }}" method="POST" enctype="multipart/form-data" id="beritaForm">
+        <form action="{{ route('admin.berita.store') }}" method="POST" enctype="multipart/form-data" id="beritaForm" novalidate>
 
             @csrf
 
@@ -92,8 +92,7 @@
                             <span class="upload-hint">atau seret gambar ke sini</span>
                         </div>
 
-                        <input type="file" id="thumbnail" name="thumbnail" class="upload-input-hidden" accept="image/*"
-                            required />
+                        <input type="file" id="thumbnail" name="thumbnail" class="upload-input-hidden" accept="image/*" />
                     </div>
 
                     @error('thumbnail')
@@ -120,7 +119,8 @@
             <div class="form-footer">
                 <div class="form-actions">
 
-                    <button type="submit" class="btn-primary">
+                    <button type="submit" name="action" value="draft" class="btn-secondary">Simpan Draft</button>
+                    <button type="submit" name="action" value="publish" class="btn-primary">
                         <i class="bi bi-save"></i>
                         <span>Simpan Berita</span>
                     </button>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Legalitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class LegalitasController extends Controller
 {
@@ -32,6 +33,11 @@ class LegalitasController extends Controller
         ]);
 
         $filePath = $request->file('file')->store('legalitas', 'public');
+        if (!$filePath) {
+            throw ValidationException::withMessages([
+                'file' => 'File gagal diunggah. Silakan coba lagi.',
+            ]);
+        }
 
         Legalitas::create([
             'judul'           => $request->judul,
@@ -70,14 +76,23 @@ class LegalitasController extends Controller
             'is_active'       => $request->boolean('is_active', true),
         ];
 
+        $oldFile = null;
         if ($request->hasFile('file')) {
-            if ($legalita->file_path && Storage::disk('public')->exists($legalita->file_path)) {
-                Storage::disk('public')->delete($legalita->file_path);
+            $newFile = $request->file('file')->store('legalitas', 'public');
+            if (!$newFile) {
+                throw ValidationException::withMessages([
+                    'file' => 'File baru gagal diunggah. File lama tetap dipertahankan.',
+                ]);
             }
-            $data['file_path'] = $request->file('file')->store('legalitas', 'public');
+            $oldFile = $legalita->file_path;
+            $data['file_path'] = $newFile;
         }
 
         $legalita->update($data);
+
+        if ($oldFile) {
+            Storage::disk('public')->delete($oldFile);
+        }
 
         return redirect()->route('admin.legalitas.index')
             ->with('success', 'Data legalitas berhasil diperbarui.');

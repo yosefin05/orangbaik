@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Campaign;
+use App\Models\Campaign_Update;
 use App\Models\Donasi;
 use App\Models\Kategori;
 use App\Models\Pembayaran;
@@ -189,4 +190,68 @@ class PenggalangDashboardTest extends TestCase
             ->assertSee('assets/logo-biru.png', false)
             ->assertDontSee('favicon.ico', false);
     }
+    public function test_campaign_drafts_are_private_and_remain_editable_from_the_owner_dashboard(): void
+    {
+        [$user, $penggalang] = $this->penggalang('Yayasan Draft');
+        $draft = $this->campaign($penggalang, 'Campaign Draft Pribadi');
+        $draft->update([
+            'publication_status' => 'draft',
+            'is_active' => false,
+        ]);
+
+        $this->get(route('campaign.show', $draft->slug))->assertNotFound();
+
+        $this->actingAs($user)
+            ->get(route('penggalang.dashboard'))
+            ->assertOk()
+            ->assertSee('Campaign Draft Pribadi')
+            ->assertSee('Lanjutkan Draft');
+    }
+
+    public function test_campaign_can_be_saved_as_a_partial_draft_without_publish_fields(): void
+    {
+        [$user, $penggalang] = $this->penggalang('Yayasan Partial Draft');
+
+        $response = $this->actingAs($user)->post(route('campaign.store'), [
+            'action' => 'draft',
+            'judul' => 'Draft Campaign Belum Lengkap',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('success');
+        $campaign = Campaign::where('judul', 'Draft Campaign Belum Lengkap')->firstOrFail();
+
+        $response->assertRedirect(route('campaign.edit', $campaign));
+        $this->assertSame('draft', $campaign->publication_status);
+        $this->assertFalse($campaign->is_active);
+        $this->assertNull($campaign->thumbnail);
+        $this->assertNull($campaign->tanggal_mulai);
+        $this->assertNull($campaign->target_donasi);
+        $this->assertNull($campaign->kategori_id);
+        $this->assertSame($penggalang->id, $campaign->penggalang_dana_id);
+    }
+
+    public function test_campaign_update_drafts_are_hidden_from_public_relation_and_listed_for_the_owner(): void
+    {
+        [$user, $penggalang] = $this->penggalang('Yayasan Kabar Draft');
+        $campaign = $this->campaign($penggalang, 'Campaign dengan Draft Kabar');
+
+        $draft = Campaign_Update::create([
+            'judul_update' => 'Kabar Belum Diterbitkan',
+            'isi_update' => null,
+            'campaign_id' => $campaign->id,
+            'user_id' => $user->id,
+            'status' => 'draft',
+        ]);
+
+        $this->assertCount(0, $campaign->fresh()->campaignUpdates);
+
+        $this->actingAs($user)
+            ->get(route('penggalang.dashboard'))
+            ->assertOk()
+            ->assertSee('Draft Kabar Campaign')
+            ->assertSee('Kabar Belum Diterbitkan')
+            ->assertSee(route('campaign.update.edit', [$campaign->slug, $draft->id]));
+    }
+
 }

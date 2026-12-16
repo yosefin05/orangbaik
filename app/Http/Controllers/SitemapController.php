@@ -21,6 +21,7 @@ class SitemapController extends Controller
         ];
 
         $campaigns = Campaign::query()
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             // Keep sitemap eligibility aligned with CampaignController::show().
             // A campaign must be active and pass the same public approval gate
@@ -39,6 +40,7 @@ class SitemapController extends Controller
             ]);
 
         $news = Berita::query()
+            ->where('status', 'published')
             ->latest()
             ->get(['slug', 'custom_slug', 'updated_at'])
             ->map(fn (Berita $berita) => [

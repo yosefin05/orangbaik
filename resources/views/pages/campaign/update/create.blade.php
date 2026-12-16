@@ -110,9 +110,12 @@
                     </div>
 
                     {{-- Submit Action --}}
-                    <button type="submit" class="btn-primary-action" id="submitBtn">
-                        <i class="bi bi-send-fill"></i> Kirim Update Kabar
-                    </button>
+                    <div class="update-form-actions">
+                        <button type="submit" name="action" value="draft" class="btn-secondary-action">Simpan Draft</button>
+                        <button type="submit" name="action" value="publish" class="btn-primary-action" id="submitBtn">
+                            <i class="bi bi-send-fill"></i> Kirim Update Kabar
+                        </button>
+                    </div>
                 </aside>
             </form>
 

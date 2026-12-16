@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class PenggalangDanaController extends Controller
 {
@@ -93,10 +95,16 @@ class PenggalangDanaController extends Controller
             $thumbnail = $request->hasFile('thumbnail')
                 ? $request->file('thumbnail')->store('penggalang_dana/thumbnail', 'public')
                 : null;
+            if ($request->hasFile('thumbnail') && !$thumbnail) {
+                throw new RuntimeException('Thumbnail penggalang gagal disimpan.');
+            }
 
             $fotoProfil = $request->hasFile('foto_profil')
                 ? $request->file('foto_profil')->store('penggalang_dana/profil', 'public')
                 : null;
+            if ($request->hasFile('foto_profil') && !$fotoProfil) {
+                throw new RuntimeException('Foto profil penggalang gagal disimpan.');
+            }
 
             $penggalangDana = Penggalang_Dana::create([
                 'user_id'          => auth()->id(),
@@ -131,6 +139,9 @@ class PenggalangDanaController extends Controller
                 if ($request->hasFile("dokumen_files.{$index}")) {
                     $uploadedFile = $request->file("dokumen_files.{$index}");
                     $filePath = $uploadedFile->store("dokumen_penggalang/{$penggalangDana->id}", 'private');
+                    if (!$filePath) {
+                        throw new RuntimeException('Dokumen verifikasi gagal disimpan.');
+                    }
                     $disk = 'private';
                 }
 
@@ -151,6 +162,9 @@ class PenggalangDanaController extends Controller
                 ->route('profile.user')
                 ->with('success', 'Pengajuan penggalang dana berhasil dikirim. Tim admin akan memverifikasi dalam 1-3 hari kerja.');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Fundraiser organization submission failed.', [
@@ -204,6 +218,9 @@ class PenggalangDanaController extends Controller
             $fotoProfil = $request->hasFile('foto_profil')
                 ? $request->file('foto_profil')->store('penggalang_dana/profil', 'public')
                 : null;
+            if ($request->hasFile('foto_profil') && !$fotoProfil) {
+                throw new RuntimeException('Foto profil penggalang gagal disimpan.');
+            }
 
             $penggalangDana = Penggalang_Dana::create([
                 'user_id'          => auth()->id(),
@@ -238,6 +255,9 @@ class PenggalangDanaController extends Controller
                 if ($request->hasFile("dokumen_files.{$i}")) {
                     $uploadedFile = $request->file("dokumen_files.{$i}");
                     $filePath = $uploadedFile->store("dokumen_penggalang/{$penggalangDana->id}", 'private');
+                    if (!$filePath) {
+                        throw new RuntimeException('Dokumen identitas gagal disimpan.');
+                    }
                     $disk = 'private';
                 }
 
@@ -258,6 +278,9 @@ class PenggalangDanaController extends Controller
                 ->route('profile.user')
                 ->with('success', 'Pengajuan berhasil dikirim. Tim admin akan memverifikasi dalam 1-3 hari kerja.');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Fundraiser individual submission failed.', [
@@ -305,7 +328,7 @@ class PenggalangDanaController extends Controller
             $penggalang->load('campaign');
         } else {
             $penggalang->setRelation('campaign', $penggalang->campaign
-                ->filter(fn ($campaign) => $campaign->is_active && $campaign->isApproved())
+                ->filter(fn ($campaign) => $campaign->publication_status === 'published' && $campaign->is_active && $campaign->isApproved())
                 ->values());
         }
 
@@ -406,17 +429,21 @@ class PenggalangDanaController extends Controller
                 && (string) $validated[$field] !== (string) $penggalang->{$field});
 
         // Upload foto profil
+        $oldFotoProfil = null;
+        $oldThumbnail = null;
         if ($request->boolean('remove_foto_profil') && !$request->hasFile('foto_profil')) {
             if ($penggalang->foto_profil && Storage::disk('public')->exists($penggalang->foto_profil)) {
                 Storage::disk('public')->delete($penggalang->foto_profil);
             }
             $validated['foto_profil'] = null;
         } elseif ($request->hasFile('foto_profil')) {
-            $newFotoProfil = $request->file('foto_profil')
-                ->store('penggalang_dana/profil', 'public');
-            if ($penggalang->foto_profil && Storage::disk('public')->exists($penggalang->foto_profil)) {
-                Storage::disk('public')->delete($penggalang->foto_profil);
+            $newFotoProfil = $request->file('foto_profil')->store('penggalang_dana/profil', 'public');
+            if (!$newFotoProfil) {
+                throw ValidationException::withMessages([
+                    'foto_profil' => 'Foto profil baru gagal diunggah. Foto lama tetap dipertahankan.',
+                ]);
             }
+            $oldFotoProfil = $penggalang->foto_profil;
             $validated['foto_profil'] = $newFotoProfil;
         }
 
@@ -427,11 +454,13 @@ class PenggalangDanaController extends Controller
             }
             $validated['thumbnail'] = null;
         } elseif ($request->hasFile('thumbnail')) {
-            $newThumbnail = $request->file('thumbnail')
-                ->store('penggalang_dana/thumbnail', 'public');
-            if ($penggalang->thumbnail && Storage::disk('public')->exists($penggalang->thumbnail)) {
-                Storage::disk('public')->delete($penggalang->thumbnail);
+            $newThumbnail = $request->file('thumbnail')->store('penggalang_dana/thumbnail', 'public');
+            if (!$newThumbnail) {
+                throw ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
+                ]);
             }
+            $oldThumbnail = $penggalang->thumbnail;
             $validated['thumbnail'] = $newThumbnail;
         }
 
@@ -484,6 +513,11 @@ class PenggalangDanaController extends Controller
                 if ($request->hasFile("dokumen_files.{$i}")) {
                     $newPath = $request->file("dokumen_files.{$i}")
                         ->store("dokumen_penggalang/{$penggalang->id}", 'private');
+                    if (!$newPath) {
+                        throw ValidationException::withMessages([
+                            "dokumen_files.{$i}" => 'Dokumen gagal diunggah. File lama tetap dipertahankan.',
+                        ]);
+                    }
                 } else {
                     $candidateUrl = trim((string) $request->input("file_dokumen.{$i}"));
 
@@ -559,6 +593,12 @@ class PenggalangDanaController extends Controller
         }
 
         $penggalang->update($validated);
+
+        foreach ([$oldFotoProfil, $oldThumbnail] as $oldPublicFile) {
+            if ($oldPublicFile) {
+                Storage::disk('public')->delete($oldPublicFile);
+            }
+        }
 
         foreach ($documentsToDelete as [$oldDisk, $oldPath]) {
             Storage::disk($oldDisk)->delete($oldPath);

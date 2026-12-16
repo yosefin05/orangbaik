@@ -36,10 +36,12 @@ class Campaign extends Model
         'custom_slug',
         'is_featured_hero',
         'hero_sort_order',
+        'publication_status',
     ];
 
     protected $casts = [
         'verified_at' => 'datetime',
+        'is_active' => 'boolean',
         'approved_at' => 'datetime',
         'tanggal_mulai' => 'datetime',
         'tanggal_berakhir' => 'datetime',
@@ -84,7 +86,7 @@ class Campaign extends Model
 
     public function campaignUpdates()
     {
-        return $this->hasMany(Campaign_Update::class)->latest();
+        return $this->hasMany(Campaign_Update::class)->where('status', 'published')->latest();
     }
 
     public function campaignFundraisers()
@@ -159,7 +161,7 @@ class Campaign extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('publication_status', 'published')->where('is_active', true);
     }
 
     public function scopeApproved($query)
@@ -231,7 +233,9 @@ class Campaign extends Model
 
     public function updateActiveStatus(): void
     {
-        $this->is_active = $this->isTimeActive() && $this->isApproved();
+        $this->is_active = $this->publication_status === 'published'
+            && $this->isTimeActive()
+            && $this->isApproved();
         $this->save();
     }
 
@@ -343,7 +347,8 @@ class Campaign extends Model
 
     public function isDonatable(): bool
     {
-        return $this->is_active
+        return $this->publication_status === 'published'
+            && $this->is_active
             && $this->isApproved()
             && $this->isTimeActive()
             && $this->target_donasi > 0;

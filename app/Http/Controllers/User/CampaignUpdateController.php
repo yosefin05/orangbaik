@@ -7,6 +7,7 @@ use App\Models\Campaign;
 use App\Models\Campaign_Update;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -19,7 +20,9 @@ class CampaignUpdateController extends Controller
      */
     private function authorizedCampaign(string $slug): Campaign
     {
-        $campaign = Campaign::where('slug', $slug)->firstOrFail();
+        $campaign = Campaign::where('slug', $slug)
+            ->orWhere('custom_slug', $slug)
+            ->firstOrFail();
 
         if (auth()->user()->isAdmin()) {
             return $campaign;
@@ -42,26 +45,29 @@ class CampaignUpdateController extends Controller
 
     public function store(Request $request, $slug)
     {
+        $isDraft = $request->input('action') === 'draft';
         $campaign = $this->authorizedCampaign($slug);
 
         $request->validate([
             'judul_update' => 'required|string|max:255',
-            'isi_update' => 'required|string',
+            'isi_update' => ($isDraft ? 'nullable' : 'required') . '|string',
         ]);
 
         // Simpan update
-        $isiUpdate = $this->processImages($request->isi_update);
+        $isiUpdate = $this->processImages(($request->input('isi_update') ?? ''));
 
         $update = Campaign_Update::create([
             'campaign_id' => $campaign->id,
             'user_id' => Auth::id(),
             'judul_update' => $request->judul_update,
             'isi_update' => RichText::clean($isiUpdate),
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
         return redirect()
-            ->route('campaign.show', $campaign->slug)
-            ->with('success', 'Update berhasil ditambahkan!');
+            ->route($update->status === 'draft' ? 'campaign.update.edit' : 'campaign.show',
+                $update->status === 'draft' ? [$campaign->slug, $update->id] : $campaign->slug)
+            ->with('success', $update->status === 'draft' ? 'Draft update berhasil disimpan.' : 'Update berhasil ditambahkan!');
     }
 
     /**
@@ -88,6 +94,7 @@ class CampaignUpdateController extends Controller
      */
     public function update(Request $request, $slug, $id)
     {
+        $isDraft = $request->input('action') === 'draft';
         $campaign = $this->authorizedCampaign($slug);
 
         $query = Campaign_Update::where('campaign_id', $campaign->id)
@@ -101,20 +108,22 @@ class CampaignUpdateController extends Controller
 
         $request->validate([
             'judul_update' => 'required|string|max:255',
-            'isi_update' => 'required|string',
+            'isi_update' => ($isDraft ? 'nullable' : 'required') . '|string',
         ]);
 
         // Update data
-        $isiUpdate = $this->processImages($request->isi_update);
+        $isiUpdate = $this->processImages(($request->input('isi_update') ?? ''));
 
         $update->update([
             'judul_update' => $request->judul_update,
             'isi_update' => RichText::clean($isiUpdate),
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
         return redirect()
-            ->route('campaign.show', $campaign->slug)
-            ->with('success', 'Update berhasil diperbarui!');
+            ->route($update->status === 'draft' ? 'campaign.update.edit' : 'campaign.show',
+                $update->status === 'draft' ? [$campaign->slug, $update->id] : $campaign->slug)
+            ->with('success', $update->status === 'draft' ? 'Draft update berhasil diperbarui.' : 'Update berhasil diperbarui!');
     }
 
 
@@ -139,14 +148,18 @@ class CampaignUpdateController extends Controller
             $imageData = base64_decode($base64, true);
 
             if ($imageData === false) {
-                return $matches[0];
+                throw ValidationException::withMessages([
+                    'content' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                ]);
             }
 
             // Pastikan data benar-benar gambar
             $imageInfo = @getimagesizefromstring($imageData);
 
             if ($imageInfo === false) {
-                return $matches[0];
+                throw ValidationException::withMessages([
+                    'content' => 'Data gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                ]);
             }
 
             // Pastikan MIME sesuai dengan format yang diizinkan
@@ -170,7 +183,11 @@ class CampaignUpdateController extends Controller
             // Simpan ke storage/app/public/campaign-updates
             $path = 'campaign-updates/' . $filename;
 
-            Storage::disk('public')->put($path, $imageData);
+            if (!Storage::disk('public')->put($path, $imageData)) {
+                throw ValidationException::withMessages([
+                    'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                ]);
+            }
 
             // URL yang disimpan ke database
             $url = '/storage/' . ltrim($path, '/');

@@ -35,7 +35,7 @@
         @endif
 
         <form action="{{ route('admin.berita.update', $berita) }}" method="POST" enctype="multipart/form-data"
-            id="beritaForm">
+            id="beritaForm" novalidate>
 
             @csrf
             @method('PUT')
@@ -151,7 +151,8 @@
             <div class="form-footer">
                 <div class="form-actions">
 
-                    <button type="submit" class="btn-primary">
+                    <button type="submit" name="action" value="draft" class="btn-secondary">Simpan Draft</button>
+                    <button type="submit" name="action" value="publish" class="btn-primary">
                         <i class="bi bi-save"></i>
                         <span>Simpan Perubahan</span>
                     </button>

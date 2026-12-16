@@ -24,6 +24,7 @@
                         <th>Slug</th>
                         <th>Isi</th>
                         <th>Penulis</th>
+                        <th>Status</th>
                         <th>Tanggal</th>
                         <th>Aksi</th>
                     </tr>
@@ -60,6 +61,11 @@
                             <td>
                                 {{ $item->user->name ?? 'User tidak ditemukan' }}
                             </td>
+                            <td>
+                                <span class="badge {{ $item->status === 'draft' ? 'badge-yellow' : 'badge-green' }}">
+                                    {{ $item->status === 'draft' ? 'Draft' : 'Terbit' }}
+                                </span>
+                            </td>
                             <td class="text-muted-strong">
                                 {{ $item->created_at->format('d M Y') }}
                             </td>
@@ -87,7 +93,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="empty-state text-center py-4">
+                            <td colspan="8" class="empty-state text-center py-4">
                                 <div class="empty-state-content">
                                     <i class="bi bi-newspaper text-muted" style="font-size: 2rem;"></i>
                                     <p class="mt-2 text-muted fw-semibold">Belum ada data berita yang ditemukan.</p>

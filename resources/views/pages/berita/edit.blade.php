@@ -128,9 +128,12 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary-action">
-                        <i class="bi bi-save-fill"></i> Simpan Perubahan
-                    </button>
+                    <div class="update-form-actions">
+                        <button type="submit" name="action" value="draft" class="btn-secondary-action">Simpan Draft</button>
+                        <button type="submit" name="action" value="publish" class="btn-primary-action">
+                            <i class="bi bi-save-fill"></i> Simpan Perubahan
+                        </button>
+                    </div>
 
                     <a href="{{ route('berita.show', $berita->custom_slug ?? $berita->slug) }}"
                         style="display:flex; align-items:center; justify-content:center; gap:6px; padding: 12px; border-radius: 12px; background: #eef2f7; color: var(--text); text-align:center; margin-top: 8px; font-weight:500; transition:.2s ease;">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -43,22 +44,28 @@ class BeritaController extends Controller
 
     public function store(Request $request)
     {
+        $isDraft = $request->input('action') === 'draft';
         $request->validate(
             [
-                'thumbnail' => 'required|image|max:2048',
-                'judul' => 'required|max:255',
-                'isi' => 'required',
+                'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|max:2048',
+                'judul' => 'required|string|max:255',
+                'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
                 'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug',
             ]
         );
 
         DB::transaction(function () use ($request) {
 
-            $thumbnail = $request
-                ->file('thumbnail')
-                ->store('berita/thumbnail', 'public');
+            $thumbnail = $request->hasFile('thumbnail')
+                ? $request->file('thumbnail')->store('berita/thumbnail', 'public')
+                : null;
+            if ($request->hasFile('thumbnail') && !$thumbnail) {
+                throw ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
+                ]);
+            }
 
-            $isi = $this->processImages($request->isi);
+            $isi = $this->processImages(($request->input('isi') ?? ''));
 
             $berita = Berita::create([
                 'thumbnail' => $thumbnail,
@@ -67,6 +74,7 @@ class BeritaController extends Controller
                 'slug' => Str::slug($request->judul),
                 'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
                 'user_id' => Auth::id(),
+                'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
             ]);
 
         });
@@ -93,39 +101,43 @@ class BeritaController extends Controller
         Request $request,
         Berita $beritum
     ) {
+        $isDraft = $request->input('action') === 'draft';
         $request->validate(
             [
-                'thumbnail' => 'nullable|image|max:2048',
+                'thumbnail' => [($isDraft || $beritum->thumbnail) ? 'nullable' : 'required', 'image', 'max:2048'],
                 'judul' => 'required|max:255',
-                'isi' => 'required',
+                'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
                 'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
             ]
         );
 
-        $isi = $this->processImages($request->isi);
+        $isi = $this->processImages(($request->input('isi') ?? ''));
 
         $data = [
             'judul' => $request->judul,
             'isi' => RichText::clean($isi),
             'slug' => Str::slug($request->judul),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
 
+        $oldThumbnail = null;
         if ($request->hasFile('thumbnail')) {
-            if ($beritum->thumbnail) {
-                Storage::disk('public')
-                    ->delete($beritum->thumbnail);
+            $newThumbnail = $request->file('thumbnail')->store('berita/thumbnail', 'public');
+            if (!$newThumbnail) {
+                throw ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
+                ]);
             }
-
-            $data['thumbnail'] = $request
-                ->file('thumbnail')
-                ->store(
-                    'berita/thumbnail',
-                    'public'
-                );
+            $oldThumbnail = $beritum->thumbnail;
+            $data['thumbnail'] = $newThumbnail;
         }
 
         $beritum->update($data);
+
+        if ($oldThumbnail) {
+            Storage::disk('public')->delete($oldThumbnail);
+        }
 
         return redirect()
             ->route('admin.berita.show', $beritum)
@@ -150,13 +162,25 @@ class BeritaController extends Controller
 
                 // Kalau gagal decode, biarkan gambar seperti semula
                 if ($imageData === false) {
-                    return $matches[0];
+                    throw ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                    ]);
                 }
 
                 // Pastikan ekstensi valid
-                if ($extension === 'jpg') {
-                    $extension = 'jpeg';
+                $imageInfo = @getimagesizefromstring($imageData);
+                $allowedMimeTypes = [
+                    'image/jpeg' => 'jpeg',
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                ];
+                $mimeType = $imageInfo['mime'] ?? null;
+                if (!isset($allowedMimeTypes[$mimeType])) {
+                    throw ValidationException::withMessages([
+                        'content' => 'Format gambar di dalam konten tidak didukung.',
+                    ]);
                 }
+                $extension = $allowedMimeTypes[$mimeType];
 
                 // Buat nama file unik
                 $filename = Str::uuid() . '.' . $extension;
@@ -164,7 +188,11 @@ class BeritaController extends Controller
                 // Simpan ke storage/app/public/berita
                 $path = 'berita/' . $filename;
 
-                Storage::disk('public')->put($path, $imageData);
+                if (!Storage::disk('public')->put($path, $imageData)) {
+                    throw ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                    ]);
+                }
 
                 // URL yang akan disimpan di database
                 $url = '/storage/' . ltrim($path, '/');

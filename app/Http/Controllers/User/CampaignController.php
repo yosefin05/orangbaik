@@ -13,6 +13,7 @@ use App\Models\Penggalang_Dana;
 use App\Models\Donasi;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,6 +32,7 @@ class CampaignController extends Controller
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
@@ -150,6 +152,7 @@ class CampaignController extends Controller
      */
     public function store(Request $request)
     {
+        $isDraft = $request->input('action') === 'draft';
         $isAdmin = auth()->user()->isAdmin();
         if ($isAdmin) {
             $request->validate([
@@ -191,17 +194,17 @@ class CampaignController extends Controller
         }
 
         $request->validate([
-            'thumbnail' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|mimes:jpg,jpeg,png,webp|max:2048',
             'judul_campaign' => 'required|string|max:255',
-            'deskripsi_campaign' => 'required|string',
-            'tanggal_mulai' => 'required|date',
-            'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
-            'target_donasi' => 'required|numeric|min:1',
+            'deskripsi_campaign' => ($isDraft ? 'nullable' : 'required') . '|string',
+            'tanggal_mulai' => ($isDraft ? 'nullable' : 'required') . '|date',
+            'tanggal_akhir' => $isDraft ? 'nullable|date' : 'nullable|date|after_or_equal:tanggal_mulai',
+            'target_donasi' => ($isDraft ? 'nullable' : 'required') . '|numeric|min:1',
             'minimal_donasi' => 'nullable|numeric|min:0',
-            'kategori_id' => 'required|exists:kategori,id',
-            'campaign_type' => 'required|in:regular,emergency,sustainable',
+            'kategori_id' => ($isDraft ? 'nullable' : 'required') . '|exists:kategori,id',
+            'campaign_type' => ($isDraft ? 'nullable' : 'required') . '|in:regular,emergency,sustainable',
             'enable_nama_pekurban' => 'sometimes|boolean',
-            'filter' => 'required|array|min:1|max:4',
+            'filter' => ($isDraft ? 'nullable|array|max:4' : 'required|array|min:1|max:4'),
             'filter.*' => 'exists:filter,id',
             'packages' => 'nullable|array',
             'packages.*.title' => 'nullable|string|max:255',
@@ -215,10 +218,19 @@ class CampaignController extends Controller
 
         try {
             // Upload thumbnail
-            $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
+            $thumbnail = $request->hasFile('thumbnail')
+                ? $request->file('thumbnail')->store('campaign/thumbnail', 'public')
+                : null;
+            if ($request->hasFile('thumbnail') && !$thumbnail) {
+                throw ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
+                ]);
+            }
 
             // Campaign tanpa tanggal akhir diperlakukan sebagai sustainable.
-            $campaignType = $request->tanggal_akhir ? $request->campaign_type : 'sustainable';
+            $campaignType = $request->tanggal_akhir && $request->campaign_type
+                ? $request->campaign_type
+                : 'sustainable';
             $approvalStatus = in_array($campaignType, ['emergency', 'sustainable']) ? 'pending' : 'approved';
 
             // Siapkan custom_slug
@@ -228,22 +240,23 @@ class CampaignController extends Controller
             $minimalDonasi = $request->minimal_donasi ?: 5000;
 
 
-            $deskripsiCampaign = $this->processImages($request->deskripsi_campaign);
+            $deskripsiCampaign = $this->processImages(($request->input('deskripsi_campaign') ?? ''));
             // Simpan Campaign
             $campaign = Campaign::create([
                 'thumbnail' => $thumbnail,
                 'judul' => $request->judul_campaign,
                 'slug' => Str::slug($request->judul_campaign) . '-' . time(),
                 'deskripsi' => RichText::clean($deskripsiCampaign),
-                'tanggal_mulai' => $request->tanggal_mulai,
+                'tanggal_mulai' => $request->tanggal_mulai ?: null,
                 'tanggal_berakhir' => $request->tanggal_akhir,
-                'target_donasi' => $request->target_donasi,
+                'target_donasi' => $request->target_donasi ?: null,
                 'minimal_donasi' => $minimalDonasi,
-                'kategori_id' => $request->kategori_id,
+                'kategori_id' => $request->kategori_id ?: null,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
+                'publication_status' => $isDraft ? 'draft' : 'published',
                 'penggalang_dana_id' => $penggalang->id,
-                'is_active' => true,
+                'is_active' => !$isDraft,
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
                 'enable_nama_donatur' => $request->boolean('enable_donatur_name'),
@@ -253,7 +266,7 @@ class CampaignController extends Controller
             ]);
 
             // Simpan Filter
-            foreach ($request->filter as $filter) {
+            foreach (($request->input('filter') ?? []) as $filter) {
                 Campaign_Filter::create([
                     'campaign_id' => $campaign->id,
                     'filter_id' => $filter,
@@ -269,6 +282,11 @@ class CampaignController extends Controller
 
                         if (isset($package['image']) && $package['image'] instanceof \Illuminate\Http\UploadedFile) {
                             $gambar = $package['image']->store('campaign/package', 'public');
+                            if (!$gambar) {
+                                throw ValidationException::withMessages([
+                                    'packages' => 'Gambar package gagal diunggah. Silakan coba lagi.',
+                                ]);
+                            }
                         }
 
                         Campaign_Package::create([
@@ -284,18 +302,26 @@ class CampaignController extends Controller
 
             DB::commit();
 
-            $message = $campaign->approval_status === 'pending'
-                ? 'Campaign berhasil dibuat dan menunggu persetujuan admin untuk tampil di section Darurat/Berkelanjutan'
-                : 'Campaign berhasil dibuat.';
+            $message = $isDraft
+                ? 'Draft campaign berhasil disimpan.'
+                : ($campaign->approval_status === 'pending'
+                    ? 'Campaign berhasil dibuat dan menunggu persetujuan admin untuk tampil di section Darurat/Berkelanjutan'
+                    : 'Campaign berhasil dibuat.');
 
             // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
-            $tampilPublik = $campaign->is_active
+            $tampilPublik = $campaign->publication_status === 'published'
+                && $campaign->is_active
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
 
-            return redirect($tampilPublik ? $campaign->public_url : route('penggalang.dashboard'))
+            return redirect($isDraft
+                ? route('campaign.edit', $campaign)
+                : ($tampilPublik ? $campaign->public_url : route('penggalang.dashboard')))
                 ->with('success', $message);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Campaign creation failed.', [
@@ -367,6 +393,7 @@ class CampaignController extends Controller
             'kategori',
             'filter'
         ])
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             // Direct URLs must enforce the same approval gate as public listings.
             ->where(function ($query) {
@@ -429,6 +456,7 @@ class CampaignController extends Controller
         // 4. CAMPAIGN LAIN UNTUK SIDEBAR (TANPA YANG SEDANG DILIHAT)
         // ============================================================
         $campaignLain = Campaign::with(['penggalangDana'])
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('id', '!=', $campaign->id)
             ->where('tanggal_mulai', '<=', now())
@@ -515,6 +543,7 @@ class CampaignController extends Controller
 
     public function update(Request $request, Campaign $campaign)
     {
+        $isDraft = $request->input('action') === 'draft';
         $penggalang = auth()->user()->penggalangDana;
         $isOwner = $penggalang && (int) $campaign->penggalang_dana_id === (int) $penggalang->id;
         $isAdmin = auth()->user()->isAdmin();
@@ -549,19 +578,21 @@ class CampaignController extends Controller
         // ============================================================
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
-            'deskripsi' => 'required|string',
-            'tanggal_mulai' => 'required|date',
-            'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'target_donasi' => ['required', 'numeric', 'min:1'],
+            'deskripsi' => ($isDraft ? 'nullable' : 'required') . '|string',
+            'tanggal_mulai' => ($isDraft ? 'nullable' : 'required') . '|date',
+            'tanggal_berakhir' => $isDraft
+                ? ['nullable', 'date']
+                : ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'target_donasi' => [($isDraft ? 'nullable' : 'required'), 'numeric', 'min:1'],
             'minimal_donasi' => ['nullable', 'numeric', 'min:0'],
-            'kategori_id' => ['required', 'exists:kategori,id'],
-            'campaign_type' => ['required', 'in:regular,emergency,sustainable'],
+            'kategori_id' => [($isDraft ? 'nullable' : 'required'), 'exists:kategori,id'],
+            'campaign_type' => [($isDraft ? 'nullable' : 'required'), 'in:regular,emergency,sustainable'],
             'enable_nama_pekurban' => ['sometimes', 'boolean'],
 
             // WEBP SUPPORT
-            'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'thumbnail' => [($isDraft || $campaign->thumbnail) ? 'nullable' : 'required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
 
-            'filter' => ['required', 'array', 'min:1', 'max:4'],
+            'filter' => [$isDraft ? 'nullable' : 'required', 'array', 'min:1', 'max:4'],
             'filter.*' => ['exists:filter,id'],
 
             'packages' => ['nullable', 'array'],
@@ -597,7 +628,7 @@ class CampaignController extends Controller
             // ========================================================
             // DETERMINE CAMPAIGN TYPE
             // ========================================================
-            $campaignType = $request->tanggal_berakhir
+            $campaignType = $request->tanggal_berakhir && $request->campaign_type
                 ? $request->campaign_type
                 : 'sustainable';
 
@@ -628,20 +659,23 @@ class CampaignController extends Controller
             // ========================================================
             $data = [
                 'judul' => $validated['judul'],
-                'deskripsi' => RichText::clean($this->processImages($validated['deskripsi'])),
-                'tanggal_mulai' => $validated['tanggal_mulai'],
+                'deskripsi' => RichText::clean($this->processImages($validated['deskripsi'] ?? '')),
+                'tanggal_mulai' => $validated['tanggal_mulai'] ?? null,
                 'tanggal_berakhir' => $validated['tanggal_berakhir'] ?? null,
-                'target_donasi' => $validated['target_donasi'],
+                'target_donasi' => $validated['target_donasi'] ?? null,
                 'minimal_donasi' => $minimalDonasi,
-                'kategori_id' => $validated['kategori_id'],
+                'kategori_id' => $validated['kategori_id'] ?? null,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
+                'publication_status' => $request->input('action') === 'draft' ? 'draft' : 'published',
                 // Recalculate visibility when extending an expired campaign:
                 // regular campaigns go live immediately when their dates are valid,
                 // while emergency/sustainable campaigns stay hidden until approved.
-                'is_active' => \Carbon\Carbon::parse($validated['tanggal_mulai'])->lte(now())
+                'is_active' => $isDraft ? false : (
+                    \Carbon\Carbon::parse($validated['tanggal_mulai'])->lte(now())
                     && (empty($validated['tanggal_berakhir']) || \Carbon\Carbon::parse($validated['tanggal_berakhir'])->gte(now()))
-                    && ($campaignType === 'regular' || $approvalStatus === 'approved'),
+                    && ($campaignType === 'regular' || $approvalStatus === 'approved')
+                ),
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
                 'enable_nama_donatur' => $request->boolean('enable_nama_donatur') || $request->boolean('enable_donatur_name'),
@@ -662,6 +696,11 @@ class CampaignController extends Controller
             // ========================================================
             if ($request->hasFile('thumbnail')) {
                 $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
+                if (!$thumbnail) {
+                    throw ValidationException::withMessages([
+                        'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
+                    ]);
+                }
 
                 if ($oldThumbnail && file_exists(storage_path('app/public/' . $oldThumbnail))) {
                     unlink(storage_path('app/public/' . $oldThumbnail));
@@ -722,6 +761,11 @@ class CampaignController extends Controller
                         && $packageData['image'] instanceof \Illuminate\Http\UploadedFile
                     ) {
                         $imagePath = $packageData['image']->store('campaign/package', 'public');
+                        if (!$imagePath) {
+                            throw ValidationException::withMessages([
+                                'packages' => 'Gambar package gagal diunggah. Gambar sebelumnya tetap dipertahankan.',
+                            ]);
+                        }
                     }
 
                     // =================================================
@@ -844,22 +888,30 @@ class CampaignController extends Controller
             // ========================================================
             $campaign->refresh();
 
-            $message = $campaign->approval_status === 'pending'
-                ? 'Campaign berhasil diupdate dan menunggu persetujuan admin'
-                : 'Campaign berhasil diupdate';
+            $message = $request->input('action') === 'draft'
+                ? 'Draft campaign berhasil diperbarui.'
+                : ($campaign->approval_status === 'pending'
+                    ? 'Campaign berhasil diupdate dan menunggu persetujuan admin'
+                    : 'Campaign berhasil diupdate');
 
             // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
-            $tampilPublik = $campaign->is_active
+            $tampilPublik = $campaign->publication_status === 'published'
+                && $campaign->is_active
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
 
-            $tujuan = $tampilPublik
-                ? $campaign->public_url
-                : ($isOwner ? route('penggalang.dashboard') : route('home'));
+            $tujuan = $request->input('action') === 'draft'
+                ? route('campaign.edit', $campaign)
+                : ($tampilPublik
+                    ? $campaign->public_url
+                    : ($isOwner ? route('penggalang.dashboard') : route('home')));
 
             return redirect($tujuan)
                 ->with('success', $message);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             // ========================================================
             // ROLLBACK
@@ -893,8 +945,24 @@ class CampaignController extends Controller
 
                 // Kalau gagal decode, biarkan gambar seperti semula
                 if ($imageData === false) {
-                    return $matches[0];
+                    throw ValidationException::withMessages([
+                        'deskripsi' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                    ]);
                 }
+
+                $imageInfo = @getimagesizefromstring($imageData);
+                $allowedMimeTypes = [
+                    'image/jpeg' => 'jpeg',
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                ];
+                $mimeType = $imageInfo['mime'] ?? null;
+                if (!isset($allowedMimeTypes[$mimeType])) {
+                    throw ValidationException::withMessages([
+                        'deskripsi' => 'Format gambar di dalam konten tidak didukung.',
+                    ]);
+                }
+                $extension = $allowedMimeTypes[$mimeType];
 
                 // Pastikan ekstensi valid
                 if ($extension === 'jpg') {
@@ -907,7 +975,11 @@ class CampaignController extends Controller
                 // Simpan ke storage/app/public/campaign
                 $path = 'campaign/gambar/' . $filename;
 
-                Storage::disk('public')->put($path, $imageData);
+                if (!Storage::disk('public')->put($path, $imageData)) {
+                    throw ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                    ]);
+                }
 
                 // URL yang akan disimpan di database
                 $url = '/storage/' . ltrim($path, '/');

@@ -16,12 +16,13 @@ class HomeController extends Controller
     {
         $testimoni = Testimoni::inRandomOrder()->take(5)->get();
         $kategori = Kategori::all();
-        $berita = Berita::all();
+        $berita = Berita::where('status', 'published')->get();
 
         $now = Carbon::now();
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
@@ -48,6 +49,7 @@ class HomeController extends Controller
         // Hero campaign dipilih secara eksplisit oleh admin (maksimal 5).
         // Tidak ada fallback kategori agar konten hero selalu sesuai kurasi admin.
         $heroCampaigns = Campaign::with(['penggalangDana', 'donasi.pembayaran'])
+            ->where('publication_status', 'published')
             ->where('is_featured_hero', true)
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)

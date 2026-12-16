@@ -601,6 +601,53 @@ class PaymentChannelTest extends TestCase
         $this->assertEmpty(Storage::disk('private')->allFiles());
     }
 
+    public function test_partial_manual_proof_upload_is_reported_as_upload_failure_not_corrupt_image(): void
+    {
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)
+            ->where('channel_code', 'BSI - NM')
+            ->firstOrFail();
+
+        $donasi = $this->createDonasi();
+        $donasi->update(['user_id' => null]);
+        $token = (string) \Illuminate\Support\Str::uuid();
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $manualChannel->id,
+            'payment_token'      => $token,
+            'order_id'           => 'OB-PARTIAL-UPLOAD-' . $donasi->id,
+            'payment_type'       => 'transfer',
+            'transaction_status' => 'pending',
+        ]);
+
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'orangbaik-upload-');
+        file_put_contents($temporaryPath, 'partial-upload');
+        $partialUpload = new UploadedFile(
+            $temporaryPath,
+            'bukti.jpg',
+            'image/jpeg',
+            UPLOAD_ERR_PARTIAL,
+            false
+        );
+
+        try {
+            $this->post(route('donasi.bayar.upload_bukti', [
+                'pembayaran' => $pembayaran->id,
+                'token' => $token,
+            ]), [
+                'token' => $token,
+                'bukti_transfer' => $partialUpload,
+            ])
+                ->assertRedirect()
+                ->assertSessionHasErrors('bukti_transfer');
+
+            $this->assertNull($pembayaran->fresh()->bukti_transfer);
+        } finally {
+            @unlink($temporaryPath);
+        }
+    }
+
     public function test_admin_manual_review_endpoints_apply_proof_and_terminal_guards(): void
     {
         Storage::fake('private');

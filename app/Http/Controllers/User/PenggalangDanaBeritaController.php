@@ -7,6 +7,7 @@ use App\Models\Berita;
 use App\Models\Campaign;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -86,6 +87,7 @@ class PenggalangDanaBeritaController extends Controller
      */
     public function store(Request $request)
     {
+        $isDraft = $request->input('action') === 'draft';
         $penggalang = $this->getPenggalangDana();
 
         if (!$penggalang) {
@@ -93,27 +95,35 @@ class PenggalangDanaBeritaController extends Controller
         }
 
         $request->validate([
-            'thumbnail' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'judul'     => 'required|max:255',
-            'isi'       => 'required',
+            'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'judul'     => 'required|string|max:255',
+            'isi'       => ($isDraft ? 'nullable' : 'required') . '|string',
             'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug',
         ]);
 
-        $thumbnail = $request->file('thumbnail')->store('berita/thumbnail', 'public');
+        $thumbnail = $request->hasFile('thumbnail')
+            ? $request->file('thumbnail')->store('berita/thumbnail', 'public')
+            : null;
+        if ($request->hasFile('thumbnail') && !$thumbnail) {
+            throw ValidationException::withMessages([
+                'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
+            ]);
+        }
 
-        $isi = $this->processImages($request->isi);
+        $isi = $this->processImages(($request->input('isi') ?? ''));
 
-        Berita::create([
+        $berita = Berita::create([
             'thumbnail'   => $thumbnail,
             'judul'       => $request->judul,
             'isi'         => RichText::clean($isi),
             'slug'        => Str::slug($request->judul),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
             'user_id'     => Auth::id(),
+            'status'      => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
-        return redirect()->route('berita.index')
-            ->with('success', 'Berita berhasil ditambahkan.');
+        return redirect($berita->status === 'draft' ? route('penggalang.berita.edit', $berita) : route('berita.index'))
+            ->with('success', $berita->status === 'draft' ? 'Draft berita berhasil disimpan.' : 'Berita berhasil ditambahkan.');
     }
 
     /**
@@ -136,35 +146,46 @@ class PenggalangDanaBeritaController extends Controller
      */
     public function update(Request $request, Berita $beritum)
     {
+        $isDraft = $request->input('action') === 'draft';
         $this->authorizeBerita($beritum);
 
         $request->validate([
-            'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'judul'       => 'required|max:255',
-            'isi'         => 'required',
+            'thumbnail'   => [($isDraft || $beritum->thumbnail) ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'judul'       => 'required|string|max:255',
+            'isi'         => ($isDraft ? 'nullable' : 'required') . '|string',
             'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
         ]);
 
-        $isi = $this->processImages($request->isi);
+        $isi = $this->processImages(($request->input('isi') ?? ''));
 
         $data = [
             'judul'       => $request->judul,
             'isi'         => RichText::clean($isi),
             'slug'        => Str::slug($request->judul),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
+            'status'      => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
 
+        $oldThumbnail = null;
         if ($request->hasFile('thumbnail')) {
-            if ($beritum->thumbnail) {
-                Storage::disk('public')->delete($beritum->thumbnail);
+            $newThumbnail = $request->file('thumbnail')->store('berita/thumbnail', 'public');
+            if (!$newThumbnail) {
+                throw ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
+                ]);
             }
-            $data['thumbnail'] = $request->file('thumbnail')->store('berita/thumbnail', 'public');
+            $oldThumbnail = $beritum->thumbnail;
+            $data['thumbnail'] = $newThumbnail;
         }
 
         $beritum->update($data);
 
-        return redirect()->route('berita.show', $beritum->custom_slug ?? $beritum->slug)
-            ->with('success', 'Berita berhasil diperbarui.');
+        if ($oldThumbnail) {
+            Storage::disk('public')->delete($oldThumbnail);
+        }
+
+        return redirect($beritum->status === 'draft' ? route('penggalang.berita.edit', $beritum) : route('berita.show', $beritum->custom_slug ?? $beritum->slug))
+            ->with('success', $beritum->status === 'draft' ? 'Draft berita berhasil diperbarui.' : 'Berita berhasil diperbarui.');
     }
 
     /**
@@ -203,12 +224,16 @@ class PenggalangDanaBeritaController extends Controller
 
                 $imageData = base64_decode($base64, true);
                 if ($imageData === false) {
-                    return $matches[0];
+                    throw ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                    ]);
                 }
 
                 $imageInfo = @getimagesizefromstring($imageData);
                 if ($imageInfo === false) {
-                    return $matches[0];
+                    throw ValidationException::withMessages([
+                        'content' => 'Data gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                    ]);
                 }
 
                 $allowedMimeTypes = [
@@ -226,7 +251,11 @@ class PenggalangDanaBeritaController extends Controller
                 $filename = Str::uuid() . '.' . $extension;
                 $path = 'berita/' . $filename;
 
-                Storage::disk('public')->put($path, $imageData);
+                if (!Storage::disk('public')->put($path, $imageData)) {
+                    throw ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                    ]);
+                }
 
                 $url = '/storage/' . ltrim($path, '/');
 

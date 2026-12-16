@@ -456,9 +456,13 @@
                             </div>
                         </section>
 
-                        <button type="submit" class="campaign-submit-button">
+                        <button type="submit" name="action" value="draft" class="campaign-submit-button campaign-draft-button">
+                            <i class="bi bi-file-earmark"></i>
+                            <span>Simpan Draft</span>
+                        </button>
+                        <button type="submit" name="action" value="publish" class="campaign-submit-button">
                             <i class="bi bi-send-fill"></i>
-                            <span>Simpan Perubahan</span>
+                            <span>Simpan & Publikasikan</span>
                         </button>
 
                     </aside>

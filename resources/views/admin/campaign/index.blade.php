@@ -148,7 +148,13 @@
                         <td>{{ $item->kategori->nama_kategori ?? '-' }}</td>
                         <td>{{ $item->penggalangDana->nama_penggalang ?? '-' }}</td>
                         <td><strong>Rp {{ number_format($item->target_donasi, 0, ',', '.') }}</strong></td>
-                        <td><span class="campaign-status {{ $statusClass }}">{{ $statusText }}</span></td>
+                        <td>
+                            @if ($item->publication_status === 'draft')
+                                <span class="campaign-status inactive">Draft</span>
+                            @else
+                                <span class="campaign-status {{ $statusClass }}">{{ $statusText }}</span>
+                            @endif
+                        </td>
                         <td><span class="campaign-type">{{ $typeLabel }}</span></td>
                         <td><span class="badge badge-blue">{{ $item->campaignUpdates->count() }} update</span></td>
                         <td>

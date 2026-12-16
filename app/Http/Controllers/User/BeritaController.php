@@ -11,10 +11,15 @@ class BeritaController extends Controller
     public function index()
     {
         $beritas = Berita::with(['user'])
+            ->where('status', 'published')
             ->latest()
             ->paginate(12);
 
-        return view('pages.berita', compact('beritas'));
+        $myDrafts = auth()->check()
+            ? Berita::where('user_id', auth()->id())->where('status', 'draft')->latest()->get()
+            : collect();
+
+        return view('pages.berita', compact('beritas', 'myDrafts'));
     }
     public function show($slug)
     {
@@ -25,9 +30,11 @@ class BeritaController extends Controller
             $query->where('slug', $slug)
                 ->orWhere('custom_slug', $slug);
         })
+            ->where('status', 'published')
             ->firstOrFail();
 
-        $relatedNews = Berita::where('id', '!=', $berita->id)
+        $relatedNews = Berita::where('status', 'published')
+            ->where('id', '!=', $berita->id)
             ->latest()
             ->take(8)
             ->get();
