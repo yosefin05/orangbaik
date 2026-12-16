@@ -522,28 +522,27 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log("🔗 Attaching submit handler to form");
 
         form.addEventListener("submit", function (e) {
-            console.log("🚀 Form submit triggered!");
+            const submitter = e.submitter || document.activeElement;
+            const isDraftSave = submitter?.name === "action" && submitter?.value === "draft";
 
-            const oldErrors = document.getElementById("validationErrors");
-            if (oldErrors) oldErrors.remove();
-
-            if (!validateForm()) {
-                console.log("⛔ Validation failed, preventing submit");
+            if (!isDraftSave && !validateForm()) {
                 e.preventDefault();
                 e.stopPropagation();
                 return false;
             }
 
-            console.log("✅ Validation passed, submitting...");
+            const errorContainer = document.getElementById("validationErrors");
+            if (errorContainer) errorContainer.remove();
 
-            if (publishBtn) {
-                publishBtn.disabled = true;
-                publishBtn.classList.add("btn-loading");
-                publishBtn.innerHTML = '<i class="bi bi-hourglass-split"></i><span>Menyimpan...</span>';
+            if (submitter && submitter.tagName === "BUTTON") {
+                submitter.disabled = true;
+                submitter.classList.add("btn-loading");
+                submitter.dataset.originalLabel = submitter.innerHTML;
+                submitter.innerHTML = '<i class="bi bi-hourglass-split"></i><span>Menyimpan...</span>';
             }
 
             return true;
-        });
+        });;
     } else {
         console.error("❌ Form not found!");
     }
