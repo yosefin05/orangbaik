@@ -241,6 +241,15 @@ Route::middleware('auth')->group(function () {
 // ============================================================
 Route::middleware(['auth', 'verified'])->group(function () {
 
+    // Berita yang dikelola penggalang dana
+    Route::prefix('penggalang/berita')->name('penggalang.berita.')->group(function () {
+        Route::get('/create', [\\App\\Http\\Controllers\\User\\PenggalangDanaBeritaController::class, 'create'])->name('create');
+        Route::post('/', [\\App\\Http\\Controllers\\User\\PenggalangDanaBeritaController::class, 'store'])->name('store');
+        Route::get('/{beritum}/edit', [\\App\\Http\\Controllers\\User\\PenggalangDanaBeritaController::class, 'edit'])->name('edit');
+        Route::put('/{beritum}', [\\App\\Http\\Controllers\\User\\PenggalangDanaBeritaController::class, 'update'])->name('update');
+        Route::delete('/{beritum}', [\\App\\Http\\Controllers\\User\\PenggalangDanaBeritaController::class, 'destroy'])->name('destroy');
+    });
+
     // Campaign Management
     Route::get('/campaign/create', [CampaignController::class, 'create'])->name('campaign.create');
     Route::post('/campaign', [CampaignController::class, 'store'])->name('campaign.store');
