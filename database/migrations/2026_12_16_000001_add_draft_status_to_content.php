@@ -10,10 +10,13 @@ return new class extends Migration
     {
         Schema::table('berita', function (Blueprint $table) {
             $table->string('status', 20)->default('published')->index();
+            $table->string('thumbnail')->nullable()->change();
+            $table->text('isi')->nullable()->change();
         });
 
         Schema::table('campaign_update', function (Blueprint $table) {
             $table->string('status', 20)->default('published')->index();
+            $table->text('isi_update')->nullable()->change();
         });
 
         Schema::table('campaign', function (Blueprint $table) {
@@ -28,6 +31,19 @@ return new class extends Migration
 
     public function down(): void
     {
+        Schema::table('campaign_update', function (Blueprint $table) {
+            $table->text('isi_update')->nullable(false)->change();
+            $table->dropIndex(['status']);
+            $table->dropColumn('status');
+        });
+
+        Schema::table('berita', function (Blueprint $table) {
+            $table->string('thumbnail')->nullable(false)->change();
+            $table->text('isi')->nullable(false)->change();
+            $table->dropIndex(['status']);
+            $table->dropColumn('status');
+        });
+
         Schema::table('campaign', function (Blueprint $table) {
             $table->dropIndex(['status']);
             $table->dropColumn('status');
@@ -38,14 +54,5 @@ return new class extends Migration
             $table->foreignId('kategori_id')->nullable(false)->change();
         });
 
-        Schema::table('campaign_update', function (Blueprint $table) {
-            $table->dropIndex(['status']);
-            $table->dropColumn('status');
-        });
-
-        Schema::table('berita', function (Blueprint $table) {
-            $table->dropIndex(['status']);
-            $table->dropColumn('status');
-        });
     }
 };
