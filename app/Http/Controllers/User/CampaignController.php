@@ -150,6 +150,7 @@ class CampaignController extends Controller
      */
     public function store(Request $request)
     {
+        $isDraft = $request->input('action') === 'draft';
         $isAdmin = auth()->user()->isAdmin();
         if ($isAdmin) {
             $request->validate([
@@ -242,8 +243,9 @@ class CampaignController extends Controller
                 'kategori_id' => $request->kategori_id,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
+                'status' => $isDraft ? 'draft' : 'published',
                 'penggalang_dana_id' => $penggalang->id,
-                'is_active' => true,
+                'is_active' => !$isDraft,
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
                 'enable_nama_donatur' => $request->boolean('enable_donatur_name'),
@@ -284,12 +286,15 @@ class CampaignController extends Controller
 
             DB::commit();
 
-            $message = $campaign->approval_status === 'pending'
-                ? 'Campaign berhasil dibuat dan menunggu persetujuan admin untuk tampil di section Darurat/Berkelanjutan'
-                : 'Campaign berhasil dibuat.';
+            $message = $isDraft
+                ? 'Draft campaign berhasil disimpan.'
+                : ($campaign->approval_status === 'pending'
+                    ? 'Campaign berhasil dibuat dan menunggu persetujuan admin untuk tampil di section Darurat/Berkelanjutan'
+                    : 'Campaign berhasil dibuat.');
 
             // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
-            $tampilPublik = $campaign->is_active
+            $tampilPublik = $campaign->status === 'published'
+                && $campaign->is_active
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
 
@@ -636,12 +641,15 @@ class CampaignController extends Controller
                 'kategori_id' => $validated['kategori_id'],
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
+                'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
                 // Recalculate visibility when extending an expired campaign:
                 // regular campaigns go live immediately when their dates are valid,
                 // while emergency/sustainable campaigns stay hidden until approved.
-                'is_active' => \Carbon\Carbon::parse($validated['tanggal_mulai'])->lte(now())
+                'is_active' => $request->input('action') === 'draft' ? false : (
+                    \Carbon\Carbon::parse($validated['tanggal_mulai'])->lte(now())
                     && (empty($validated['tanggal_berakhir']) || \Carbon\Carbon::parse($validated['tanggal_berakhir'])->gte(now()))
-                    && ($campaignType === 'regular' || $approvalStatus === 'approved'),
+                    && ($campaignType === 'regular' || $approvalStatus === 'approved')
+                ),
                 'enable_quantity' => $request->boolean('enable_quantity'),
                 'default_quantity' => max(1, min(99, (int) $request->input('default_quantity', 1))),
                 'enable_nama_donatur' => $request->boolean('enable_nama_donatur') || $request->boolean('enable_donatur_name'),
@@ -844,12 +852,15 @@ class CampaignController extends Controller
             // ========================================================
             $campaign->refresh();
 
-            $message = $campaign->approval_status === 'pending'
-                ? 'Campaign berhasil diupdate dan menunggu persetujuan admin'
-                : 'Campaign berhasil diupdate';
+            $message = $request->input('action') === 'draft'
+                ? 'Draft campaign berhasil diperbarui.'
+                : ($campaign->approval_status === 'pending'
+                    ? 'Campaign berhasil diupdate dan menunggu persetujuan admin'
+                    : 'Campaign berhasil diupdate');
 
             // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
-            $tampilPublik = $campaign->is_active
+            $tampilPublik = $campaign->status === 'published'
+                && $campaign->is_active
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
 
