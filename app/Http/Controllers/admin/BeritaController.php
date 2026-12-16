@@ -59,7 +59,7 @@ class BeritaController extends Controller
                 ->file('thumbnail')
                 ->store('berita/thumbnail', 'public');
             if (!$thumbnail) {
-                ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
@@ -173,7 +173,7 @@ class BeritaController extends Controller
                 $path = 'berita/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
