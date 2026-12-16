@@ -423,9 +423,9 @@ return response()->json(array_merge([
                 'file',
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
-                function (string $attribute, mixed $file, \\Closure $fail): void {
+                function (string $attribute, mixed $file, \Closure $fail): void {
                     if (
-                        $file instanceof \\Illuminate\\Http\\UploadedFile
+                        $file instanceof \Illuminate\Http\UploadedFile
                         && $file->isValid()
                         && !self::isCompleteImage($file)
                     ) {
@@ -462,7 +462,7 @@ return response()->json(array_merge([
     /**
      * Cek penanda akhir file untuk menolak gambar yang terpotong.
      */
-    private static function isCompleteImage(\\Illuminate\\Http\\UploadedFile $file): bool
+    private static function isCompleteImage(\Illuminate\Http\UploadedFile $file): bool
     {
         if (!$file->isValid()) {
             return false;
@@ -479,8 +479,8 @@ return response()->json(array_merge([
         }
 
         return match (true) {
-            str_starts_with($data, "\\x89PNG") => str_contains($data, "IEND\\xAE\\x42\\x60\\x82"),
-            str_starts_with($data, "\\xFF\\xD8") => str_contains($data, "\\xFF\\xD9"),
+            str_starts_with($data, "\x89PNG") => str_contains($data, "IEND\xAE\x42\x60\x82"),
+            str_starts_with($data, "\xFF\xD8") => str_contains($data, "\xFF\xD9"),
             str_starts_with($data, 'RIFF') => strlen($data) >= 12 && strlen($data) >= unpack('V', substr($data, 4, 4))[1] + 8,
             default => false,
         };
