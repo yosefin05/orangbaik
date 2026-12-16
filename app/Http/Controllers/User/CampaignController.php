@@ -925,7 +925,11 @@ class CampaignController extends Controller
                 // Simpan ke storage/app/public/campaign
                 $path = 'campaign/gambar/' . $filename;
 
-                Storage::disk('public')->put($path, $imageData);
+                if (!Storage::disk('public')->put($path, $imageData)) {
+                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                    ]);
+                }
 
                 // URL yang akan disimpan di database
                 $url = '/storage/' . ltrim($path, '/');
