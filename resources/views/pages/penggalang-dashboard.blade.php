@@ -225,6 +225,19 @@
                     @endforelse
                 </section>
 
+                @if ($draftUpdates->isNotEmpty())
+                    <section class="pd-panel" aria-labelledby="pd-draft-updates-title">
+                        <div class="pd-panel-head"><h2 id="pd-draft-updates-title">Draft Kabar Campaign</h2><span class="pd-hint">{{ $draftUpdates->count() }} draft</span></div>
+                        @foreach ($draftUpdates as $draftUpdate)
+                            <article class="pd-update">
+                                <p class="pd-update-title">{{ $draftUpdate->judul_update }}</p>
+                                <p class="pd-update-meta">{{ $draftUpdate->campaign?->judul ?? 'Campaign' }}</p>
+                                <a href="{{ route('campaign.update.edit', [$draftUpdate->campaign?->slug, $draftUpdate->id]) }}">Lanjutkan edit</a>
+                            </article>
+                        @endforeach
+                    </section>
+                @endif
+
             </aside>
         </div>
     </div>
