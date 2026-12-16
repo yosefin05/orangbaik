@@ -38,9 +38,11 @@
                         </svg>
                     </button>
 
-                    <img src="{{ $penggalang->thumbnail
-    ? asset('storage/' . $penggalang->thumbnail)
-    : asset('assets/profile-banner.png') }}" alt="{{ $penggalang->nama_penggalang }}"
+                    <img src="{{ $penggalang->isIndividu()
+    ? asset('assets/profile-banner.png')
+    : ($penggalang->thumbnail
+        ? asset('storage/' . $penggalang->thumbnail)
+        : asset('assets/profile-banner.png')) }}" alt="{{ $penggalang->nama_penggalang }}"
                         class="penggalang-banner" width="1500" height="500" loading="eager" decoding="async">
                 </div>
             </div>
