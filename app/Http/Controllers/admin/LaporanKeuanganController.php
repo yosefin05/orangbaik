@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LaporanKeuangan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 
 class LaporanKeuanganController extends Controller
@@ -37,6 +38,11 @@ class LaporanKeuanganController extends Controller
         ]);
 
         $filePath = $request->file('file')->store('laporan_keuangan', 'public');
+        if (!$filePath) {
+            throw ValidationException::withMessages([
+                'file' => 'File gagal diunggah. Silakan coba lagi.',
+            ]);
+        }
 
         LaporanKeuangan::create([
             'tahun'     => $request->tahun,
@@ -77,14 +83,23 @@ class LaporanKeuanganController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ];
 
+        $oldFile = null;
         if ($request->hasFile('file')) {
-            if ($laporan_keuangan->file_path && Storage::disk('public')->exists($laporan_keuangan->file_path)) {
-                Storage::disk('public')->delete($laporan_keuangan->file_path);
+            $newFile = $request->file('file')->store('laporan_keuangan', 'public');
+            if (!$newFile) {
+                throw ValidationException::withMessages([
+                    'file' => 'File baru gagal diunggah. File lama tetap dipertahankan.',
+                ]);
             }
-            $data['file_path'] = $request->file('file')->store('laporan_keuangan', 'public');
+            $oldFile = $laporan_keuangan->file_path;
+            $data['file_path'] = $newFile;
         }
 
         $laporan_keuangan->update($data);
+
+        if ($oldFile) {
+            Storage::disk('public')->delete($oldFile);
+        }
 
         return redirect()->route('admin.laporan-keuangan.index')
             ->with('success', 'Laporan keuangan berhasil diperbarui.');
