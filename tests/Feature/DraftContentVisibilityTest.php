@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Berita;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DraftContentVisibilityTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_public_news_pages_and_sitemap_never_expose_drafts(): void
     {
         $author = User::factory()->create();
