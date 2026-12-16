@@ -370,7 +370,7 @@ class Batch2PendingPaymentRecoveryTest extends TestCase
         $this->get(route('donasi.bayar.instruksi', [
             'pembayaran' => $pembayaran->id,
             'token'      => $pembayaran->payment_token,
-        ]))->assertSee('Foto tidak terunggah utuh');
+        ]))->assertSee('File gambar tidak utuh atau rusak');
     }
 
     /**  */
