@@ -282,6 +282,11 @@ class CampaignController extends Controller
 
                         if (isset($package['image']) && $package['image'] instanceof \Illuminate\Http\UploadedFile) {
                             $gambar = $package['image']->store('campaign/package', 'public');
+                            if (!$gambar) {
+                                throw ValidationException::withMessages([
+                                    'packages' => 'Gambar package gagal diunggah. Silakan coba lagi.',
+                                ]);
+                            }
                         }
 
                         Campaign_Package::create([
@@ -688,6 +693,11 @@ class CampaignController extends Controller
             // ========================================================
             if ($request->hasFile('thumbnail')) {
                 $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
+                if (!$thumbnail) {
+                    throw ValidationException::withMessages([
+                        'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
+                    ]);
+                }
 
                 if ($oldThumbnail && file_exists(storage_path('app/public/' . $oldThumbnail))) {
                     unlink(storage_path('app/public/' . $oldThumbnail));
@@ -748,6 +758,11 @@ class CampaignController extends Controller
                         && $packageData['image'] instanceof \Illuminate\Http\UploadedFile
                     ) {
                         $imagePath = $packageData['image']->store('campaign/package', 'public');
+                        if (!$imagePath) {
+                            throw ValidationException::withMessages([
+                                'packages' => 'Gambar package gagal diunggah. Gambar sebelumnya tetap dipertahankan.',
+                            ]);
+                        }
                     }
 
                     // =================================================
