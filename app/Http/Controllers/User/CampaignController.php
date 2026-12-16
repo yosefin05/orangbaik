@@ -319,6 +319,9 @@ class CampaignController extends Controller
                 : ($tampilPublik ? $campaign->public_url : route('penggalang.dashboard')))
                 ->with('success', $message);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Campaign creation failed.', [
@@ -906,6 +909,9 @@ class CampaignController extends Controller
             return redirect($tujuan)
                 ->with('success', $message);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             // ========================================================
             // ROLLBACK
