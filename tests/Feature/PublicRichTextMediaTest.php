@@ -16,6 +16,23 @@ class PublicRichTextMediaTest extends TestCase
         $this->assertStringNotContainsString('/storage/campaign/gambar/example.png', $html);
     }
 
+    public function test_rich_text_preserves_safe_font_size_and_text_color_formatting(): void
+    {
+        $html = RichText::clean('<p><font size="4" color="#ff0000">Formatted text</font></p>');
+
+        $this->assertStringContainsString('font-size: 18px', $html);
+        $this->assertStringContainsString('color: #ff0000', $html);
+        $this->assertStringContainsString('Formatted text', $html);
+    }
+
+    public function test_rich_text_strips_unsafe_inline_styles(): void
+    {
+        $html = RichText::clean('<p style="background:url(javascript:alert(1));color:red">Safe text</p>');
+
+        $this->assertStringNotContainsString('javascript:', $html);
+        $this->assertStringNotContainsString('background', $html);
+    }
+
     public function test_public_media_route_streams_files_from_the_public_disk(): void
     {
         Storage::fake('public');
