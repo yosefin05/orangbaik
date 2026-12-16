@@ -32,7 +32,7 @@ class CampaignController extends Controller
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
-            ->where('status', 'published')
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
@@ -254,7 +254,7 @@ class CampaignController extends Controller
                 'kategori_id' => $request->kategori_id ?: null,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
-                'status' => $isDraft ? 'draft' : 'published',
+                'publication_status' => $isDraft ? 'draft' : 'published',
                 'penggalang_dana_id' => $penggalang->id,
                 'is_active' => !$isDraft,
                 'enable_quantity' => $request->boolean('enable_quantity'),
@@ -309,7 +309,7 @@ class CampaignController extends Controller
                     : 'Campaign berhasil dibuat.');
 
             // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
-            $tampilPublik = $campaign->status === 'published'
+            $tampilPublik = $campaign->publication_status === 'published'
                 && $campaign->is_active
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
@@ -390,7 +390,7 @@ class CampaignController extends Controller
             'kategori',
             'filter'
         ])
-            ->where('status', 'published')
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             // Direct URLs must enforce the same approval gate as public listings.
             ->where(function ($query) {
@@ -453,7 +453,7 @@ class CampaignController extends Controller
         // 4. CAMPAIGN LAIN UNTUK SIDEBAR (TANPA YANG SEDANG DILIHAT)
         // ============================================================
         $campaignLain = Campaign::with(['penggalangDana'])
-            ->where('status', 'published')
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('id', '!=', $campaign->id)
             ->where('tanggal_mulai', '<=', now())
@@ -664,7 +664,7 @@ class CampaignController extends Controller
                 'kategori_id' => $validated['kategori_id'] ?? null,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
-                'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
+                'publication_status' => $request->input('action') === 'draft' ? 'draft' : 'published',
                 // Recalculate visibility when extending an expired campaign:
                 // regular campaigns go live immediately when their dates are valid,
                 // while emergency/sustainable campaigns stay hidden until approved.
@@ -892,7 +892,7 @@ class CampaignController extends Controller
                     : 'Campaign berhasil diupdate');
 
             // Halaman publik hanya bisa dibuka jika campaign lolos filter di show().
-            $tampilPublik = $campaign->status === 'published'
+            $tampilPublik = $campaign->publication_status === 'published'
                 && $campaign->is_active
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
