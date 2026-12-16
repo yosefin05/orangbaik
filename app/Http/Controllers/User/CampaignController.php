@@ -240,7 +240,7 @@ class CampaignController extends Controller
             $minimalDonasi = $request->minimal_donasi ?: 5000;
 
 
-            $deskripsiCampaign = $this->processImages($request->input('deskripsi_campaign', ''));
+            $deskripsiCampaign = $this->processImages(($request->input('deskripsi_campaign') ?? ''));
             // Simpan Campaign
             $campaign = Campaign::create([
                 'thumbnail' => $thumbnail,
