@@ -454,6 +454,37 @@ class Batch2PendingPaymentRecoveryTest extends TestCase
         $riwayatResponse->assertSee('OB-TEST-AUTH-OWN');
     }
 
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function authenticated_donor_can_upload_own_manual_transfer_proof(): void
+    {
+        $donasi = Donasi::create([
+            'campaign_id'  => $this->campaign->id,
+            'user_id'      => $this->userA->id,
+            'nama_donatur' => $this->userA->name,
+            'no_hp'        => '081211112222',
+            'nominal'      => 100000,
+        ]);
+
+        $pembayaran = Pembayaran::create([
+            'donasi_id'          => $donasi->id,
+            'payment_channel_id' => $this->channelManual->id,
+            'payment_token'      => (string) Str::uuid(),
+            'order_id'           => 'OB-AUTH-UPLOAD-' . $donasi->id,
+            'transaction_status' => 'pending',
+            'payment_type'       => 'transfer',
+        ]);
+
+        $response = $this->actingAs($this->userA)->post(
+            route('donasi.bayar.upload_bukti', $pembayaran->id),
+            ['bukti_transfer' => UploadedFile::fake()->image('bukti.jpg')]
+        );
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertNotNull($pembayaran->fresh()->bukti_transfer);
+        Storage::disk('private')->assertExists($pembayaran->fresh()->bukti_transfer);
+    }
+
     /**  */
     #[\PHPUnit\Framework\Attributes\Test]
     public function authenticated_user_cannot_access_or_resume_another_users_payment()
