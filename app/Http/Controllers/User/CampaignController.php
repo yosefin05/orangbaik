@@ -926,7 +926,7 @@ class CampaignController extends Controller
                 $path = 'campaign/gambar/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    throw \Illuminate\Validation\\ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
