@@ -41,6 +41,7 @@ class Campaign extends Model
 
     protected $casts = [
         'verified_at' => 'datetime',
+        'is_active' => 'boolean',
         'approved_at' => 'datetime',
         'tanggal_mulai' => 'datetime',
         'tanggal_berakhir' => 'datetime',
