@@ -40,7 +40,7 @@ class SitemapController extends Controller
             ]);
 
         $news = Berita::query()
-            ->where('publication_status', 'published')
+            ->where('status', 'published')
             ->latest()
             ->get(['slug', 'custom_slug', 'updated_at'])
             ->map(fn (Berita $berita) => [
