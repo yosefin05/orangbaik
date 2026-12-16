@@ -87,9 +87,9 @@
 
             <div class="card-actions">
                 <a href="{{ route('admin.donasi.export', request()->query()) }}" class="btn-primary"
-                    title="Export data donasi sesuai filter ke format CSV">
+                    title="Export data donasi sesuai filter ke format Excel">
                     <i class="bi bi-file-earmark-spreadsheet"></i>
-                    <span>Export CSV</span>
+                    <span>Export Excel</span>
                 </a>
             </div>
         </div>
@@ -120,6 +120,18 @@
                     @foreach($statuses as $status)
                         <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
                             {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa', default => ucfirst($status) } }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Payment Channel</label>
+                <select name="payment_channel_id">
+                    <option value="">Semua Payment Channel</option>
+                    @foreach($paymentChannels as $paymentChannel)
+                        <option value="{{ $paymentChannel->id }}" {{ request('payment_channel_id') == $paymentChannel->id ? 'selected' : '' }}>
+                            {{ $paymentChannel->name }}{{ $paymentChannel->gateway ? ' · ' . $paymentChannel->gateway->name : '' }}
                         </option>
                     @endforeach
                 </select>
