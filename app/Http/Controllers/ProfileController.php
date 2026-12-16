@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProfileController extends Controller
 {
@@ -48,14 +49,17 @@ class ProfileController extends Controller
             'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
         ];
 
-        // Simpan foto baru dan hapus foto lama setelah path baru berhasil dibuat.
+        // Simpan foto baru terlebih dahulu; foto lama dipertahankan jika upload gagal.
+        $oldPhoto = null;
         if ($request->hasFile('foto_profil')) {
-            $oldPhoto = $user->foto_profil;
-            $data['foto_profil'] = $request->file('foto_profil')->store('foto-profil', 'public');
-
-            if ($oldPhoto && Storage::disk('public')->exists($oldPhoto)) {
-                Storage::disk('public')->delete($oldPhoto);
+            $newPhoto = $request->file('foto_profil')->store('foto-profil', 'public');
+            if (!$newPhoto) {
+                throw ValidationException::withMessages([
+                    'foto_profil' => 'Foto profil gagal diunggah. Foto lama tetap dipertahankan.',
+                ]);
             }
+            $oldPhoto = $user->foto_profil;
+            $data['foto_profil'] = $newPhoto;
         }
 
         if (!empty($validated['password'])) {
@@ -63,6 +67,10 @@ class ProfileController extends Controller
         }
 
         $user->update($data);
+
+        if ($oldPhoto && Storage::disk('public')->exists($oldPhoto)) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         if ($emailChanged) {
             $user->sendEmailVerificationNotification();
