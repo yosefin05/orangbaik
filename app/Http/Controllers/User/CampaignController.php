@@ -331,9 +331,7 @@ class CampaignController extends Controller
 
             return back()
                 ->withInput()
-                ->with('error', app()->environment('testing')
-                    ? $e->getMessage()
-                    : 'Terjadi kesalahan saat membuat campaign. Silakan coba lagi atau hubungi admin.');
+                ->with('error', 'Terjadi kesalahan saat membuat campaign. Silakan coba lagi atau hubungi admin.');
         }
     }
 
