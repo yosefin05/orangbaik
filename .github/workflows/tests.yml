@@ -42,13 +42,6 @@ jobs:
           npm ci
           npm run build
 
-      - name: Audit dependency advisories
-        run: |
-          npm audit --json > /tmp/npm-audit.json || true
-          node -e 'const a=require("/tmp/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(`${v.severity.toUpperCase()} ${name} range=${v.range} fix=${JSON.stringify(v.fixAvailable)}`); console.log(`Total npm advisories: ${a.metadata?.vulnerabilities?.total ?? "unknown"}`);'
-          composer audit --locked
-          npm audit
-
       - name: Prepare isolated test environment
         run: cp .env.example .env
 
@@ -70,4 +63,11 @@ jobs:
           QUEUE_CONNECTION: sync
           MAIL_MAILER: array
         run: php artisan test --display-warnings --fail-on-warning
+
+      - name: Audit dependency advisories
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const a=require("/tmp/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(`${v.severity.toUpperCase()} ${name} range=${v.range} fix=${JSON.stringify(v.fixAvailable)}`); console.log(`Total npm advisories: ${a.metadata?.vulnerabilities?.total ?? "unknown"}`);'
+          composer audit --locked
+          npm audit
 
