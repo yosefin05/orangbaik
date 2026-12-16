@@ -218,6 +218,11 @@ class CampaignController extends Controller
         try {
             // Upload thumbnail
             $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
+            if (!$thumbnail) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
+                ]);
+            }
 
             // Campaign tanpa tanggal akhir diperlakukan sebagai sustainable.
             $campaignType = $request->tanggal_akhir ? $request->campaign_type : 'sustainable';
