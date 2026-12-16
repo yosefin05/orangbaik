@@ -21,6 +21,7 @@ class Berita extends Model
         'isi',
         'slug',
         'custom_slug',
-        'user_id'
+        'user_id',
+        'status'
     ];
 }
