@@ -232,7 +232,9 @@ class Campaign extends Model
 
     public function updateActiveStatus(): void
     {
-        $this->is_active = $this->isTimeActive() && $this->isApproved();
+        $this->is_active = $this->publication_status === 'published'
+            && $this->isTimeActive()
+            && $this->isApproved();
         $this->save();
     }
 
