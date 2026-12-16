@@ -32,6 +32,8 @@
 
             if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
                 $urlTambahBerita = route('admin.berita.create');
+            } elseif ($user->penggalangDana?->status === 'approved') {
+                $urlTambahBerita = route('penggalang.berita.create');
             }
         }
 
