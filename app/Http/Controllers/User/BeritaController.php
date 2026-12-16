@@ -30,6 +30,7 @@ class BeritaController extends Controller
             $query->where('slug', $slug)
                 ->orWhere('custom_slug', $slug);
         })
+            ->where('status', 'published')
             ->firstOrFail();
 
         $relatedNews = Berita::where('status', 'published')
