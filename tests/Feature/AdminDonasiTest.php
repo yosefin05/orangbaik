@@ -126,22 +126,19 @@ class AdminDonasiTest extends TestCase
         $response->assertSee('Budi Santoso');
     }
 
-    public function test_admin_can_export_donasi_to_csv(): void
+    public function test_admin_can_export_donasi_to_xlsx(): void
     {
         $admin = $this->createAdminUser();
         $this->createCampaignWithDonations();
 
         $response = $this->actingAs($admin)->get(route('admin.donasi.export'));
 
-        $response->assertStatus(200);
-        $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
-        $this->assertStringContainsString('attachment; filename="donasi_orangbaik_', $response->headers->get('Content-Disposition'));
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringContainsString('.xlsx', $response->headers->get('Content-Disposition'));
 
-        // Capture stream output
-        ob_start();
-        $response->sendContent();
-        $content = ob_get_clean();
-
+        $content = $response->getContent();
+        $this->assertSame("PK\x03\x04", substr($content, 0, 4));
         $this->assertStringContainsString('ID Donasi', $content);
         $this->assertStringContainsString('Order ID', $content);
         $this->assertStringContainsString('Ahmad Donatur', $content);
@@ -166,7 +163,7 @@ class AdminDonasiTest extends TestCase
         $this->assertStringContainsString('Ahmad Donatur', $content);
         $this->assertStringNotContainsString('Budi Santoso', $content);
     }
-    public function test_csv_export_prefixes_untrusted_formula_cells(): void
+    public function test_xlsx_export_keeps_untrusted_values_as_text_cells(): void
     {
         $admin = $this->createAdminUser();
         $campaign = $this->createCampaignWithDonations();
@@ -184,14 +181,60 @@ class AdminDonasiTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.donasi.export'));
         $response->assertOk();
 
-        ob_start();
-        $response->sendContent();
-        $content = ob_get_clean();
-
-        $this->assertStringContainsString("'=HYPERLINK", $content);
-        $this->assertStringContainsString("'=1+1", $content);
-        $this->assertStringContainsString("'+cmd@example.test", $content);
-        $this->assertStringContainsString("'@SUM(1,1)", $content);
+        $content = $response->getContent();
+        $this->assertStringContainsString('t="inlineStr"', $content);
+        $this->assertStringContainsString('=HYPERLINK', $content);
+        $this->assertStringContainsString('=1+1', $content);
+        $this->assertStringContainsString('+cmd@example.test', $content);
+        $this->assertStringContainsString('@SUM(1,1)', $content);
+        $this->assertStringNotContainsString('<f>', $content);
     }
 
+    public function test_admin_can_filter_donations_by_payment_channel(): void
+    {
+        $admin = $this->createAdminUser();
+        $campaign = $this->createCampaignWithDonations();
+        $channels = PaymentChannel::orderBy('id')->take(2)->get();
+
+        $this->assertCount(2, $channels);
+        $pendingDonation = Donasi::where('campaign_id', $campaign->id)
+            ->where('nama_donatur', 'Budi Santoso')
+            ->firstOrFail();
+        $pendingDonation->pembayaran()->update([
+            'payment_channel_id' => $channels[1]->id,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.donasi.index', [
+            'payment_channel_id' => $channels[1]->id,
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('Budi Santoso');
+        $response->assertDontSee('Ahmad Donatur');
+        $response->assertViewHas('totalDonasiCount', 1);
+    }
+
+    public function test_xlsx_export_respects_payment_channel_filter(): void
+    {
+        $admin = $this->createAdminUser();
+        $campaign = $this->createCampaignWithDonations();
+        $channels = PaymentChannel::orderBy('id')->take(2)->get();
+
+        $this->assertCount(2, $channels);
+        $pendingDonation = Donasi::where('campaign_id', $campaign->id)
+            ->where('nama_donatur', 'Budi Santoso')
+            ->firstOrFail();
+        $pendingDonation->pembayaran()->update([
+            'payment_channel_id' => $channels[1]->id,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.donasi.export', [
+            'payment_channel_id' => $channels[1]->id,
+        ]));
+
+        $response->assertOk();
+        $content = $response->getContent();
+        $this->assertStringContainsString('Budi Santoso', $content);
+        $this->assertStringNotContainsString('Ahmad Donatur', $content);
+    }
 }
