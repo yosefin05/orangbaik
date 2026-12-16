@@ -110,7 +110,7 @@ class PenggalangDanaBeritaController extends Controller
             ]);
         }
 
-        $isi = $this->processImages($request->input('isi', ''));
+        $isi = $this->processImages(($request->input('isi') ?? ''));
 
         $berita = Berita::create([
             'thumbnail'   => $thumbnail,
@@ -156,7 +156,7 @@ class PenggalangDanaBeritaController extends Controller
             'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
         ]);
 
-        $isi = $this->processImages($request->input('isi', ''));
+        $isi = $this->processImages(($request->input('isi') ?? ''));
 
         $data = [
             'judul'       => $request->judul,
