@@ -95,9 +95,16 @@ class PenggalangDashboardController extends Controller
 
         // Kabar Terbaru / Updates
         $recentUpdates = Campaign_Update::whereIn('campaign_id', $campaignIds)
+            ->where('status', 'published')
             ->with('campaign')
             ->latest()
             ->take(5)
+            ->get();
+
+        $draftUpdates = Campaign_Update::whereIn('campaign_id', $campaignIds)
+            ->where('status', 'draft')
+            ->with('campaign')
+            ->latest()
             ->get();
 
         return view('pages.penggalang-dashboard', compact(
@@ -113,7 +120,8 @@ class PenggalangDashboardController extends Controller
             'danaBulanIni',
             'donasiMenunggu',
             'recentDonations',
-            'recentUpdates'
+            'recentUpdates',
+            'draftUpdates'
         ));
     }
 }
