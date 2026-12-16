@@ -18,6 +18,11 @@ return new class extends Migration
 
         Schema::table('campaign', function (Blueprint $table) {
             $table->string('status', 20)->default('published')->index();
+            $table->string('thumbnail')->nullable()->change();
+            $table->text('deskripsi')->nullable()->change();
+            $table->date('tanggal_mulai')->nullable()->change();
+            $table->unsignedBigInteger('target_donasi')->nullable()->change();
+            $table->foreignId('kategori_id')->nullable()->change();
         });
     }
 
@@ -26,6 +31,11 @@ return new class extends Migration
         Schema::table('campaign', function (Blueprint $table) {
             $table->dropIndex(['status']);
             $table->dropColumn('status');
+            $table->string('thumbnail')->nullable(false)->change();
+            $table->text('deskripsi')->nullable(false)->change();
+            $table->date('tanggal_mulai')->nullable(false)->change();
+            $table->unsignedBigInteger('target_donasi')->nullable(false)->change();
+            $table->foreignId('kategori_id')->nullable(false)->change();
         });
 
         Schema::table('campaign_update', function (Blueprint $table) {
