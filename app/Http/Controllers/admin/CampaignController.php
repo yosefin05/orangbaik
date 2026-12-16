@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
+use App\Models\Campaign_Update;
 use App\Models\Campaign_Fundraiser;
 use App\Models\Campaign_Fundraiser_Alias;
 use App\Models\Campaign_Url_Alias;
@@ -294,9 +295,15 @@ class CampaignController extends Controller
 
         $campaign->updateActiveStatus();
 
+        $draftUpdates = Campaign_Update::where('campaign_id', $campaign->id)
+            ->where('status', 'draft')
+            ->with('user')
+            ->latest()
+            ->get();
+
         return view(
             'admin.campaign.show',
-            compact('campaign', 'fundraiserStats')
+            compact('campaign', 'fundraiserStats', 'draftUpdates')
         );
     }
 
