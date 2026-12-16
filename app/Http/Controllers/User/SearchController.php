@@ -94,7 +94,7 @@ class SearchController extends Controller
 
             if ($type === 'berita') {
 
-                $berita = Berita::where(
+                $berita = Berita::where('status', 'published')->where(
                     'judul',
                     'LIKE',
                     '%' . $keyword . '%'
