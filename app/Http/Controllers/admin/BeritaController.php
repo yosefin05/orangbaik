@@ -104,7 +104,7 @@ class BeritaController extends Controller
         $isDraft = $request->input('action') === 'draft';
         $request->validate(
             [
-                'thumbnail' => 'nullable|image|max:2048',
+                'thumbnail' => [($isDraft || $beritum->thumbnail) ? 'nullable' : 'required', 'image', 'max:2048'],
                 'judul' => 'required|max:255',
                 'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
                 'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
