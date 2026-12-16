@@ -12,7 +12,8 @@ class Campaign_Update extends Model
         'judul_update',
         'isi_update',
         'campaign_id',
-        'user_id'
+        'user_id',
+        'status'
     ];
 
     public function campaign()
