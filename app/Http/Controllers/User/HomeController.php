@@ -22,6 +22,7 @@ class HomeController extends Controller
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
+            ->where('status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
