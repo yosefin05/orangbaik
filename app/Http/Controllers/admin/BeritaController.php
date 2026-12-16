@@ -57,6 +57,11 @@ class BeritaController extends Controller
             $thumbnail = $request
                 ->file('thumbnail')
                 ->store('berita/thumbnail', 'public');
+            if (!$thumbnail) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
+                ]);
+            }
 
             $isi = $this->processImages($request->isi);
 
