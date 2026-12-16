@@ -144,14 +144,18 @@ class CampaignUpdateController extends Controller
             $imageData = base64_decode($base64, true);
 
             if ($imageData === false) {
-                return $matches[0];
+                throw ValidationException::withMessages([
+                    'content' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                ]);
             }
 
             // Pastikan data benar-benar gambar
             $imageInfo = @getimagesizefromstring($imageData);
 
             if ($imageInfo === false) {
-                return $matches[0];
+                throw ValidationException::withMessages([
+                    'content' => 'Data gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                ]);
             }
 
             // Pastikan MIME sesuai dengan format yang diizinkan
