@@ -20,7 +20,9 @@ class CampaignUpdateController extends Controller
      */
     private function authorizedCampaign(string $slug): Campaign
     {
-        $campaign = Campaign::where('slug', $slug)->firstOrFail();
+        $campaign = Campaign::where('slug', $slug)
+            ->orWhere('custom_slug', $slug)
+            ->firstOrFail();
 
         if (auth()->user()->isAdmin()) {
             return $campaign;
