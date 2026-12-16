@@ -123,9 +123,12 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary-action" id="submitBtn">
-                        <i class="bi bi-send-fill"></i> Publikasikan Berita
-                    </button>
+                    <div class="update-form-actions">
+                        <button type="submit" name="action" value="draft" class="btn-secondary-action">Simpan Draft</button>
+                        <button type="submit" name="action" value="publish" class="btn-primary-action" id="submitBtn">
+                            <i class="bi bi-send-fill"></i> Publikasikan Berita
+                        </button>
+                    </div>
 
                     <a href="{{ route('berita.index') }}" class="btn-secondary-action" style="display:flex; align-items:center; justify-content:center; gap:6px; padding: 12px; border-radius: 12px; background: #eef2f7; color: var(--text); text-align:center; margin-top: 8px; font-weight:500; transition:.2s ease;">
                         <i class="bi bi-x-circle"></i> Batal
