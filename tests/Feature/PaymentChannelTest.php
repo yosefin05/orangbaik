@@ -610,7 +610,7 @@ class PaymentChannelTest extends TestCase
 
         $donasi = $this->createDonasi();
         $donasi->update(['user_id' => null]);
-        $token = (string) \\Illuminate\\Support\\Str::uuid();
+        $token = (string) \Illuminate\Support\Str::uuid();
 
         $pembayaran = Pembayaran::create([
             'donasi_id'          => $donasi->id,
