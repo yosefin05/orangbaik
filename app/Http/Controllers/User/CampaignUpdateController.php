@@ -57,11 +57,13 @@ class CampaignUpdateController extends Controller
             'user_id' => Auth::id(),
             'judul_update' => $request->judul_update,
             'isi_update' => RichText::clean($isiUpdate),
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
         return redirect()
-            ->route('campaign.show', $campaign->slug)
-            ->with('success', 'Update berhasil ditambahkan!');
+            ->route($update->status === 'draft' ? 'campaign.update.edit' : 'campaign.show',
+                $update->status === 'draft' ? [$campaign->slug, $update->id] : $campaign->slug)
+            ->with('success', $update->status === 'draft' ? 'Draft update berhasil disimpan.' : 'Update berhasil ditambahkan!');
     }
 
     /**
@@ -110,11 +112,13 @@ class CampaignUpdateController extends Controller
         $update->update([
             'judul_update' => $request->judul_update,
             'isi_update' => RichText::clean($isiUpdate),
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
         return redirect()
-            ->route('campaign.show', $campaign->slug)
-            ->with('success', 'Update berhasil diperbarui!');
+            ->route($update->status === 'draft' ? 'campaign.update.edit' : 'campaign.show',
+                $update->status === 'draft' ? [$campaign->slug, $update->id] : $campaign->slug)
+            ->with('success', $update->status === 'draft' ? 'Draft update berhasil diperbarui.' : 'Update berhasil diperbarui!');
     }
 
 
