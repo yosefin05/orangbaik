@@ -917,8 +917,24 @@ class CampaignController extends Controller
 
                 // Kalau gagal decode, biarkan gambar seperti semula
                 if ($imageData === false) {
-                    return $matches[0];
+                    throw ValidationException::withMessages([
+                        'deskripsi' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                    ]);
                 }
+
+                $imageInfo = @getimagesizefromstring($imageData);
+                $allowedMimeTypes = [
+                    'image/jpeg' => 'jpeg',
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                ];
+                $mimeType = $imageInfo['mime'] ?? null;
+                if (!isset($allowedMimeTypes[$mimeType])) {
+                    throw ValidationException::withMessages([
+                        'deskripsi' => 'Format gambar di dalam konten tidak didukung.',
+                    ]);
+                }
+                $extension = $allowedMimeTypes[$mimeType];
 
                 // Pastikan ekstensi valid
                 if ($extension === 'jpg') {
