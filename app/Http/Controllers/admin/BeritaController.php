@@ -67,6 +67,7 @@ class BeritaController extends Controller
                 'slug' => Str::slug($request->judul),
                 'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
                 'user_id' => Auth::id(),
+                'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
             ]);
 
         });
@@ -109,6 +110,7 @@ class BeritaController extends Controller
             'isi' => RichText::clean($isi),
             'slug' => Str::slug($request->judul),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
 
         if ($request->hasFile('thumbnail')) {
