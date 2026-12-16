@@ -299,7 +299,9 @@ class CampaignController extends Controller
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
 
-            return redirect($tampilPublik ? $campaign->public_url : route('penggalang.dashboard'))
+            return redirect($isDraft
+                ? route('campaign.edit', $campaign)
+                : ($tampilPublik ? $campaign->public_url : route('penggalang.dashboard')))
                 ->with('success', $message);
 
         } catch (\Throwable $e) {
@@ -867,9 +869,11 @@ class CampaignController extends Controller
                 && ($campaign->campaign_type === 'regular'
                     || in_array($campaign->approval_status, ['approved', null], true));
 
-            $tujuan = $tampilPublik
-                ? $campaign->public_url
-                : ($isOwner ? route('penggalang.dashboard') : route('home'));
+            $tujuan = $request->input('action') === 'draft'
+                ? route('campaign.edit', $campaign)
+                : ($tampilPublik
+                    ? $campaign->public_url
+                    : ($isOwner ? route('penggalang.dashboard') : route('home')));
 
             return redirect($tujuan)
                 ->with('success', $message);
