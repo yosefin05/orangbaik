@@ -167,7 +167,7 @@ class BeritaController extends Controller
                 $path = 'berita/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    throw \Illuminate\Validation\\ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
