@@ -124,17 +124,17 @@
                         $stat = $campaignStats[$cmp->id];
                     @endphp
                     <article class="pd-campaign">
-                        <a href="{{ $cmp->public_url }}" class="pd-campaign-thumb" tabindex="-1" aria-hidden="true">
+                        <a href="{{ $cmp->status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}" class="pd-campaign-thumb" tabindex="-1" aria-hidden="true">
                             <img src="{{ asset('storage/' . $cmp->thumbnail) }}" alt="" loading="lazy">
                         </a>
 
                         <div class="pd-campaign-main">
                             <div class="pd-campaign-top">
-                                <span class="pd-badge {{ $statusTone($stat['status']) }}">{{ $stat['status'] }}</span>
+                                <span class="pd-badge {{ $cmp->status === 'draft' ? 'is-muted' : $statusTone($stat['status']) }}">{{ $cmp->status === 'draft' ? 'Draft' : $stat['status'] }}</span>
                                 <span class="pd-campaign-type">{{ ucfirst($cmp->campaign_type) }}</span>
                             </div>
 
-                            <h3><a href="{{ $cmp->public_url }}">{{ $cmp->judul }}</a></h3>
+                            <h3><a href="{{ $cmp->status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}">{{ $cmp->judul }}</a></h3>
 
                             <div class="pd-campaign-funds">
                                 <strong>{{ $rupiah($stat['terkumpul']) }}</strong>
@@ -156,7 +156,11 @@
                             </p>
 
                             <div class="pd-campaign-actions">
-                                <a href="{{ $cmp->public_url }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-eye" aria-hidden="true"></i> Lihat</a>
+                                @if ($cmp->status === 'published')
+                                    <a href="{{ $cmp->public_url }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-eye" aria-hidden="true"></i> Lihat</a>
+                                @else
+                                    <a href="{{ route('campaign.edit', $cmp) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-pencil" aria-hidden="true"></i> Lanjutkan Draft</a>
+                                @endif
                                 <a href="{{ route('campaign.update.create', $cmp->getRouteSlug()) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-newspaper" aria-hidden="true"></i> Kabar</a>
                                 <a href="{{ route('campaign.edit', $cmp->id) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
                             </div>
@@ -208,7 +212,13 @@
                     @forelse ($recentUpdates as $update)
                         <article class="pd-update">
                             <p class="pd-update-title">{{ $update->judul_update }}</p>
-                            <p class="pd-update-meta">{{ \Illuminate\Support\Str::limit($update->campaign?->judul ?? '-', 34) }} · {{ $update->created_at->diffForHumans() }}</p>
+                            <p class="pd-update-meta">
+                                {{ \Illuminate\Support\Str::limit($update->campaign?->judul ?? '-', 34) }} · {{ $update->created_at->diffForHumans() }}
+                                @if ($update->status === 'draft')
+                                    · <strong>Draft</strong>
+                                    <a href="{{ route('campaign.update.edit', [$update->campaign?->slug, $update->id]) }}">Lanjutkan edit</a>
+                                @endif
+                            </p>
                         </article>
                     @empty
                         <p class="pd-empty-note">Belum ada kabar. Bagikan perkembangan campaign agar donatur tetap terhubung.</p>
