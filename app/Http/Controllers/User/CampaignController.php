@@ -194,17 +194,17 @@ class CampaignController extends Controller
         }
 
         $request->validate([
-            'thumbnail' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|mimes:jpg,jpeg,png,webp|max:2048',
             'judul_campaign' => 'required|string|max:255',
-            'deskripsi_campaign' => 'required|string',
-            'tanggal_mulai' => 'required|date',
+            'deskripsi_campaign' => ($isDraft ? 'nullable' : 'required') . '|string',
+            'tanggal_mulai' => ($isDraft ? 'nullable' : 'required') . '|date',
             'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
-            'target_donasi' => 'required|numeric|min:1',
+            'target_donasi' => ($isDraft ? 'nullable' : 'required') . '|numeric|min:1',
             'minimal_donasi' => 'nullable|numeric|min:0',
-            'kategori_id' => 'required|exists:kategori,id',
-            'campaign_type' => 'required|in:regular,emergency,sustainable',
+            'kategori_id' => ($isDraft ? 'nullable' : 'required') . '|exists:kategori,id',
+            'campaign_type' => ($isDraft ? 'nullable' : 'required') . '|in:regular,emergency,sustainable',
             'enable_nama_pekurban' => 'sometimes|boolean',
-            'filter' => 'required|array|min:1|max:4',
+            'filter' => ($isDraft ? 'nullable|array|max:4' : 'required|array|min:1|max:4'),
             'filter.*' => 'exists:filter,id',
             'packages' => 'nullable|array',
             'packages.*.title' => 'nullable|string|max:255',
@@ -218,8 +218,10 @@ class CampaignController extends Controller
 
         try {
             // Upload thumbnail
-            $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
-            if (!$thumbnail) {
+            $thumbnail = $request->hasFile('thumbnail')
+                ? $request->file('thumbnail')->store('campaign/thumbnail', 'public')
+                : null;
+            if ($request->hasFile('thumbnail') && !$thumbnail) {
                 throw ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
@@ -236,18 +238,18 @@ class CampaignController extends Controller
             $minimalDonasi = $request->minimal_donasi ?: 5000;
 
 
-            $deskripsiCampaign = $this->processImages($request->deskripsi_campaign);
+            $deskripsiCampaign = $this->processImages($request->input('deskripsi_campaign', ''));
             // Simpan Campaign
             $campaign = Campaign::create([
                 'thumbnail' => $thumbnail,
                 'judul' => $request->judul_campaign,
                 'slug' => Str::slug($request->judul_campaign) . '-' . time(),
                 'deskripsi' => RichText::clean($deskripsiCampaign),
-                'tanggal_mulai' => $request->tanggal_mulai,
+                'tanggal_mulai' => $request->tanggal_mulai ?: null,
                 'tanggal_berakhir' => $request->tanggal_akhir,
-                'target_donasi' => $request->target_donasi,
+                'target_donasi' => $request->target_donasi ?: null,
                 'minimal_donasi' => $minimalDonasi,
-                'kategori_id' => $request->kategori_id,
+                'kategori_id' => $request->kategori_id ?: null,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
                 'status' => $isDraft ? 'draft' : 'published',
@@ -262,7 +264,7 @@ class CampaignController extends Controller
             ]);
 
             // Simpan Filter
-            foreach ($request->filter as $filter) {
+            foreach (($request->input('filter') ?? []) as $filter) {
                 Campaign_Filter::create([
                     'campaign_id' => $campaign->id,
                     'filter_id' => $filter,
