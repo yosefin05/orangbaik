@@ -11,6 +11,7 @@ class BeritaController extends Controller
     public function index()
     {
         $beritas = Berita::with(['user'])
+            ->where('status', 'published')
             ->latest()
             ->paginate(12);
 
