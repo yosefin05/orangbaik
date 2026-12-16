@@ -64,6 +64,20 @@
                 </div>
 
 
+                @if (isset($myDrafts) && $myDrafts->isNotEmpty())
+                    <section class="my-news-drafts" aria-label="Draft berita saya" style="margin:0 0 28px;padding:18px;border:1px solid #dbe2ea;border-radius:14px;background:#f8fafc;">
+                        <h2 style="margin:0 0 12px;font-size:18px;">Draft Berita Saya</h2>
+                        <div style="display:grid;gap:10px;">
+                            @foreach ($myDrafts as $draft)
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                                    <span>{{ $draft->judul }}</span>
+                                    <a href="{{ route('penggalang.berita.edit', $draft) }}" class="btn-secondary-action" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;background:#e2e8f0;color:#334155;text-decoration:none;">Edit Draft</a>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 {{-- DAFTAR BERITA GRID --}}
                 <div class="berita-grid">
 
