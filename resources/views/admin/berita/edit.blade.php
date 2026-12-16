@@ -35,7 +35,7 @@
         @endif
 
         <form action="{{ route('admin.berita.update', $berita) }}" method="POST" enctype="multipart/form-data"
-            id="beritaForm">
+            id="beritaForm" novalidate>
 
             @csrf
             @method('PUT')
