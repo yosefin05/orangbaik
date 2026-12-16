@@ -198,7 +198,7 @@ class CampaignController extends Controller
             'judul_campaign' => 'required|string|max:255',
             'deskripsi_campaign' => ($isDraft ? 'nullable' : 'required') . '|string',
             'tanggal_mulai' => ($isDraft ? 'nullable' : 'required') . '|date',
-            'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
+            'tanggal_akhir' => $isDraft ? 'nullable|date' : 'nullable|date|after_or_equal:tanggal_mulai',
             'target_donasi' => ($isDraft ? 'nullable' : 'required') . '|numeric|min:1',
             'minimal_donasi' => 'nullable|numeric|min:0',
             'kategori_id' => ($isDraft ? 'nullable' : 'required') . '|exists:kategori,id',
@@ -228,7 +228,9 @@ class CampaignController extends Controller
             }
 
             // Campaign tanpa tanggal akhir diperlakukan sebagai sustainable.
-            $campaignType = $request->tanggal_akhir ? $request->campaign_type : 'sustainable';
+            $campaignType = $request->tanggal_akhir && $request->campaign_type
+                ? $request->campaign_type
+                : 'sustainable';
             $approvalStatus = in_array($campaignType, ['emergency', 'sustainable']) ? 'pending' : 'approved';
 
             // Siapkan custom_slug
@@ -570,7 +572,9 @@ class CampaignController extends Controller
             'judul' => 'required|string|max:255',
             'deskripsi' => ($isDraft ? 'nullable' : 'required') . '|string',
             'tanggal_mulai' => ($isDraft ? 'nullable' : 'required') . '|date',
-            'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'tanggal_berakhir' => $isDraft
+                ? ['nullable', 'date']
+                : ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'target_donasi' => [($isDraft ? 'nullable' : 'required'), 'numeric', 'min:1'],
             'minimal_donasi' => ['nullable', 'numeric', 'min:0'],
             'kategori_id' => [($isDraft ? 'nullable' : 'required'), 'exists:kategori,id'],
@@ -616,7 +620,7 @@ class CampaignController extends Controller
             // ========================================================
             // DETERMINE CAMPAIGN TYPE
             // ========================================================
-            $campaignType = $request->tanggal_berakhir
+            $campaignType = $request->tanggal_berakhir && $request->campaign_type
                 ? $request->campaign_type
                 : 'sustainable';
 
