@@ -22,7 +22,7 @@ class HomeController extends Controller
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
-            ->where('status', 'published')
+            ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
@@ -49,7 +49,7 @@ class HomeController extends Controller
         // Hero campaign dipilih secara eksplisit oleh admin (maksimal 5).
         // Tidak ada fallback kategori agar konten hero selalu sesuai kurasi admin.
         $heroCampaigns = Campaign::with(['penggalangDana', 'donasi.pembayaran'])
-            ->where('status', 'published')
+            ->where('publication_status', 'published')
             ->where('is_featured_hero', true)
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
