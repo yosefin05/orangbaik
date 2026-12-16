@@ -162,14 +162,23 @@ class PenggalangDanaBeritaController extends Controller
             'status'      => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
 
+        $oldThumbnail = null;
         if ($request->hasFile('thumbnail')) {
-            if ($beritum->thumbnail) {
-                Storage::disk('public')->delete($beritum->thumbnail);
+            $newThumbnail = $request->file('thumbnail')->store('berita/thumbnail', 'public');
+            if (!$newThumbnail) {
+                throw ValidationException::withMessages([
+                    'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
+                ]);
             }
-            $data['thumbnail'] = $request->file('thumbnail')->store('berita/thumbnail', 'public');
+            $oldThumbnail = $beritum->thumbnail;
+            $data['thumbnail'] = $newThumbnail;
         }
 
         $beritum->update($data);
+
+        if ($oldThumbnail) {
+            Storage::disk('public')->delete($oldThumbnail);
+        }
 
         return redirect($beritum->status === 'draft' ? route('penggalang.berita.edit', $beritum) : route('berita.show', $beritum->custom_slug ?? $beritum->slug))
             ->with('success', $beritum->status === 'draft' ? 'Draft berita berhasil diperbarui.' : 'Berita berhasil diperbarui.');
