@@ -20,7 +20,7 @@ return new class extends Migration
         });
 
         Schema::table('campaign', function (Blueprint $table) {
-            $table->string('status', 20)->default('published')->index();
+            $table->string('publication_status', 20)->default('published')->index();
             $table->string('thumbnail')->nullable()->change();
             $table->text('deskripsi')->nullable()->change();
             $table->date('tanggal_mulai')->nullable()->change();
@@ -45,8 +45,8 @@ return new class extends Migration
         });
 
         Schema::table('campaign', function (Blueprint $table) {
-            $table->dropIndex(['status']);
-            $table->dropColumn('status');
+            $table->dropIndex(['publication_status']);
+            $table->dropColumn('publication_status');
             $table->string('thumbnail')->nullable(false)->change();
             $table->text('deskripsi')->nullable(false)->change();
             $table->date('tanggal_mulai')->nullable(false)->change();
