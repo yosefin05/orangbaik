@@ -189,4 +189,22 @@ class PenggalangDashboardTest extends TestCase
             ->assertSee('assets/logo-biru.png', false)
             ->assertDontSee('favicon.ico', false);
     }
+    public function test_campaign_drafts_are_private_and_remain_editable_from_the_owner_dashboard(): void
+    {
+        [$user, $penggalang] = $this->penggalang('Yayasan Draft');
+        $draft = $this->campaign($penggalang, 'Campaign Draft Pribadi');
+        $draft->update([
+            'publication_status' => 'draft',
+            'is_active' => false,
+        ]);
+
+        $this->get(route('campaign.show', $draft->slug))->assertNotFound();
+
+        $this->actingAs($user)
+            ->get(route('penggalang.dashboard'))
+            ->assertOk()
+            ->assertSee('Campaign Draft Pribadi')
+            ->assertSee('Lanjutkan Draft');
+    }
+
 }
