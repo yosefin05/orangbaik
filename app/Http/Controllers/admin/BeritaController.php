@@ -44,27 +44,28 @@ class BeritaController extends Controller
 
     public function store(Request $request)
     {
+        $isDraft = $request->input('action') === 'draft';
         $request->validate(
             [
-                'thumbnail' => 'required|image|max:2048',
-                'judul' => 'required|max:255',
-                'isi' => 'required',
+                'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|max:2048',
+                'judul' => 'required|string|max:255',
+                'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
                 'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug',
             ]
         );
 
         DB::transaction(function () use ($request) {
 
-            $thumbnail = $request
-                ->file('thumbnail')
-                ->store('berita/thumbnail', 'public');
-            if (!$thumbnail) {
+            $thumbnail = $request->hasFile('thumbnail')
+                ? $request->file('thumbnail')->store('berita/thumbnail', 'public')
+                : null;
+            if ($request->hasFile('thumbnail') && !$thumbnail) {
                 throw ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
 
-            $isi = $this->processImages($request->isi);
+            $isi = $this->processImages($request->input('isi', ''));
 
             $berita = Berita::create([
                 'thumbnail' => $thumbnail,
@@ -100,16 +101,17 @@ class BeritaController extends Controller
         Request $request,
         Berita $beritum
     ) {
+        $isDraft = $request->input('action') === 'draft';
         $request->validate(
             [
                 'thumbnail' => 'nullable|image|max:2048',
                 'judul' => 'required|max:255',
-                'isi' => 'required',
+                'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
                 'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
             ]
         );
 
-        $isi = $this->processImages($request->isi);
+        $isi = $this->processImages($request->input('isi', ''));
 
         $data = [
             'judul' => $request->judul,
