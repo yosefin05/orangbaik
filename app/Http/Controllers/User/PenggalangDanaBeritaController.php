@@ -103,17 +103,18 @@ class PenggalangDanaBeritaController extends Controller
 
         $isi = $this->processImages($request->isi);
 
-        Berita::create([
+        $berita = Berita::create([
             'thumbnail'   => $thumbnail,
             'judul'       => $request->judul,
             'isi'         => RichText::clean($isi),
             'slug'        => Str::slug($request->judul),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
             'user_id'     => Auth::id(),
+            'status'      => $request->input('action') === 'draft' ? 'draft' : 'published',
         ]);
 
-        return redirect()->route('berita.index')
-            ->with('success', 'Berita berhasil ditambahkan.');
+        return redirect($berita->status === 'draft' ? route('pages.berita.edit', $berita) : route('berita.index'))
+            ->with('success', $berita->status === 'draft' ? 'Draft berita berhasil disimpan.' : 'Berita berhasil ditambahkan.');
     }
 
     /**
@@ -152,6 +153,7 @@ class PenggalangDanaBeritaController extends Controller
             'isi'         => RichText::clean($isi),
             'slug'        => Str::slug($request->judul),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
+            'status'      => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
 
         if ($request->hasFile('thumbnail')) {
@@ -163,8 +165,8 @@ class PenggalangDanaBeritaController extends Controller
 
         $beritum->update($data);
 
-        return redirect()->route('berita.show', $beritum->custom_slug ?? $beritum->slug)
-            ->with('success', 'Berita berhasil diperbarui.');
+        return redirect($beritum->status === 'draft' ? route('pages.berita.edit', $beritum) : route('berita.show', $beritum->custom_slug ?? $beritum->slug))
+            ->with('success', $beritum->status === 'draft' ? 'Draft berita berhasil diperbarui.' : 'Berita berhasil diperbarui.');
     }
 
     /**
