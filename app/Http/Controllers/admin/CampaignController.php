@@ -389,7 +389,8 @@ class CampaignController extends Controller
 
         if ($featured) {
             $now = now();
-            $eligible = $campaign->is_active
+            $eligible = $campaign->publication_status === 'published'
+                && $campaign->is_active
                 && $campaign->tanggal_mulai <= $now
                 && (!$campaign->tanggal_berakhir || $campaign->tanggal_berakhir >= $now)
                 && ($campaign->campaign_type === 'regular' || $campaign->approval_status === 'approved');
