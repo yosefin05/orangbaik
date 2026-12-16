@@ -5,6 +5,8 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\Testimoni;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class TestimoniController extends Controller
 {
@@ -36,8 +38,12 @@ class TestimoniController extends Controller
             'isi_testimoni' => 'required',
         ]);
 
-        $foto = $request->file('foto_profil')
-            ->store('testimoni', 'public');
+        $foto = $request->file('foto_profil')->store('testimoni', 'public');
+        if (!$foto) {
+            throw ValidationException::withMessages([
+                'foto_profil' => 'Foto testimoni gagal diunggah. Silakan coba lagi.',
+            ]);
+        }
 
         Testimoni::create([
             'user_id' => auth()->id(),
@@ -86,15 +92,23 @@ class TestimoniController extends Controller
             'isi_testimoni' => $request->isi_testimoni,
         ];
 
+        $oldPhoto = null;
         if ($request->hasFile('foto_profil')) {
-
-            $foto = $request->file('foto_profil')
-                ->store('testimoni', 'public');
-
+            $foto = $request->file('foto_profil')->store('testimoni', 'public');
+            if (!$foto) {
+                throw ValidationException::withMessages([
+                    'foto_profil' => 'Foto testimoni baru gagal diunggah. Foto lama tetap dipertahankan.',
+                ]);
+            }
+            $oldPhoto = $testimoni->foto_profil;
             $data['foto_profil'] = $foto;
         }
 
         $testimoni->update($data);
+
+        if ($oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         return redirect()
             ->route('admin.testimoni.index')
