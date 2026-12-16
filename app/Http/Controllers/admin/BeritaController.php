@@ -158,13 +158,25 @@ class BeritaController extends Controller
 
                 // Kalau gagal decode, biarkan gambar seperti semula
                 if ($imageData === false) {
-                    return $matches[0];
+                    throw ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                    ]);
                 }
 
                 // Pastikan ekstensi valid
-                if ($extension === 'jpg') {
-                    $extension = 'jpeg';
+                $imageInfo = @getimagesizefromstring($imageData);
+                $allowedMimeTypes = [
+                    'image/jpeg' => 'jpeg',
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                ];
+                $mimeType = $imageInfo['mime'] ?? null;
+                if (!isset($allowedMimeTypes[$mimeType])) {
+                    throw ValidationException::withMessages([
+                        'content' => 'Format gambar di dalam konten tidak didukung.',
+                    ]);
                 }
+                $extension = $allowedMimeTypes[$mimeType];
 
                 // Buat nama file unik
                 $filename = Str::uuid() . '.' . $extension;
