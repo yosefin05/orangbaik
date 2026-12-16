@@ -60,7 +60,7 @@ class SearchController extends Controller
                     ->withCount([
                         'donasi as jumlah_donatur' => $settlementDonasi,
                     ])
-                    ->where('status', 'published')
+                    ->where('publication_status', 'published')
                     ->where('is_active', true)
                     ->where(function ($query) {
                         $query->where('campaign_type', 'regular')
