@@ -138,7 +138,7 @@ class FundraiserController extends Controller
             ->where('status', 'active')
             ->firstOrFail();
 
-        abort_unless($campaign->is_active && $campaign->isApproved(), 404);
+        abort_unless($campaign->publication_status === 'published' && $campaign->is_active && $campaign->isApproved(), 404);
 
         session()->put('campaign_referral.' . $fundraiser->campaign_id, $fundraiser->referral_code);
 
@@ -177,6 +177,7 @@ class FundraiserController extends Controller
         abort_unless(
             $fundraiser?->status === 'active'
                 && $fundraiser->campaign?->publication_status === 'published'
+                && $fundraiser->campaign?->publication_status === 'published'
                 && $fundraiser->campaign?->is_active
                 && $fundraiser->campaign?->isApproved(),
             404
@@ -189,6 +190,7 @@ class FundraiserController extends Controller
     {
         abort_unless(
             $fundraiser?->status === 'active'
+                && $fundraiser->campaign?->publication_status === 'published'
                 && $fundraiser->campaign?->is_active
                 && $fundraiser->campaign?->isApproved(),
             404
