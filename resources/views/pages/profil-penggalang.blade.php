@@ -39,10 +39,10 @@
                     </button>
 
                     <img src="{{ $penggalang->isIndividu()
-    ? asset('assets/profile-banner.png')
+    ? asset('assets/profile-banner.png') . '?v=20261216'
     : ($penggalang->thumbnail
         ? asset('storage/' . $penggalang->thumbnail)
-        : asset('assets/profile-banner.png')) }}" alt="{{ $penggalang->nama_penggalang }}"
+        : asset('assets/profile-banner.png') . '?v=20261216') }}" alt="{{ $penggalang->nama_penggalang }}"
                         class="penggalang-banner" width="1500" height="500" loading="eager" decoding="async">
                 </div>
             </div>

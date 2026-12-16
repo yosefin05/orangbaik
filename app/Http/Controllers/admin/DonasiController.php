@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Donasi;
 use App\Models\Campaign;
 use App\Models\User;
+use App\Models\PaymentChannel;
 use App\Services\ManualTransferService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,41 +23,7 @@ class DonasiController extends Controller
     public function index(Request $request)
     {
         $query = Donasi::with(['campaign', 'user', 'pembayaran.paymentChannel.gateway']);
-
-        // Filter by campaign
-        if ($request->filled('campaign_id')) {
-            $query->where('campaign_id', $request->campaign_id);
-        }
-
-        // Filter by status pembayaran
-        if ($request->filled('status')) {
-            $statusFilter = $request->status;
-            $query->whereHas('pembayaran', function ($q) use ($statusFilter) {
-                if (in_array($statusFilter, ['expired', 'expire'])) {
-                    $q->whereIn('transaction_status', ['expired', 'expire']);
-                } else {
-                    $q->where('transaction_status', $statusFilter);
-                }
-            });
-        }
-
-        // Filter by date
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-
-        // Search by nama donatur, email, atau nomor hp
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_donatur', 'LIKE', "%{$search}%")
-                    ->orWhere('email', 'LIKE', "%{$search}%")
-                    ->orWhere('no_hp', 'LIKE', "%{$search}%");
-            });
-        }
+        $this->applyDonationFilters($query, $request);
 
         // Hitung statistik akurat berdasarkan query yang difilter
         $totalDonasiCount = (clone $query)->count();
@@ -81,11 +48,13 @@ class DonasiController extends Controller
 
         $donasi    = $query->latest()->paginate(20)->withQueryString();
         $campaigns = Campaign::orderBy('judul')->get();
+        $paymentChannels = PaymentChannel::with('gateway')->orderBy('name')->get();
         $statuses  = ['pending', 'settlement', 'failed', 'expired'];
 
         return view('admin.donasi.index', compact(
             'donasi',
             'campaigns',
+            'paymentChannels',
             'statuses',
             'totalDonasiCount',
             'totalTerkumpul',
@@ -346,117 +315,230 @@ class DonasiController extends Controller
 
 
     /**
-     * Prevent spreadsheet formula execution when administrators open exported
-     * donor-controlled text in Excel or similar spreadsheet applications.
+     * Apply the same dashboard filters to the listing, statistics and export.
      */
-    private static function csvSafeText($value): string
+    private function applyDonationFilters($query, Request $request): void
     {
-        $text = $value === null ? '-' : (string) $value;
-
-        if ($text !== '' && preg_match('/^[\\x00-\\x20]*[=+\\-@]/u', $text)) {
-            return "'" . $text;
-        }
-
-        return $text;
-    }
-
-    public function export(Request $request)
-    {
-        $query = Donasi::with(['campaign', 'user', 'pembayaran.paymentChannel.gateway']);
-
-        // Apply filters
         if ($request->filled('campaign_id')) {
-            $query->where('campaign_id', $request->campaign_id);
+            $query->where('campaign_id', $request->input('campaign_id'));
         }
+
         if ($request->filled('status')) {
-            $query->whereHas('pembayaran', function ($q) use ($request) {
-                if (in_array($request->status, ['expired', 'expire'], true)) {
+            $statusFilter = $request->input('status');
+            $query->whereHas('pembayaran', function ($q) use ($statusFilter) {
+                if (in_array($statusFilter, ['expired', 'expire'], true)) {
                     $q->whereIn('transaction_status', ['expired', 'expire']);
                 } else {
-                    $q->where('transaction_status', $request->status);
+                    $q->where('transaction_status', $statusFilter);
                 }
             });
         }
+
+        if ($request->filled('payment_channel_id')) {
+            $query->whereHas('pembayaran', function ($q) use ($request) {
+                $q->where('payment_channel_id', $request->input('payment_channel_id'));
+            });
+        }
+
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->whereDate('created_at', '>=', $request->input('date_from'));
         }
+
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->whereDate('created_at', '<=', $request->input('date_to'));
         }
+
         if ($request->filled('search')) {
-            $search = trim($request->search);
+            $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('nama_donatur', 'LIKE', "%{$search}%")
                     ->orWhere('email', 'LIKE', "%{$search}%")
                     ->orWhere('no_hp', 'LIKE', "%{$search}%");
             });
         }
+    }
 
-        $donasi = $query->latest()->get();
+    /**
+     * Escape values for safe inclusion in XML text nodes.
+     */
+    private static function xlsxXmlText($value): string
+    {
+        $text = $value === null ? '-' : (string) $value;
+        $text = preg_replace('/[^\x09\x0A\x0D\x20-\x{D7FF}\x{E000}-\x{FFFD}]/u', '', $text) ?? '';
 
-        $filename = 'donasi_orangbaik_' . date('Y-m-d_His') . '.csv';
+        return htmlspecialchars($text, ENT_QUOTES | ENT_XML1, 'UTF-8');
+    }
 
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
-        ];
+    private static function xlsxColumnName(int $number): string
+    {
+        $name = '';
+        while ($number > 0) {
+            $number--;
+            $name = chr(65 + ($number % 26)) . $name;
+            $number = intdiv($number, 26);
+        }
 
-        $callback = function () use ($donasi) {
-            $file = fopen('php://output', 'w');
+        return $name;
+    }
 
-            // Write UTF-8 BOM so Excel opens special characters correctly
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+    /**
+     * Build a standards-compliant XLSX package using uncompressed ZIP entries.
+     * This avoids adding a runtime Composer dependency or requiring ext-zip.
+     */
+    private static function buildXlsx(array $rows): string
+    {
+        $sheetRows = '';
 
-            // Header CSV
-            fputcsv($file, [
-                'ID Donasi',
-                'Order ID',
-                'Campaign',
-                'Nama Donatur',
-                'Email',
-                'No. HP',
-                'Nominal (Rp)',
-                'Status Pembayaran',
-                'Metode Pembayaran',
-                'Payment Channel',
-                'Payment Gateway',
-                'Pesan Doa',
-                'Anonim',
-                'Waktu Donasi',
-                'Waktu Pembayaran',
-            ]);
+        foreach ($rows as $rowIndex => $row) {
+            $excelRow = $rowIndex + 1;
+            $cells = '';
 
-            // Data CSV
-            foreach ($donasi as $d) {
-                $pembayaran = $d->pembayaran;
-                $channel    = $pembayaran?->paymentChannel;
-                $gateway    = $channel?->gateway;
+            foreach ($row as $columnIndex => $value) {
+                $cellReference = self::xlsxColumnName($columnIndex + 1) . $excelRow;
+                $style = $rowIndex === 0 ? ' s="1"' : '';
 
-                fputcsv($file, [
-                    $d->id,
-                    self::csvSafeText($pembayaran?->order_id),
-                    self::csvSafeText($d->campaign?->judul),
-                    $d->is_anonim ? 'Anonim' : self::csvSafeText($d->nama_donatur),
-                    self::csvSafeText($d->email),
-                    $d->no_hp ? "'" . self::csvSafeText($d->no_hp) : '-',
-                    $d->nominal,
-                    ucfirst($pembayaran?->transaction_status ?? 'pending'),
-                    self::csvSafeText($pembayaran?->payment_type),
-                    self::csvSafeText($channel?->name),
-                    self::csvSafeText($gateway?->name),
-                    self::csvSafeText($d->pesan_doa),
-                    $d->is_anonim ? 'Ya' : 'Tidak',
-                    $d->created_at ? $d->created_at->format('Y-m-d H:i:s') : '-',
-                    $pembayaran?->paid_at ? \Carbon\Carbon::parse($pembayaran->paid_at)->format('Y-m-d H:i:s') : '-',
-                ]);
+                if (is_int($value) || is_float($value)) {
+                    $cells .= '<c r="' . $cellReference . '" t="n"' . $style . '><v>' . $value . '</v></c>';
+                } else {
+                    $cells .= '<c r="' . $cellReference . '" t="inlineStr"' . $style . '><is><t xml:space="preserve">'
+                        . self::xlsxXmlText($value)
+                        . '</t></is></c>';
+                }
             }
 
-            fclose($file);
-        };
+            $sheetRows .= '<row r="' . $excelRow . '">' . $cells . '</row>';
+        }
 
-        return response()->stream($callback, 200, $headers);
+        $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<sheetViews><sheetView workbookViewId="0"/></sheetViews>'
+            . '<sheetFormatPr defaultRowHeight="18"/>'
+            . '<sheetData>' . $sheetRows . '</sheetData>'
+            . '</worksheet>';
+
+        $files = [
+            '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                . '<Default Extension="xml" ContentType="application/xml"/>'
+                . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+                . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+                . '</Types>',
+            '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+                . '</Relationships>',
+            'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                . '<sheets><sheet name="Data Donasi" sheetId="1" r:id="rId1"/></sheets></workbook>',
+            'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+                . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+                . '</Relationships>',
+            'xl/styles.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+                . '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+                . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+                . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+                . '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+                . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+                . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+            'xl/worksheets/sheet1.xml' => $sheet,
+        ];
+
+        $zip = '';
+        $centralDirectory = '';
+        $offset = 0;
+        $dosTime = ((int) date('G') << 11) | ((int) date('i') << 5) | (int) floor((int) date('s') / 2);
+        $dosDate = (int) (((int) date('Y') - 1980) << 9 | (int) date('n') << 5 | (int) date('j'));
+
+        foreach ($files as $fileName => $contents) {
+            $crc = crc32($contents);
+            if ($crc < 0) {
+                $crc += 4294967296;
+            }
+            $nameLength = strlen($fileName);
+            $contentLength = strlen($contents);
+
+            $localHeader = pack('VvvvvvVVVvv', 0x04034b50, 20, 0, 0, $dosTime, $dosDate, $crc, $contentLength, $contentLength, $nameLength, 0);
+            $zip .= $localHeader . $fileName . $contents;
+
+            $centralDirectory .= pack(
+                'VvvvvvvVVVvvvvvVV',
+                0x02014b50, 20, 20, 0, 0, $dosTime, $dosDate,
+                $crc, $contentLength, $contentLength, $nameLength, 0, 0, 0, 0, 0, $offset
+            ) . $fileName;
+
+            $offset += strlen($localHeader) + $nameLength + $contentLength;
+        }
+
+        $zip .= $centralDirectory;
+        $zip .= pack('VvvvvVVv', 0x06054b50, 0, 0, count($files), count($files), strlen($centralDirectory), $offset, 0);
+
+        return $zip;
+    }
+
+    public function export(Request $request)
+    {
+        $query = Donasi::with(['campaign', 'user', 'pembayaran.paymentChannel.gateway']);
+        $this->applyDonationFilters($query, $request);
+
+        $donasi = $query->latest()->get();
+        $rows = [[
+            'ID Donasi',
+            'Order ID',
+            'Campaign',
+            'Nama Donatur',
+            'Email',
+            'No. HP',
+            'Nominal (Rp)',
+            'Status Pembayaran',
+            'Metode Pembayaran',
+            'Payment Channel',
+            'Payment Gateway',
+            'Pesan Doa',
+            'Anonim',
+            'Waktu Donasi',
+            'Waktu Pembayaran',
+        ]];
+
+        foreach ($donasi as $d) {
+            $pembayaran = $d->pembayaran;
+            $channel = $pembayaran?->paymentChannel;
+            $gateway = $channel?->gateway;
+
+            $rows[] = [
+                (int) $d->id,
+                $pembayaran?->order_id ?? '-',
+                $d->campaign?->judul ?? '-',
+                $d->is_anonim ? 'Anonim' : ($d->nama_donatur ?: '-'),
+                $d->email ?: '-',
+                $d->no_hp ?: '-',
+                (float) $d->nominal,
+                ucfirst($pembayaran?->transaction_status ?? 'pending'),
+                $pembayaran?->payment_type ?? '-',
+                $channel?->name ?? '-',
+                $gateway?->name ?? '-',
+                $d->pesan_doa ?? '-',
+                $d->is_anonim ? 'Ya' : 'Tidak',
+                $d->created_at ? $d->created_at->format('Y-m-d H:i:s') : '-',
+                $pembayaran?->paid_at ? \Carbon\Carbon::parse($pembayaran->paid_at)->format('Y-m-d H:i:s') : '-',
+            ];
+        }
+
+        $filename = 'donasi_orangbaik_' . date('Y-m-d_His') . '.xlsx';
+        $xlsx = self::buildXlsx($rows);
+
+        return response($xlsx, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Length' => (string) strlen($xlsx),
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ]);
     }
 }
