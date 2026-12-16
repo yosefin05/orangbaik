@@ -350,6 +350,32 @@
         </div>
     </section>
 
+    @if ($draftUpdates->isNotEmpty())
+        <section class="ob-card ob-card-lg">
+            <div class="card-topbar">
+                <div>
+                    <h2>Draft Update Campaign</h2>
+                    <p class="card-subtitle">Draft belum tampil di halaman publik.</p>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Judul</th><th>Dibuat Oleh</th><th>Terakhir Diubah</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                        @foreach ($draftUpdates as $draftUpdate)
+                            <tr>
+                                <td><p class="cell-title">{{ $draftUpdate->judul_update }}</p></td>
+                                <td>{{ $draftUpdate->user?->name ?? '-' }}</td>
+                                <td class="text-muted-strong">{{ $draftUpdate->updated_at->format('d M Y') }}</td>
+                                <td><a class="btn btn-sm btn-outline-primary" href="{{ route('campaign.update.edit', [$campaign->slug, $draftUpdate->id]) }}">Lanjutkan Edit</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     {{-- Fundraiser Pendukung --}}
     <section class="ob-card ob-card-lg fundraiser-admin-section">
         <div class="card-topbar">
