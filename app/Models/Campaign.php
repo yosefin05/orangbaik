@@ -85,7 +85,7 @@ class Campaign extends Model
 
     public function campaignUpdates()
     {
-        return $this->hasMany(Campaign_Update::class)->latest();
+        return $this->hasMany(Campaign_Update::class)->where('status', 'published')->latest();
     }
 
     public function campaignFundraisers()
