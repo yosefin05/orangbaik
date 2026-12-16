@@ -21,6 +21,7 @@ class SitemapController extends Controller
         ];
 
         $campaigns = Campaign::query()
+            ->where('status', 'published')
             ->where('is_active', true)
             // Keep sitemap eligibility aligned with CampaignController::show().
             // A campaign must be active and pass the same public approval gate
