@@ -7,6 +7,7 @@ use App\Models\Berita;
 use App\Models\Campaign;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -101,7 +102,7 @@ class PenggalangDanaBeritaController extends Controller
 
         $thumbnail = $request->file('thumbnail')->store('berita/thumbnail', 'public');
         if (!$thumbnail) {
-            throw \Illuminate\Validation\\ValidationException::withMessages([
+            ValidationException::withMessages([
                 'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
             ]);
         }
@@ -234,7 +235,7 @@ class PenggalangDanaBeritaController extends Controller
                 $path = 'berita/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    throw \Illuminate\Validation\\ValidationException::withMessages([
+                    ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
