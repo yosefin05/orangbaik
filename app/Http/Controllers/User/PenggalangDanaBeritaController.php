@@ -228,7 +228,11 @@ class PenggalangDanaBeritaController extends Controller
                 $filename = Str::uuid() . '.' . $extension;
                 $path = 'berita/' . $filename;
 
-                Storage::disk('public')->put($path, $imageData);
+                if (!Storage::disk('public')->put($path, $imageData)) {
+                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                    ]);
+                }
 
                 $url = '/storage/' . ltrim($path, '/');
 
