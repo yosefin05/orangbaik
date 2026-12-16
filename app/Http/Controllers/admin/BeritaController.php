@@ -58,7 +58,7 @@ class BeritaController extends Controller
                 ->file('thumbnail')
                 ->store('berita/thumbnail', 'public');
             if (!$thumbnail) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                throw \Illuminate\Validation\\ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
