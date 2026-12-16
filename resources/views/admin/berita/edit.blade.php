@@ -151,7 +151,8 @@
             <div class="form-footer">
                 <div class="form-actions">
 
-                    <button type="submit" class="btn-primary">
+                    <button type="submit" name="action" value="draft" class="btn-secondary">Simpan Draft</button>
+                    <button type="submit" name="action" value="publish" class="btn-primary">
                         <i class="bi bi-save"></i>
                         <span>Simpan Perubahan</span>
                     </button>
