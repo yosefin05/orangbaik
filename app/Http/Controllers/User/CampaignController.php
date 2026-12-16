@@ -31,6 +31,7 @@ class CampaignController extends Controller
 
         // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
+            ->where('status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
@@ -372,6 +373,7 @@ class CampaignController extends Controller
             'kategori',
             'filter'
         ])
+            ->where('status', 'published')
             ->where('is_active', true)
             // Direct URLs must enforce the same approval gate as public listings.
             ->where(function ($query) {
@@ -434,6 +436,7 @@ class CampaignController extends Controller
         // 4. CAMPAIGN LAIN UNTUK SIDEBAR (TANPA YANG SEDANG DILIHAT)
         // ============================================================
         $campaignLain = Campaign::with(['penggalangDana'])
+            ->where('status', 'published')
             ->where('is_active', true)
             ->where('id', '!=', $campaign->id)
             ->where('tanggal_mulai', '<=', now())
