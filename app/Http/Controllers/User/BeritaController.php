@@ -28,7 +28,8 @@ class BeritaController extends Controller
         })
             ->firstOrFail();
 
-        $relatedNews = Berita::where('id', '!=', $berita->id)
+        $relatedNews = Berita::where('status', 'published')
+            ->where('id', '!=', $berita->id)
             ->latest()
             ->take(8)
             ->get();
