@@ -160,7 +160,7 @@ class Campaign extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('publication_status', 'published')->where('is_active', true);
     }
 
     public function scopeApproved($query)
@@ -344,7 +344,8 @@ class Campaign extends Model
 
     public function isDonatable(): bool
     {
-        return $this->is_active
+        return $this->publication_status === 'published'
+            && $this->is_active
             && $this->isApproved()
             && $this->isTimeActive()
             && $this->target_donasi > 0;
