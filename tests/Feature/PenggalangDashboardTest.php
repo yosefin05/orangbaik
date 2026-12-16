@@ -207,4 +207,25 @@ class PenggalangDashboardTest extends TestCase
             ->assertSee('Lanjutkan Draft');
     }
 
+    public function test_campaign_can_be_saved_as_a_partial_draft_without_publish_fields(): void
+    {
+        [$user, $penggalang] = $this->penggalang('Yayasan Partial Draft');
+
+        $response = $this->actingAs($user)->post(route('campaign.store'), [
+            'action' => 'draft',
+            'judul' => 'Draft Campaign Belum Lengkap',
+        ]);
+
+        $campaign = Campaign::where('judul', 'Draft Campaign Belum Lengkap')->firstOrFail();
+
+        $response->assertRedirect(route('campaign.edit', $campaign));
+        $this->assertSame('draft', $campaign->publication_status);
+        $this->assertFalse($campaign->is_active);
+        $this->assertNull($campaign->thumbnail);
+        $this->assertNull($campaign->tanggal_mulai);
+        $this->assertNull($campaign->target_donasi);
+        $this->assertNull($campaign->kategori_id);
+        $this->assertSame($penggalang->id, $campaign->penggalang_dana_id);
+    }
+
 }
