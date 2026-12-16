@@ -534,6 +534,14 @@ document.addEventListener("DOMContentLoaded", function () {
             const errorContainer = document.getElementById("validationErrors");
             if (errorContainer) errorContainer.remove();
 
+            if (submitter && submitter.name === "action") {
+                const actionInput = document.createElement("input");
+                actionInput.type = "hidden";
+                actionInput.name = "action";
+                actionInput.value = submitter.value;
+                form.appendChild(actionInput);
+            }
+
             if (submitter && submitter.tagName === "BUTTON") {
                 submitter.disabled = true;
                 submitter.classList.add("btn-loading");
