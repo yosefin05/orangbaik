@@ -533,6 +533,7 @@ class CampaignController extends Controller
 
     public function update(Request $request, Campaign $campaign)
     {
+        $isDraft = $request->input('action') === 'draft';
         $penggalang = auth()->user()->penggalangDana;
         $isOwner = $penggalang && (int) $campaign->penggalang_dana_id === (int) $penggalang->id;
         $isAdmin = auth()->user()->isAdmin();
@@ -567,19 +568,19 @@ class CampaignController extends Controller
         // ============================================================
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
-            'deskripsi' => 'required|string',
-            'tanggal_mulai' => 'required|date',
+            'deskripsi' => ($isDraft ? 'nullable' : 'required') . '|string',
+            'tanggal_mulai' => ($isDraft ? 'nullable' : 'required') . '|date',
             'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'target_donasi' => ['required', 'numeric', 'min:1'],
+            'target_donasi' => [($isDraft ? 'nullable' : 'required'), 'numeric', 'min:1'],
             'minimal_donasi' => ['nullable', 'numeric', 'min:0'],
-            'kategori_id' => ['required', 'exists:kategori,id'],
-            'campaign_type' => ['required', 'in:regular,emergency,sustainable'],
+            'kategori_id' => [($isDraft ? 'nullable' : 'required'), 'exists:kategori,id'],
+            'campaign_type' => [($isDraft ? 'nullable' : 'required'), 'in:regular,emergency,sustainable'],
             'enable_nama_pekurban' => ['sometimes', 'boolean'],
 
             // WEBP SUPPORT
             'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
 
-            'filter' => ['required', 'array', 'min:1', 'max:4'],
+            'filter' => [$isDraft ? 'nullable' : 'required', 'array', 'min:1', 'max:4'],
             'filter.*' => ['exists:filter,id'],
 
             'packages' => ['nullable', 'array'],
@@ -646,19 +647,19 @@ class CampaignController extends Controller
             // ========================================================
             $data = [
                 'judul' => $validated['judul'],
-                'deskripsi' => RichText::clean($this->processImages($validated['deskripsi'])),
-                'tanggal_mulai' => $validated['tanggal_mulai'],
+                'deskripsi' => RichText::clean($this->processImages($validated['deskripsi'] ?? '')),
+                'tanggal_mulai' => $validated['tanggal_mulai'] ?? null,
                 'tanggal_berakhir' => $validated['tanggal_berakhir'] ?? null,
-                'target_donasi' => $validated['target_donasi'],
+                'target_donasi' => $validated['target_donasi'] ?? null,
                 'minimal_donasi' => $minimalDonasi,
-                'kategori_id' => $validated['kategori_id'],
+                'kategori_id' => $validated['kategori_id'] ?? null,
                 'campaign_type' => $campaignType,
                 'approval_status' => $approvalStatus,
                 'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
                 // Recalculate visibility when extending an expired campaign:
                 // regular campaigns go live immediately when their dates are valid,
                 // while emergency/sustainable campaigns stay hidden until approved.
-                'is_active' => $request->input('action') === 'draft' ? false : (
+                'is_active' => $isDraft ? false : (
                     \Carbon\Carbon::parse($validated['tanggal_mulai'])->lte(now())
                     && (empty($validated['tanggal_berakhir']) || \Carbon\Carbon::parse($validated['tanggal_berakhir'])->gte(now()))
                     && ($campaignType === 'regular' || $approvalStatus === 'approved')
