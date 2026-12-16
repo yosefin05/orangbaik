@@ -124,17 +124,17 @@
                         $stat = $campaignStats[$cmp->id];
                     @endphp
                     <article class="pd-campaign">
-                        <a href="{{ $cmp->status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}" class="pd-campaign-thumb" tabindex="-1" aria-hidden="true">
+                        <a href="{{ $cmp->publication_status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}" class="pd-campaign-thumb" tabindex="-1" aria-hidden="true">
                             <img src="{{ asset('storage/' . $cmp->thumbnail) }}" alt="" loading="lazy">
                         </a>
 
                         <div class="pd-campaign-main">
                             <div class="pd-campaign-top">
-                                <span class="pd-badge {{ $cmp->status === 'draft' ? 'is-muted' : $statusTone($stat['status']) }}">{{ $cmp->status === 'draft' ? 'Draft' : $stat['status'] }}</span>
+                                <span class="pd-badge {{ $cmp->publication_status === 'draft' ? 'is-muted' : $statusTone($stat['status']) }}">{{ $cmp->publication_status === 'draft' ? 'Draft' : $stat['status'] }}</span>
                                 <span class="pd-campaign-type">{{ ucfirst($cmp->campaign_type) }}</span>
                             </div>
 
-                            <h3><a href="{{ $cmp->status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}">{{ $cmp->judul }}</a></h3>
+                            <h3><a href="{{ $cmp->publication_status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}">{{ $cmp->judul }}</a></h3>
 
                             <div class="pd-campaign-funds">
                                 <strong>{{ $rupiah($stat['terkumpul']) }}</strong>
@@ -156,7 +156,7 @@
                             </p>
 
                             <div class="pd-campaign-actions">
-                                @if ($cmp->status === 'published')
+                                @if ($cmp->publication_status === 'published')
                                     <a href="{{ $cmp->public_url }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-eye" aria-hidden="true"></i> Lihat</a>
                                 @else
                                     <a href="{{ route('campaign.edit', $cmp) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-pencil" aria-hidden="true"></i> Lanjutkan Draft</a>
