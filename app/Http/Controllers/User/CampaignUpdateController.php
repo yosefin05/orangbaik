@@ -54,7 +54,7 @@ class CampaignUpdateController extends Controller
         ]);
 
         // Simpan update
-        $isiUpdate = $this->processImages($request->input('isi_update', ''));
+        $isiUpdate = $this->processImages(($request->input('isi_update') ?? ''));
 
         $update = Campaign_Update::create([
             'campaign_id' => $campaign->id,
@@ -112,7 +112,7 @@ class CampaignUpdateController extends Controller
         ]);
 
         // Update data
-        $isiUpdate = $this->processImages($request->input('isi_update', ''));
+        $isiUpdate = $this->processImages(($request->input('isi_update') ?? ''));
 
         $update->update([
             'judul_update' => $request->judul_update,
