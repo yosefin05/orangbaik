@@ -217,13 +217,7 @@ class PenggalangDashboardTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors();
-        if (!$response->getSession()->has('success')) {
-            $this->fail('Draft save response: ' . json_encode([
-                'redirect' => $response->headers->get('Location'),
-                'error' => $response->getSession()->get('error'),
-                'warning' => $response->getSession()->get('warning'),
-            ]));
-        }
+        $response->assertSessionHas('success');
         $campaign = Campaign::where('judul', 'Draft Campaign Belum Lengkap')->firstOrFail();
 
         $response->assertRedirect(route('campaign.edit', $campaign));
