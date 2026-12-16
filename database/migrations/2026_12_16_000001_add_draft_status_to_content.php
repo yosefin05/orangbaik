@@ -32,14 +32,13 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('campaign_update', function (Blueprint $table) {
-            $table->text('isi_update')->nullable(false)->change();
+            // Keep nullable draft fields on rollback so saved drafts are not lost.
             $table->dropIndex(['status']);
             $table->dropColumn('status');
         });
 
         Schema::table('berita', function (Blueprint $table) {
-            $table->string('thumbnail')->nullable(false)->change();
-            $table->text('isi')->nullable(false)->change();
+            // Keep nullable draft fields on rollback so saved drafts are not lost.
             $table->dropIndex(['status']);
             $table->dropColumn('status');
         });
@@ -47,11 +46,7 @@ return new class extends Migration
         Schema::table('campaign', function (Blueprint $table) {
             $table->dropIndex(['publication_status']);
             $table->dropColumn('publication_status');
-            $table->string('thumbnail')->nullable(false)->change();
-            $table->text('deskripsi')->nullable(false)->change();
-            $table->date('tanggal_mulai')->nullable(false)->change();
-            $table->unsignedBigInteger('target_donasi')->nullable(false)->change();
-            $table->foreignId('kategori_id')->nullable(false)->change();
+            // Keep nullable draft fields on rollback so saved drafts are not lost.
         });
 
     }
