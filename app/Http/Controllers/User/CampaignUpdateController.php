@@ -43,15 +43,16 @@ class CampaignUpdateController extends Controller
 
     public function store(Request $request, $slug)
     {
+        $isDraft = $request->input('action') === 'draft';
         $campaign = $this->authorizedCampaign($slug);
 
         $request->validate([
             'judul_update' => 'required|string|max:255',
-            'isi_update' => 'required|string',
+            'isi_update' => ($isDraft ? 'nullable' : 'required') . '|string',
         ]);
 
         // Simpan update
-        $isiUpdate = $this->processImages($request->isi_update);
+        $isiUpdate = $this->processImages($request->input('isi_update', ''));
 
         $update = Campaign_Update::create([
             'campaign_id' => $campaign->id,
@@ -91,6 +92,7 @@ class CampaignUpdateController extends Controller
      */
     public function update(Request $request, $slug, $id)
     {
+        $isDraft = $request->input('action') === 'draft';
         $campaign = $this->authorizedCampaign($slug);
 
         $query = Campaign_Update::where('campaign_id', $campaign->id)
@@ -104,11 +106,11 @@ class CampaignUpdateController extends Controller
 
         $request->validate([
             'judul_update' => 'required|string|max:255',
-            'isi_update' => 'required|string',
+            'isi_update' => ($isDraft ? 'nullable' : 'required') . '|string',
         ]);
 
         // Update data
-        $isiUpdate = $this->processImages($request->isi_update);
+        $isiUpdate = $this->processImages($request->input('isi_update', ''));
 
         $update->update([
             'judul_update' => $request->judul_update,
