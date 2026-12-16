@@ -13,6 +13,7 @@ use App\Models\Penggalang_Dana;
 use App\Models\Donasi;
 use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -219,7 +220,7 @@ class CampaignController extends Controller
             // Upload thumbnail
             $thumbnail = $request->file('thumbnail')->store('campaign/thumbnail', 'public');
             if (!$thumbnail) {
-                throw \Illuminate\Validation\\ValidationException::withMessages([
+                ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
@@ -931,7 +932,7 @@ class CampaignController extends Controller
                 $path = 'campaign/gambar/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
-                    throw \Illuminate\Validation\\ValidationException::withMessages([
+                    ValidationException::withMessages([
                         'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
