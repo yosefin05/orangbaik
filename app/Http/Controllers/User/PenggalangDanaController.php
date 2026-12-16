@@ -162,6 +162,9 @@ class PenggalangDanaController extends Controller
                 ->route('profile.user')
                 ->with('success', 'Pengajuan penggalang dana berhasil dikirim. Tim admin akan memverifikasi dalam 1-3 hari kerja.');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Fundraiser organization submission failed.', [
@@ -275,6 +278,9 @@ class PenggalangDanaController extends Controller
                 ->route('profile.user')
                 ->with('success', 'Pengajuan berhasil dikirim. Tim admin akan memverifikasi dalam 1-3 hari kerja.');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Fundraiser individual submission failed.', [
