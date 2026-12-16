@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class PenggalangDanaController extends Controller
 {
@@ -95,17 +96,14 @@ class PenggalangDanaController extends Controller
                 ? $request->file('thumbnail')->store('penggalang_dana/thumbnail', 'public')
                 : null;
             if ($request->hasFile('thumbnail') && !$thumbnail) {
-                throw new \\RuntimeException('Thumbnail penggalang gagal disimpan.');
+                throw new RuntimeException('Thumbnail penggalang gagal disimpan.');
             }
 
             $fotoProfil = $request->hasFile('foto_profil')
                 ? $request->file('foto_profil')->store('penggalang_dana/profil', 'public')
                 : null;
             if ($request->hasFile('foto_profil') && !$fotoProfil) {
-                throw new \\RuntimeException('Foto profil penggalang gagal disimpan.');
-            }
-            if ($request->hasFile('foto_profil') && !$fotoProfil) {
-                throw new \\RuntimeException('Foto profil penggalang gagal disimpan.');
+                throw new RuntimeException('Foto profil penggalang gagal disimpan.');
             }
 
             $penggalangDana = Penggalang_Dana::create([
@@ -142,7 +140,7 @@ class PenggalangDanaController extends Controller
                     $uploadedFile = $request->file("dokumen_files.{$index}");
                     $filePath = $uploadedFile->store("dokumen_penggalang/{$penggalangDana->id}", 'private');
                     if (!$filePath) {
-                        throw new \\RuntimeException('Dokumen verifikasi gagal disimpan.');
+                        throw new RuntimeException('Dokumen verifikasi gagal disimpan.');
                     }
                     $disk = 'private';
                 }
@@ -217,6 +215,9 @@ class PenggalangDanaController extends Controller
             $fotoProfil = $request->hasFile('foto_profil')
                 ? $request->file('foto_profil')->store('penggalang_dana/profil', 'public')
                 : null;
+            if ($request->hasFile('foto_profil') && !$fotoProfil) {
+                throw new RuntimeException('Foto profil penggalang gagal disimpan.');
+            }
 
             $penggalangDana = Penggalang_Dana::create([
                 'user_id'          => auth()->id(),
@@ -251,6 +252,9 @@ class PenggalangDanaController extends Controller
                 if ($request->hasFile("dokumen_files.{$i}")) {
                     $uploadedFile = $request->file("dokumen_files.{$i}");
                     $filePath = $uploadedFile->store("dokumen_penggalang/{$penggalangDana->id}", 'private');
+                    if (!$filePath) {
+                        throw new RuntimeException('Dokumen identitas gagal disimpan.');
+                    }
                     $disk = 'private';
                 }
 
