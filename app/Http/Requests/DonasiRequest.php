@@ -64,11 +64,11 @@ class DonasiRequest extends FormRequest
         $this->merge([
             'nominal' => $effectiveNominal > 0 ? $effectiveNominal : null,
             'package_quantity' => $quantity,
-            'nama_donatur' => $campaign?->enable_nama_donatur
-                ? $this->input('nama_donatur')
-                : null,
-            'is_anonim' => $this->boolean('anonymous_donor')
-                || $this->boolean('anonymous_message'),
+            // Nama donatur selalu diterima; pengaturan campaign lama tidak boleh
+            // menghapus identitas yang diisi pengguna.
+            'nama_donatur' => trim((string) $this->input('nama_donatur', '')) ?: null,
+            // Hanya pilihan sembunyikan nama yang menentukan status anonim donatur.
+            'is_anonim' => $this->boolean('anonymous_donor'),
         ]);
     }
 
@@ -129,7 +129,7 @@ class DonasiRequest extends FormRequest
             'package_quantity' => 'required|integer|min:1|max:99',
             'nominal' => 'required|integer|min:' . $minDonasi,
             'nominal_lainnya' => 'nullable|integer|min:' . $minDonasi,
-            'nama_donatur' => 'nullable|string|max:100',
+            'nama_donatur' => 'required_unless:anonymous_donor,on|nullable|string|max:100',
             'sapaan' => 'required|in:Kak,Pak,Bu',
             'no_hp' => 'required|string|max:20',
             'pesan' => 'nullable|string|max:255',
