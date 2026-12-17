@@ -148,7 +148,7 @@ class PreLaunchHardeningTest extends TestCase
             'no_hp'              => '081299998888',
         ]);
 
-        $response->assertUnprocessable();
+        $response->assertStatus(422);
         $response->assertJsonValidationErrors(['nama_donatur']);
     }
 
