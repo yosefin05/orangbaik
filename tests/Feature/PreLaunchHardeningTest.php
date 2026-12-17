@@ -110,6 +110,48 @@ class PreLaunchHardeningTest extends TestCase
         ]);
     }
 
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function guest_donor_name_is_saved_even_when_campaign_name_setting_is_disabled(): void
+    {
+        $this->assertFalse((bool) $this->campaign->enable_nama_donatur);
+
+        $formResponse = $this->get(route('donasi.create', $this->campaign->slug));
+        $formResponse->assertOk();
+        $formResponse->assertSee('id="nama_donatur"', false);
+
+        $response = $this->postJson(route('donasi.store', $this->campaign->slug), [
+            'payment_channel_id' => $this->channel->id,
+            'sapaan'             => 'Kak',
+            'nominal_lainnya'    => 150000,
+            'nama_donatur'       => 'Donatur Guest Uji',
+            'no_hp'              => '081299998888',
+            'pesan'              => 'Semoga bermanfaat',
+        ]);
+
+        $response->assertOk();
+        $response->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('donasi', [
+            'campaign_id'  => $this->campaign->id,
+            'nama_donatur' => 'Donatur Guest Uji',
+            'is_anonim'    => false,
+        ]);
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function guest_must_supply_a_name_unless_the_donor_chooses_anonymous(): void
+    {
+        $response = $this->postJson(route('donasi.store', $this->campaign->slug), [
+            'payment_channel_id' => $this->channel->id,
+            'sapaan'             => 'Kak',
+            'nominal_lainnya'    => 150000,
+            'no_hp'              => '081299998888',
+        ]);
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['nama_donatur']);
+    }
+
     /**  */
     #[\PHPUnit\Framework\Attributes\Test]
     public function financial_statistics_only_count_settlement_status()
