@@ -333,7 +333,7 @@
                             </select>
                             <div id="error-sapaan" class="error-text" role="alert" style="display:none;"></div>
                         </div>
-                        <div class="donor-name-field" @if(!$campaign->enable_nama_donatur) hidden @endif>
+                        <div class="donor-name-field">
                             <label for="nama_donatur" class="field-label">Nama Pekurban / Donatur</label>
                             <input
                                 class="field-input"
@@ -707,7 +707,7 @@
         let namaTersimpan = namaDonaturInput ? namaDonaturInput.value : '';
 
         function isAnonim() {
-            return anonymousDonor.checked || anonymousMessage.checked;
+            return anonymousDonor.checked;
         }
 
         namaDonaturInput.addEventListener('input', function () {
@@ -728,7 +728,6 @@
         }
 
         anonymousDonor.addEventListener('change', updateAnonim);
-        anonymousMessage.addEventListener('change', updateAnonim);
 
         // ----- Hapus error inline saat mengetik -----
         document.querySelectorAll('#nama_donatur, #no_hp, #pesan, #nominal_lainnya').forEach(function (el) {
@@ -788,6 +787,12 @@
             if (!validateNominal(getTotalNominal())) return;
 
             const noHpInput = document.getElementById('no_hp');
+            if (!anonymousDonor.checked && !namaDonaturInput.value.trim()) {
+                showError('nama_donatur', 'Nama donatur wajib diisi. Pilih anonim jika ingin menyembunyikan nama.');
+                namaDonaturInput.focus();
+                return;
+            }
+
             if (!noHpInput.value.trim()) {
                 showError('no_hp', 'Nomor WhatsApp / HP wajib diisi.');
                 noHpInput.focus();
