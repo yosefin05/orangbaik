@@ -334,7 +334,7 @@
                             <div id="error-sapaan" class="error-text" role="alert" style="display:none;"></div>
                         </div>
                         <div class="donor-name-field">
-                            <label for="nama_donatur" class="field-label">Nama Pekurban / Donatur</label>
+                            <label for="nama_donatur" class="field-label">Nama Donatur</label>
                             <input
                                 class="field-input"
                                 type="text"
@@ -711,7 +711,10 @@
         }
 
         namaDonaturInput.addEventListener('input', function () {
-            if (!isAnonim()) namaTersimpan = this.value;
+            if (!isAnonim()) {
+                namaTersimpan = this.value;
+                if (donorNameDisplay) donorNameDisplay.textContent = this.value || namaAsli || 'Donatur';
+            }
         });
 
         function updateAnonim() {
