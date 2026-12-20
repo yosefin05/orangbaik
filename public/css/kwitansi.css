@@ -359,11 +359,32 @@ body {
 @media print {
     @page { size: A4; margin: 1cm; }
 
-    body { min-height: 0; background: var(--bg); }
+    /* Halaman web memakai sticky-footer flex layout. Matikan saat mencetak
+       agar tinggi viewport tidak menghasilkan halaman PDF tambahan. */
+    html,
+    body {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        background: #fff;
+    }
 
-    .no-print { display: none !important; }
+    .no-print,
+    .kw-topbar,
+    .kw-thanks,
+    .kw-actions {
+        display: none !important;
+    }
 
-    .kw-page { max-width: 150mm; padding: 0; }
+    .kw-page {
+        display: block;
+        flex: none;
+        width: auto;
+        max-width: 150mm;
+        margin: 0 auto;
+        padding: 0;
+    }
     .kw-head { margin-bottom: var(--space-4); }
     .kw-brand img { width: 72px; height: 72px; }
     .kw-summary { padding-bottom: var(--space-4); }

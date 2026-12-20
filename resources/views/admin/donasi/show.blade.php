@@ -244,11 +244,20 @@
                     <h3><i class="bi bi-receipt"></i> Bukti Transfer</h3>
 
                     @if ($p->bukti_transfer)
-                        <a href="{{ route('donasi.bayar.bukti_transfer', $p->id) }}"
-                           target="_blank" rel="noopener noreferrer" class="donasi-proof">
-                            <img src="{{ route('donasi.bayar.bukti_transfer', $p->id) }}" alt="Bukti Transfer">
-                        </a>
-                        <p class="donasi-proof-hint">Klik gambar untuk melihat ukuran penuh.</p>
+                        @php
+                            $proofUrl = route('donasi.bayar.bukti_transfer', $p->id);
+                            $proofExtension = strtolower(pathinfo($p->bukti_transfer, PATHINFO_EXTENSION));
+                        @endphp
+                        @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp'], true))
+                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer" class="donasi-proof">
+                                <img src="{{ $proofUrl }}" alt="Bukti Transfer">
+                            </a>
+                            <p class="donasi-proof-hint">Klik gambar untuk melihat ukuran penuh.</p>
+                        @else
+                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
+                                <i class="bi bi-file-earmark-pdf"></i> Lihat atau unduh bukti transfer PDF
+                            </a>
+                        @endif
                     @else
                         <div class="alert alert-info mb-0">
                             <i class="bi bi-info-circle"></i> Donatur belum mengunggah bukti transfer.

@@ -421,14 +421,26 @@ return response()->json(array_merge([
                 'bail',
                 'required',
                 'file',
-                'mimes:jpg,jpeg,png,webp',
+                'mimes:jpg,jpeg,png,webp,pdf',
                 'max:5120',
                 function (string $attribute, mixed $file, \Closure $fail): void {
-                    if (
-                        $file instanceof \Illuminate\Http\UploadedFile
-                        && $file->isValid()
-                        && !self::isCompleteImage($file)
-                    ) {
+                    if (!$file instanceof \Illuminate\Http\UploadedFile || !$file->isValid()) {
+                        return;
+                    }
+
+                    // Terima PDF hasil unduhan m-banking, tetapi verifikasi signature-nya.
+                    if ($file->getMimeType() === 'application/pdf') {
+                        $realPath = $file->getRealPath();
+                        $data = $realPath !== false ? file_get_contents($realPath) : false;
+
+                        if (!is_string($data) || !str_starts_with($data, '%PDF-') || !str_contains($data, '%%EOF')) {
+                            $fail('File PDF tidak utuh atau rusak. Silakan unduh ulang bukti transfer.');
+                        }
+
+                        return;
+                    }
+
+                    if (!self::isCompleteImage($file)) {
                         $fail('File gambar tidak utuh atau rusak. Silakan pilih ulang foto bukti transfer.');
                     }
                 },
@@ -437,7 +449,7 @@ return response()->json(array_merge([
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
             'bukti_transfer.file'     => 'File bukti transfer tidak berhasil diterima server. Periksa koneksi dan coba unggah kembali.',
             'bukti_transfer.uploaded' => 'Unggahan terputus atau melebihi batas upload server. Silakan coba file yang lebih kecil atau hubungi admin.',
-            'bukti_transfer.mimes'    => 'File harus berupa gambar (JPG, PNG, WEBP).',
+            'bukti_transfer.mimes'    => 'File harus berupa gambar JPG, PNG, WEBP atau dokumen PDF.',
             'bukti_transfer.max'      => 'Ukuran file maksimal 5MB.',
         ]);
 
