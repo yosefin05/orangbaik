@@ -233,9 +233,19 @@
                                     <span class="upload-existing-label">
                                         <i class="bi bi-check-circle-fill"></i> Bukti transfer sudah diunggah
                                     </span>
-                                    <a href="{{ route('donasi.bayar.bukti_transfer', ['pembayaran' => $pembayaran->id, 'token' => request()->query('token')]) }}" target="_blank" rel="noopener noreferrer">
-                                        <img src="{{ route('donasi.bayar.bukti_transfer', ['pembayaran' => $pembayaran->id, 'token' => request()->query('token')]) }}" alt="Bukti Transfer" class="upload-preview">
-                                    </a>
+                                    @php
+                                        $proofUrl = route('donasi.bayar.bukti_transfer', ['pembayaran' => $pembayaran->id, 'token' => request()->query('token')]);
+                                        $proofExtension = strtolower(pathinfo($pembayaran->bukti_transfer, PATHINFO_EXTENSION));
+                                    @endphp
+                                    @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp'], true))
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
+                                            <img src="{{ $proofUrl }}" alt="Bukti Transfer" class="upload-preview">
+                                        </a>
+                                    @else
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
+                                            <i class="bi bi-file-earmark-pdf"></i> Lihat atau unduh bukti transfer PDF
+                                        </a>
+                                    @endif
                                     @if ($pembayaran->transaction_status === 'pending')
                                         <p class="upload-hint">Ingin mengganti? Pilih file baru di bawah.</p>
                                     @endif
@@ -250,8 +260,8 @@
                                     <label class="file-drop" for="bukti-input">
                                         <i class="bi bi-image"></i>
                                         <span class="file-drop-text">Pilih foto bukti transfer</span>
-                                        <small class="upload-hint">JPG, PNG, WEBP &middot; maks. 5MB</small>
-                                        <input id="bukti-input" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/jpg,image/webp" required>
+                                        <small class="upload-hint">JPG, PNG, WEBP, PDF &middot; maks. 5MB</small>
+                                        <input id="bukti-input" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/jpg,image/webp,application/pdf,.pdf" required>
                                     </label>
                                     <button type="submit" class="btn-upload">
                                         <i class="bi bi-send-fill"></i>
