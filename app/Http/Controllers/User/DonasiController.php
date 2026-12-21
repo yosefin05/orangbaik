@@ -469,14 +469,14 @@ return response()->json(array_merge([
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
             'bukti_transfer.file'     => 'File bukti transfer tidak berhasil diterima server. Periksa koneksi dan coba unggah kembali.',
             'bukti_transfer.uploaded' => 'Unggahan terputus atau melebihi batas upload server. Silakan coba file yang lebih kecil atau hubungi admin.',
-            'bukti_transfer.mimes'    => 'File harus berupa gambar JPG, PNG, WEBP, HEIC/HEIF atau dokumen PDF.',
+            'bukti_transfer.mimes'    => 'File harus berupa gambar JPG, PNG, WEBP, HEIC atau dokumen PDF.',
             'bukti_transfer.max'      => 'Ukuran file maksimal 5MB.',
         ]);
 
         $upload = $request->file('bukti_transfer');
         $convertedPath = null;
         try {
-            if (in_array(strtolower($upload->getClientOriginalExtension()), ['heic', 'heif'], true)) {
+            if (in_array(strtolower($upload->getClientOriginalExtension()), ['heic'], true)) {
                 $convertedPath = tempnam(sys_get_temp_dir(), 'orangbaik-proof-');
                 if ($convertedPath === false) {
                     throw new \RuntimeException('Tidak dapat menyiapkan konversi bukti transfer.');

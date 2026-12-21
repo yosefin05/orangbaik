@@ -8,13 +8,19 @@
     // STATISTIK DONASI (hanya status settlement)
     // ========================================
 
-    $donasiSettlement = $campaign->donasi->filter(function ($donasi) {
-        return $donasi->pembayaran
-            && $donasi->pembayaran->transaction_status === 'settlement';
-    });
-
-    $terkumpul = $donasiSettlement->sum('nominal');
-    $totalDonatur = $donasiSettlement->count();
+    // Agregat SQL tersedia di halaman beranda; fallback menjaga kompatibilitas
+    // komponen ini pada halaman lain yang belum menyediakan agregat.
+    if (array_key_exists('settled_donations_sum', $campaign->getAttributes())) {
+        $terkumpul = (int) ($campaign->settled_donations_sum ?? 0);
+        $totalDonatur = (int) ($campaign->settled_donations_count ?? 0);
+    } else {
+        $donasiSettlement = $campaign->donasi->filter(function ($donasi) {
+            return $donasi->pembayaran
+                && $donasi->pembayaran->transaction_status === 'settlement';
+        });
+        $terkumpul = $donasiSettlement->sum('nominal');
+        $totalDonatur = $donasiSettlement->count();
+    }
 
     $persen = $campaign->target_donasi
         ? min(100, ($terkumpul / $campaign->target_donasi) * 100)
