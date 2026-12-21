@@ -113,6 +113,7 @@
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
+                            @endif
 
                             <a href="{{ route('profile.edit') }}" class="profile-menu-item">
                                 <span class="menu-icon">
