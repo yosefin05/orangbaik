@@ -98,6 +98,10 @@ class HomeController extends Controller
             ->take(2)
             ->get();
 
+        // Daftar semua campaign aktif tetap dipakai oleh bagian filter/list di Beranda.
+        // Query ini sekarang hanya membawa agregat settlement, bukan seluruh riwayat donasi.
+        $campaignAktif = (clone $query)->latest()->get();
+
         if ($request->filled('kategori')) {
             $query->where('kategori_id', $request->kategori);
         }
@@ -119,6 +123,7 @@ class HomeController extends Controller
             'darurat',
             'pemberdayaan',
             'campaignTerbaru',
+            'campaignAktif',
             'campaigns'
         ));
     }
