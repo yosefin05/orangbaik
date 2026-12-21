@@ -21,7 +21,17 @@ class HomeController extends Controller
         $now = Carbon::now();
 
         // tampilkan campaign aktif
-        $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
+        $query = Campaign::with(['penggalangDana', 'kategori', 'filter'])
+            ->withSum(['donasi as settled_donations_sum' => function ($donasiQuery) {
+                $donasiQuery->whereHas('pembayaran', fn ($paymentQuery) =>
+                    $paymentQuery->where('transaction_status', 'settlement')
+                );
+            }], 'nominal')
+            ->withCount(['donasi as settled_donations_count' => function ($donasiQuery) {
+                $donasiQuery->whereHas('pembayaran', fn ($paymentQuery) =>
+                    $paymentQuery->where('transaction_status', 'settlement')
+                );
+            }])
             ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
@@ -48,7 +58,7 @@ class HomeController extends Controller
 
         // Hero campaign dipilih secara eksplisit oleh admin (maksimal 5).
         // Tidak ada fallback kategori agar konten hero selalu sesuai kurasi admin.
-        $heroCampaigns = Campaign::with(['penggalangDana', 'donasi.pembayaran'])
+        $heroCampaigns = Campaign::with('penggalangDana')
             ->where('publication_status', 'published')
             ->where('is_featured_hero', true)
             ->where('is_active', true)
@@ -88,11 +98,15 @@ class HomeController extends Controller
             ->take(2)
             ->get();
 
+        // Daftar semua campaign aktif tetap dipakai oleh bagian filter/list di Beranda.
+        // Query ini sekarang hanya membawa agregat settlement, bukan seluruh riwayat donasi.
+        $campaignAktif = (clone $query)->latest()->get();
+
         if ($request->filled('kategori')) {
             $query->where('kategori_id', $request->kategori);
         }
 
-        $campaignAktif = (clone $query)->latest()->get();
+
 
         $campaigns = (clone $query)
             ->where('campaign_type', 'regular')

@@ -67,13 +67,12 @@
         } . '.svg';
 
         $statistik = function ($campaign) {
-            $settlement = $campaign->donasi->filter(
-                fn($donasi) => $donasi->pembayaran && $donasi->pembayaran->transaction_status === 'settlement'
-            );
-            $terkumpul = $settlement->sum('nominal');
-            $persen = $campaign->target_donasi ? min(100, ($terkumpul / $campaign->target_donasi) * 100) : 0;
-
-            return [$terkumpul, $settlement->count(), $persen];
+            $terkumpul = (int) ($campaign->settled_donations_sum ?? 0);
+            $totalDonatur = (int) ($campaign->settled_donations_count ?? 0);
+            $persen = $campaign->target_donasi
+                ? min(100, ($terkumpul / $campaign->target_donasi) * 100)
+                : 0;
+            return [$terkumpul, $totalDonatur, $persen];
         };
 
         $testimoni = $testimoni ?? collect();
