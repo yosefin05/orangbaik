@@ -6,6 +6,7 @@ on:
       - fix/bsi-proof-upload-compatibility
     paths:
       - composer.json
+      - .github/workflows/refresh-composer-lock.yml
 
 permissions:
   contents: write
@@ -27,7 +28,7 @@ jobs:
           coverage: none
 
       - name: Validate Composer manifest
-        run: composer validate --strict
+        run: composer validate --no-check-lock --strict
 
       - name: Regenerate only the removed dependency chain
         run: composer update laravel/socialite --with-all-dependencies --no-interaction --no-progress
