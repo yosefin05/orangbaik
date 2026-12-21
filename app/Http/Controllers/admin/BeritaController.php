@@ -208,7 +208,7 @@ class BeritaController extends Controller
         );
 
         if ($processed === null) {
-            \Illuminate\\Support\\Facades\\Log::error('Gagal memproses gambar berita.', [
+            \Illuminate\Support\Facades\Log::error('Gagal memproses gambar berita.', [
                 'preg_error' => preg_last_error_msg(),
             ]);
 
