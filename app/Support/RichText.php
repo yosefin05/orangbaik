@@ -214,7 +214,11 @@ class RichText
             return false;
         }
 
-        if (str_starts_with($url, '/storage/')) {
+        // Both paths are trusted application-owned public-disk routes.
+        // /storage/ is canonical input from legacy/editor content; /media/ is
+        // the normalized URL emitted by this sanitizer and must remain valid
+        // on subsequent renders and edits (sanitization must be idempotent).
+        if (str_starts_with($url, '/storage/') || str_starts_with($url, '/media/')) {
             return true;
         }
 
