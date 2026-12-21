@@ -357,7 +357,7 @@ body {
    PRINT — diringkas agar muat satu halaman A4
    =================================================================== */
 @media print {
-    @page { size: A4; margin: 1cm; }
+    @page { size: A4 portrait; margin: 8mm; }
 
     /* Halaman web memakai sticky-footer flex layout. Matikan saat mencetak
        agar tinggi viewport tidak menghasilkan halaman PDF tambahan. */
@@ -367,7 +367,9 @@ body {
         min-height: 0 !important;
         height: auto !important;
         margin: 0 !important;
-        background: #fff;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .no-print,
@@ -381,17 +383,36 @@ body {
         display: block;
         flex: none;
         width: auto;
-        max-width: 150mm;
+        max-width: 190mm;
         margin: 0 auto;
         padding: 0;
+        font-size: 8.5pt;
     }
-    .kw-head { margin-bottom: var(--space-4); }
-    .kw-brand img { width: 72px; height: 72px; }
-    .kw-summary { padding-bottom: var(--space-4); }
-    .kw-meta { margin-top: var(--space-4); }
-    .kw-card { margin-top: var(--space-3); padding: var(--space-4); }
-    .kw-summary + .kw-card { margin-top: var(--space-4); }
-    .kw-footer { padding-top: var(--space-3); }
+    .kw-doc {
+        width: 100%;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .kw-head { margin-bottom: 2mm; }
+    .kw-brand img { width: 48px; height: 48px; margin: 0; }
+    .kw-doc-label { font-size: 8pt; }
+    .kw-summary { padding-bottom: 3mm; }
+    .kw-ref-number { font-size: 8pt; }
+    .kw-amount { margin-top: 1mm; font-size: 19pt; }
+    .kw-amount-note { font-size: 7pt; }
+    .kw-meta { gap: 3mm; margin-top: 3mm; font-size: 8pt; }
+    .kw-card { margin-top: 2.5mm; padding: 3mm; border-radius: 2mm; }
+    .kw-summary + .kw-card { margin-top: 3mm; }
+    .kw-card-title { margin-bottom: 1.5mm; font-size: 8.5pt; }
+    .kw-avatar { width: 10mm; height: 10mm; font-size: 10pt; }
+    .kw-donor { gap: 3mm; }
+    .kw-donor-name { font-size: 9pt; }
+    .kw-donor-email { font-size: 7.5pt; }
+    .kw-campaign { gap: 3mm; }
+    .kw-campaign img, .kw-campaign-icon { width: 27mm; }
+    .kw-campaign h3 { font-size: 8.5pt; line-height: 1.25; }
+    .kw-campaign p, .kw-eyebrow { font-size: 7.5pt; }
+    .kw-footer { padding-top: 2.5mm; font-size: 7pt; }
 
     .kw-thanks-icon { display: none; }
     .kw-thanks .kw-doa { margin-top: var(--space-2); padding: var(--space-3); }
