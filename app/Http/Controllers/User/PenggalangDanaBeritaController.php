@@ -214,9 +214,9 @@ class PenggalangDanaBeritaController extends Controller
             '~<img\b([^>]*?)\bsrc=(["\'])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)\2([^>]*)>~i',
             function ($matches) {
                 $attributesBefore = $matches[1];
-                $extension = strtolower($matches[2]);
-                $base64 = $matches[3];
-                $attributesAfter = $matches[4];
+                $extension = strtolower($matches[3]);
+                $base64 = $matches[4];
+                $attributesAfter = $matches[5];
 
                 if ($extension === 'jpg') {
                     $extension = 'jpeg';
