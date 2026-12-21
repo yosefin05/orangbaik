@@ -421,7 +421,7 @@ return response()->json(array_merge([
                 'bail',
                 'required',
                 'file',
-                'mimes:jpg,jpeg,png,webp,pdf',
+                'mimes:jpg,jpeg,png,webp,pdf,heic,heif',
                 'max:5120',
                 function (string $attribute, mixed $file, \Closure $fail): void {
                     if (!$file instanceof \Illuminate\Http\UploadedFile || !$file->isValid()) {
@@ -440,6 +440,26 @@ return response()->json(array_merge([
                         return;
                     }
 
+                    $extension = strtolower($file->getClientOriginalExtension());
+                    if (in_array($extension, ['heic', 'heif'], true)) {
+                        if (!class_exists(\Imagick::class)) {
+                            $fail('Format foto ini belum dapat diproses server. Silakan pilih opsi JPG atau PDF dari aplikasi bank.');
+                            return;
+                        }
+                        try {
+                            $probe = new \Imagick();
+                            $probe->pingImage($file->getRealPath());
+                            $pixels = $probe->getImageWidth() * $probe->getImageHeight();
+                            $probe->clear();
+                            $probe->destroy();
+                            if ($pixels <= 0 || $pixels > 40000000) {
+                                $fail('Resolusi gambar terlalu besar. Silakan ekspor ulang bukti sebagai JPG atau PDF.');
+                            }
+                        } catch (\Throwable $exception) {
+                            $fail('File HEIC/HEIF tidak utuh atau tidak dapat dibaca. Silakan pilih ulang bukti dari aplikasi bank.');
+                        }
+                        return;
+                    }
                     if (!self::isCompleteImage($file)) {
                         $fail('File gambar tidak utuh atau rusak. Silakan pilih ulang foto bukti transfer.');
                     }
@@ -449,25 +469,50 @@ return response()->json(array_merge([
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
             'bukti_transfer.file'     => 'File bukti transfer tidak berhasil diterima server. Periksa koneksi dan coba unggah kembali.',
             'bukti_transfer.uploaded' => 'Unggahan terputus atau melebihi batas upload server. Silakan coba file yang lebih kecil atau hubungi admin.',
-            'bukti_transfer.mimes'    => 'File harus berupa gambar JPG, PNG, WEBP atau dokumen PDF.',
+            'bukti_transfer.mimes'    => 'File harus berupa gambar JPG, PNG, WEBP, HEIC/HEIF atau dokumen PDF.',
             'bukti_transfer.max'      => 'Ukuran file maksimal 5MB.',
         ]);
 
+        $upload = $request->file('bukti_transfer');
+        $convertedPath = null;
         try {
-            $this->manualTransferService->saveBuktiTransfer($pembayaran, $request->file('bukti_transfer'));
-
+            if (in_array(strtolower($upload->getClientOriginalExtension()), ['heic', 'heif'], true)) {
+                $convertedPath = tempnam(sys_get_temp_dir(), 'orangbaik-proof-');
+                if ($convertedPath === false) {
+                    throw new \RuntimeException('Tidak dapat menyiapkan konversi bukti transfer.');
+                }
+                $image = new \Imagick();
+                $image->readImage($upload->getRealPath());
+                $image->setIteratorIndex(0);
+                $image->autoOrient();
+                $image->setImageFormat('jpeg');
+                $image->setImageCompressionQuality(88);
+                $image->stripImage();
+                $image->writeImage($convertedPath);
+                $image->clear();
+                $image->destroy();
+                $upload = new \Illuminate\Http\UploadedFile(
+                    $convertedPath,
+                    pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME) . '.jpg',
+                    'image/jpeg',
+                    UPLOAD_ERR_OK,
+                    true
+                );
+            }
+            $this->manualTransferService->saveBuktiTransfer($pembayaran, $upload);
             return back()->with('success', 'Bukti transfer berhasil diunggah. Tim OrangBaik akan memverifikasi dalam 1x24 jam.');
-
         } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
-
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Upload bukti transfer gagal', [
                 'pembayaran_id' => $pembayaran->id,
                 'exception_class' => get_class($e),
             ]);
-
-            return back()->with('error', 'Gagal mengunggah bukti transfer. Silakan coba lagi.');
+            return back()->with('error', 'Gagal memproses bukti transfer. Silakan coba lagi atau pilih file JPG/PDF dari aplikasi bank.');
+        } finally {
+            if ($convertedPath && is_file($convertedPath)) {
+                @unlink($convertedPath);
+            }
         }
     }
 
