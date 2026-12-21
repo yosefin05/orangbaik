@@ -1276,3 +1276,6 @@ footer {
         transition: none !important;
     }
 }
+
+.meta-item--trust { color: #116b3a; font-weight: 600; }
+.meta-item--trust i { color: #16a34a; }

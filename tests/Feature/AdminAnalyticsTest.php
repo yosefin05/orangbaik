@@ -329,6 +329,16 @@ class AdminAnalyticsTest extends TestCase
         $this->actingAs($admin)->get('/admin/dashboard?range=abc')->assertOk()->assertSee('30 hari');
     }
 
+    public function test_public_profile_shows_trust_totals_from_settled_donations_only(): void
+    {
+        $c = $this->campaign();
+        $this->payment($c, 'settlement', ['nominal' => 70000]);
+        $this->payment($c, 'pending', ['nominal' => 999000]);
+
+        $res = $this->get('/penggalang/' . $c->penggalang_dana_id)->assertOk();
+        $res->assertSee('Rp 70.000 terkumpul dari 1 donasi')->assertDontSee('999.000');
+    }
+
     public function test_dashboard_is_still_admin_only(): void
     {
         $this->get('/admin/dashboard')->assertRedirect();
