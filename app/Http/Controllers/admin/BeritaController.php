@@ -203,9 +203,12 @@ class BeritaController extends Controller
         );
 
         if ($processed === null) {
-            throw new \\RuntimeException(
+            throw ValidationException::withMessages([
+                'isi' => 'Gambar di dalam konten tidak dapat diproses. Silakan unggah ulang gambar tersebut.',
+            ]);
+            /*
                 'Gagal memproses gambar berita: ' . preg_last_error_msg()
-            );
+            */
         }
 
         return $processed;
