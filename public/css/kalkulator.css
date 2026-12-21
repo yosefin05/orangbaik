@@ -1005,3 +1005,101 @@
         font-size: var(--fs-sm);
     }
 }
+
+/* ============================================================
+   PRINT — PDF rincian zakat satu halaman, fokus pada hasil hitung
+============================================================ */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    html,
+    body {
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #zakatResultCard,
+    #zakatResultCard * {
+        visibility: visible !important;
+    }
+
+    #zakatResultCard {
+        position: fixed !important;
+        top: 10mm !important;
+        left: 10mm !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: 190mm !important;
+        max-width: 190mm !important;
+        margin: 0 !important;
+        padding: 7mm !important;
+        border: 1px solid #dbe3ee !important;
+        border-radius: 3mm !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        color: #172033 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #zakatResultCard::before {
+        content: "ORANGBAIK.ID  •  RINCIAN PERHITUNGAN ZAKAT";
+        display: block;
+        margin-bottom: 5mm;
+        padding-bottom: 3mm;
+        border-bottom: 1px solid #dbe3ee;
+        color: #174ea6;
+        font-size: 10pt;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+
+    #zakatResultCard .zakat-result-header {
+        margin-bottom: 3mm;
+    }
+
+    #zakatResultCard .zakat-result-amount {
+        margin: 1mm 0 2mm;
+        font-size: 23pt !important;
+        line-height: 1.15;
+    }
+
+    #zakatResultCard .zakat-result-status {
+        margin-bottom: 2mm;
+    }
+
+    #zakatResultCard .zakat-result-subtitle {
+        margin-bottom: 2mm;
+        font-size: 8pt;
+    }
+
+    #zakatResultCard .zakat-result-row {
+        padding: 2.2mm 0;
+        font-size: 9pt;
+    }
+
+    #zakatResultCard .zakat-law-card {
+        margin-top: 3mm;
+        padding: 3mm;
+        break-inside: avoid;
+    }
+
+    #zakatResultCard .zakat-law-card p {
+        font-size: 8pt;
+        line-height: 1.35;
+    }
+
+    #zakatResultCard .zakat-result-detail:empty {
+        display: none !important;
+    }
+}

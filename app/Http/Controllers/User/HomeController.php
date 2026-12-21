@@ -16,7 +16,7 @@ class HomeController extends Controller
     {
         $testimoni = Testimoni::inRandomOrder()->take(5)->get();
         $kategori = Kategori::all();
-        $berita = Berita::where('status', 'published')->get();
+        $berita = Berita::where('status', 'published')->latest()->take(5)->get();
 
         $now = Carbon::now();
 
