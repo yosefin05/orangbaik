@@ -259,7 +259,7 @@
                                     <input type="hidden" name="token" value="{{ request()->query('token') }}">
                                     <label class="file-drop" for="bukti-input">
                                         <i class="bi bi-image"></i>
-                                        <span class="file-drop-text">Pilih foto bukti transfer</span>
+                                        <span class="file-drop-text">Pilih file bukti transfer</span>
                                         <small class="upload-hint">JPG, PNG, WEBP, HEIC, HEIF, AVIF, PDF &middot; maks. 10MB</small>
                                         <input id="bukti-input" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf" required>
                                     </label>
