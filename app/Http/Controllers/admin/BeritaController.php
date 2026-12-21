@@ -149,7 +149,7 @@ class BeritaController extends Controller
 
     private function processImages(string $html): string
     {
-        $pattern = '~<img\\b([^>]*?)\\bsrc=(["\\x27])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)\\2([^>]*)>~i';
+        $pattern = '~<img\b([^>]*?)\bsrc=(["\'])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)\2([^>]*)>~i';
 
         $processed = preg_replace_callback(
             $pattern,
