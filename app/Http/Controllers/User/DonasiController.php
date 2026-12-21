@@ -456,7 +456,8 @@ return response()->json(array_merge([
                             && str_contains($data, "IEND\xAE\x42\x60\x82"),
                         'webp' => str_starts_with($data, 'RIFF')
                             && substr($data, 8, 4) === 'WEBP'
-                            && strlen($data) >= 16,
+                            && strlen($data) >= 16
+                            && unpack('Vsize', substr($data, 4, 4))['size'] <= strlen($data) - 8,
                         'heic', 'heif', 'avif' => self::hasSupportedIsoBmffSignature($data, $extension),
                         default => false,
                     };
@@ -520,32 +521,6 @@ return response()->json(array_merge([
         return false;
     }
 
-    /**
-     * Cek penanda akhir file untuk menolak gambar yang terpotong.
-     */
-    private static function isCompleteImage(\Illuminate\Http\UploadedFile $file): bool
-    {
-        if (!$file->isValid()) {
-            return false;
-        }
-
-        $realPath = $file->getRealPath();
-        if ($realPath === false) {
-            return false;
-        }
-
-        $data = file_get_contents($realPath);
-        if (!is_string($data) || $data === '') {
-            return false;
-        }
-
-        return match (true) {
-            str_starts_with($data, "\x89PNG") => str_contains($data, "IEND\xAE\x42\x60\x82"),
-            str_starts_with($data, "\xFF\xD8") => str_contains($data, "\xFF\xD9"),
-            str_starts_with($data, 'RIFF') => strlen($data) >= 12 && strlen($data) >= unpack('V', substr($data, 4, 4))[1] + 8,
-            default => false,
-        };
-    }
     /**
      * Endpoint aman untuk melihat file bukti transfer.
      * Hanya Admin, Pemilik donasi (user_id), atau Guest dengan payment_token valid yang dapat mengakses.
