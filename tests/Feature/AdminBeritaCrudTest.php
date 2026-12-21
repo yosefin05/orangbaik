@@ -87,16 +87,16 @@ class AdminBeritaCrudTest extends TestCase
             ->post(route('admin.berita.store'), [
                 'action' => 'publish',
                 'judul' => 'Berita dengan gambar konten',
-                'isi' => '<p>Isi berita.</p><img src="data:image/png;base64,' . $base64 . '">',
+                'isi' => '<p>Isi berita.</p><img src="data:image/png;base64,' . $base64 . '">' . '<img alt="inline" src=\'data:image/png;base64,' . $base64 . '\'>',
                 'thumbnail' => UploadedFile::fake()->image('thumbnail.jpg'),
             ])
             ->assertRedirect(route('admin.berita.index'));
 
         $berita = Berita::where('judul', 'Berita dengan gambar konten')->firstOrFail();
 
-        $this->assertStringContainsString('/media/berita/', $berita->isi);
+        $this->assertSame(2, substr_count($berita->isi, '/media/berita/'));
         $this->assertStringNotContainsString('data:image/png;base64,', $berita->isi);
-        $this->assertNotEmpty(Storage::disk('public')->files('berita'));
+        $this->assertCount(2, Storage::disk('public')->files('berita'));
     }
 
     public function test_admin_can_edit_a_berita_without_changing_its_existing_thumbnail(): void
