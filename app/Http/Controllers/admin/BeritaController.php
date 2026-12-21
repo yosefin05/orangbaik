@@ -206,9 +206,6 @@ class BeritaController extends Controller
             throw ValidationException::withMessages([
                 'isi' => 'Gambar di dalam konten tidak dapat diproses. Silakan unggah ulang gambar tersebut.',
             ]);
-            /*
-                'Gagal memproses gambar berita: ' . preg_last_error_msg()
-            */
         }
 
         return $processed;
