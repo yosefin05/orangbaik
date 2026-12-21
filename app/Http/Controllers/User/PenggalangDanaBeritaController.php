@@ -211,7 +211,7 @@ class PenggalangDanaBeritaController extends Controller
     private function processImages(string $html): string
     {
         $result = preg_replace_callback(
-            '/<img\b([^>]*?)\bsrc=["\']data:image\/(jpeg|jpg|png|webp);base64,([^"\']+)["\']([^>]*)>/i',
+            '~<img\b([^>]*?)\bsrc=(["\'])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)\2([^>]*)>~i',
             function ($matches) {
                 $attributesBefore = $matches[1];
                 $extension = strtolower($matches[2]);
