@@ -1626,7 +1626,7 @@ class PaymentChannelTest extends TestCase
         $uploads = [
             UploadedFile::fake()->image('receipt.jpg'),
             UploadedFile::fake()->image('receipt.png'),
-            UploadedFile::fake()->createWithContent('receipt.webp', 'RIFF' . pack('V', 8) . 'WEBPVP8 ' . '0000'),
+            UploadedFile::fake()->createWithContent('receipt.webp', 'RIFF' . pack('V', 12) . 'WEBPVP8 ' . '0000'),
             UploadedFile::fake()->createWithContent('receipt.heic', pack('N', 24) . 'ftypheic' . pack('N', 0) . 'mif1'),
             UploadedFile::fake()->createWithContent('receipt.heif', pack('N', 24) . 'ftypmif1' . pack('N', 0) . 'heic'),
             UploadedFile::fake()->createWithContent('receipt.avif', pack('N', 24) . 'ftypavif' . pack('N', 0) . 'mif1'),
