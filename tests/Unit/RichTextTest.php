@@ -22,6 +22,22 @@ class RichTextTest extends TestCase
         $this->assertStringNotContainsString('alert(', strtolower($clean));
     }
 
+    public function test_media_route_images_survive_repeated_sanitization(): void
+    {
+        $firstPass = RichText::clean(
+            '<p><img src="/storage/berita/existing-image.webp" alt="Existing image"></p>'
+        );
+
+        $this->assertStringContainsString('/media/berita/existing-image.webp', $firstPass);
+
+        $secondPass = RichText::clean($firstPass);
+
+        $this->assertStringContainsString('<img', $secondPass);
+        $this->assertStringContainsString('/media/berita/existing-image.webp', $secondPass);
+        $this->assertStringContainsString('Existing image', $secondPass);
+        $this->assertSame($firstPass, $secondPass);
+    }
+
     public function test_rejects_javascript_links_and_unsafe_image_sources(): void
     {
         $clean = RichText::clean(
