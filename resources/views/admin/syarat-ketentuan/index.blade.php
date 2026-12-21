@@ -55,6 +55,7 @@
                                         class="inline-form"
                                         onsubmit="return confirm('Yakin ingin menghapus bagian ini?')">
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
                                         <button type="submit" class="action-link link-red">
                                             <i class="bi bi-trash"></i>

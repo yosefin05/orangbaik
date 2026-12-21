@@ -32,6 +32,7 @@
 
         <form action="{{ route('admin.syarat-ketentuan.update', $item) }}" method="POST">
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-wrapper">

@@ -19,6 +19,7 @@
     <div class="form-card">
         <form action="{{ route('admin.payment.channel.store') }}" method="POST" id="channel-form">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-grid">
 

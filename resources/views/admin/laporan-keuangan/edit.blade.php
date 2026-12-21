@@ -16,6 +16,7 @@
 
         <form action="{{ route('admin.laporan-keuangan.update', $report) }}" method="POST" enctype="multipart/form-data" class="admin-form">
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-group">

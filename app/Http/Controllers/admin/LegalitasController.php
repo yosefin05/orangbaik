@@ -48,7 +48,7 @@ class LegalitasController extends Controller
             'is_active'       => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.legalitas.index')
+        return redirect($this->returnTo(request(), route('admin.legalitas.index')))
             ->with('success', 'Data legalitas berhasil ditambahkan.');
     }
 
@@ -94,7 +94,7 @@ class LegalitasController extends Controller
             Storage::disk('public')->delete($oldFile);
         }
 
-        return redirect()->route('admin.legalitas.index')
+        return redirect($this->returnTo(request(), route('admin.legalitas.index')))
             ->with('success', 'Data legalitas berhasil diperbarui.');
     }
 
@@ -106,7 +106,7 @@ class LegalitasController extends Controller
 
         $legalita->delete();
 
-        return redirect()->route('admin.legalitas.index')
+        return redirect($this->returnTo(request(), route('admin.legalitas.index')))
             ->with('success', 'Data legalitas berhasil dihapus.');
     }
 

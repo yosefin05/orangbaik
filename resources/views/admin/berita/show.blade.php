@@ -60,6 +60,7 @@
             <form action="{{ route('admin.berita.destroy', $berita) }}" method="POST" class="inline-form"
                 onsubmit="return confirm('Yakin ingin menghapus berita ini?')">
                 @csrf
+                @include('admin.partials.return-to')
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger">
                     <i class="bi bi-trash"></i>

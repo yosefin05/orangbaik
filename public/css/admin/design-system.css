@@ -304,3 +304,45 @@ body.admin-body .content-area .pagination-wrapper { display: flex; flex-wrap: wr
     body.admin-body .sidebar .sidebar-nav a::before { display: block !important; }
     body.admin-body .sidebar .sidebar-nav a i { width: 20px !important; font-size: 17px !important; }
 }
+
+/* ------------------------------------------------------------ toast */
+.ds-toasts { position: fixed; top: 76px; right: 20px; z-index: 300; display: grid; gap: 10px; width: min(380px, calc(100vw - 28px)); pointer-events: none; }
+.ds-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: #fff; border: 1px solid var(--ds-border); border-left: 4px solid var(--primary); border-radius: 12px; box-shadow: var(--ds-shadow-2); animation: ds-in .2s ease; }
+.ds-toast p { margin: 0; flex: 1; font-size: 14px; line-height: 1.45; color: var(--text); }
+.ds-toast.is-success { border-left-color: #16a34a; } .ds-toast.is-success > i { color: #16a34a; }
+.ds-toast.is-warning { border-left-color: var(--secondary); } .ds-toast.is-warning > i { color: #d97706; }
+.ds-toast.is-info > i { color: var(--primary); }
+.ds-toast-close { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); width: 28px; height: 28px; border-radius: 8px; }
+.ds-toast-close:hover { background: var(--bg-soft); }
+.ds-toast.is-leaving { opacity: 0; transform: translateY(-6px); transition: .2s; }
+@keyframes ds-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 860px) { .ds-toasts { top: 68px; right: 14px; } }
+
+/* ------------------------------------------------------------ confirm dialog */
+.ds-confirm { border: 0; padding: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); width: min(420px, calc(100vw - 28px)); }
+.ds-confirm::backdrop { background: rgba(15, 23, 42, .5); }
+.ds-confirm-box { padding: 22px; margin: 0; }
+.ds-confirm-box h2 { margin: 0 0 8px; font-size: 18px; color: var(--text-dark); }
+.ds-confirm-box p { margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: var(--text); }
+.ds-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.ds-confirm .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 600; }
+
+/* ------------------------------------------------------------ tabel key-value & kartu statistik di mobile */
+@media (max-width: 640px) {
+    body.admin-body .content-area .data-table.data-table-kv { min-width: 0 !important; }
+    body.admin-body .data-table-kv, body.admin-body .data-table-kv tbody, body.admin-body .data-table-kv tr,
+    body.admin-body .data-table-kv th, body.admin-body .data-table-kv td { display: block; width: 100% !important; }
+    body.admin-body .data-table-kv tr { padding: 10px 0; border-bottom: 1px solid #eef2f8; }
+    body.admin-body .data-table-kv th, body.admin-body .data-table-kv td { border: 0 !important; padding: 2px 4px !important; overflow-wrap: anywhere; }
+    body.admin-body .donasi-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; overflow: visible !important; }
+}
+
+/* ------------------------------------------------------------ kartu statistik & bar filter yang konsisten */
+body.admin-body .donasi-stats-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+body.admin-body .content-area .filter-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 14px; align-items: end;
+}
+body.admin-body .content-area .filter-bar .filter-field { min-width: 0; margin: 0; }
+body.admin-body .content-area .filter-bar .filter-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #55627a; text-transform: uppercase; letter-spacing: .04em; }
+body.admin-body .content-area .filter-bar .form-control { width: 100%; }
+body.admin-body .content-area .filter-bar .filter-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

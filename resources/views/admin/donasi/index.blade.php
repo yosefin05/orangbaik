@@ -25,7 +25,8 @@
         </div>
         <div>
             <p class="donasi-stat-label">Total Terkumpul (Settlement)</p>
-            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>\n            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
+            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>
+            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
         </div>
     </div>
 
@@ -295,6 +296,7 @@
                                               onsubmit="return confirm('Hapus donasi gagal/kedaluwarsa ini secara permanen? Data pembayaran terkait juga akan dihapus. Tindakan ini tidak dapat dibatalkan.');"
                                               style="display:inline;">
                                             @csrf
+                                            @include('admin.partials.return-to')
                                             @method('DELETE')
                                             <button type="submit" class="action-link" style="border:0;background:transparent;color:#dc3545;cursor:pointer;"
                                                     title="Hapus donasi gagal/kedaluwarsa">

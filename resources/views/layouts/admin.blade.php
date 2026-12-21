@@ -285,15 +285,21 @@
                 {{-- ====================================================== --}}
                 {{-- FLASH MESSAGES (Success/Error) --}}
                 {{-- ====================================================== --}}
-                @if (session('success'))
-                    <div class="alert alert-success">
-                        <i class="bi bi-check-circle-fill"></i>
-                        {{ session('success') }}
-                    </div>
-                @endif
+                {{-- success/warning/info tampil sebagai toast (auto-dismiss); error tetap inline agar tidak terlewat --}}
+                <div class="ds-toasts" id="dsToasts" role="region" aria-label="Notifikasi" aria-live="polite">
+                    @foreach (['success' => 'bi-check-circle-fill', 'warning' => 'bi-exclamation-circle-fill', 'info' => 'bi-info-circle-fill'] as $type => $icon)
+                        @if (session($type))
+                            <div class="ds-toast is-{{ $type }}" data-toast role="{{ $type === 'warning' ? 'alert' : 'status' }}">
+                                <i class="bi {{ $icon }}"></i>
+                                <p>{{ session($type) }}</p>
+                                <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
 
                 @if (session('error'))
-                    <div class="alert alert-danger">
+                    <div class="alert alert-danger" role="alert">
                         <i class="bi bi-exclamation-triangle-fill"></i>
                         {{ session('error') }}
                     </div>
@@ -331,6 +337,17 @@
     {{-- ============================================================ --}}
     {{-- SCRIPTS --}}
     {{-- ============================================================ --}}
+    <dialog class="ds-confirm" id="dsConfirm" aria-labelledby="dsConfirmTitle">
+        <form method="dialog" class="ds-confirm-box">
+            <h2 id="dsConfirmTitle">Konfirmasi tindakan</h2>
+            <p id="dsConfirmMsg"></p>
+            <div class="ds-confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Batal</button>
+                <button type="submit" value="ok" class="btn btn-danger" id="dsConfirmOk">Lanjutkan</button>
+            </div>
+        </form>
+    </dialog>
+
     @stack('scripts')
 
     <script src="{{ asset('js/admin/admin-shell.js') }}?v={{ filemtime(public_path('js/admin/admin-shell.js')) }}" defer></script>

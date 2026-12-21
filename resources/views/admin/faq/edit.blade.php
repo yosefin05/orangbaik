@@ -32,6 +32,7 @@
 
         <form action="{{ route('admin.faq.update', $faq) }}" method="POST">
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-wrapper">

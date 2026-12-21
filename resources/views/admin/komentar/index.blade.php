@@ -79,6 +79,7 @@
                                         class="inline-form" onsubmit="return confirm('Yakin ingin menghapus komentar ini?')">
 
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
 
                                         <button type="submit" class="action-link link-red">

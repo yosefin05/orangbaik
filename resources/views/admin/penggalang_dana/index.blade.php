@@ -154,6 +154,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus penggalang dana ini?')">
 
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
 
                                         <button type="submit" class="action-link link-red">

@@ -16,6 +16,7 @@
 
         <form action="{{ route('admin.laporan-keuangan.store') }}" method="POST" enctype="multipart/form-data" class="admin-form">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-group">
                 <label for="tahun">Tahun Laporan <span class="text-danger">*</span></label>

@@ -114,7 +114,7 @@ class DonasiController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('success', 'Donasi berhasil ditambahkan!');
 
         } catch (\Exception $e) {
@@ -259,7 +259,7 @@ class DonasiController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('success', 'Donasi berhasil diupdate!');
 
         } catch (\Exception $e) {
@@ -286,7 +286,7 @@ class DonasiController extends Controller
         $status = strtolower((string) ($pembayaran?->transaction_status ?? ''));
 
         if (!in_array($status, ['failed', 'expired', 'expire'], true)) {
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('error', 'Donasi hanya dapat dihapus jika statusnya Gagal atau Kedaluwarsa. Donasi pending dan berhasil harus tetap tersimpan.');
         }
 
@@ -309,7 +309,7 @@ class DonasiController extends Controller
             }
         }
 
-        return redirect()->route('admin.donasi.index')
+        return redirect($this->returnTo(request(), route('admin.donasi.index')))
             ->with('success', 'Donasi gagal/kedaluwarsa berhasil dihapus.');
     }
 

@@ -32,7 +32,7 @@ Route::middleware(['auth', 'admin'])
             ->except(['show']);
 
         Route::resource('users', UserController::class)
-            ->except(['show']);
+            ->only(['index', 'edit', 'update', 'destroy']); // create/store tidak punya implementasi (sebelumnya 500)
         Route::patch('/users/{user}/verify-email', [UserController::class, 'verifyEmail'])
             ->name('users.verify-email');
 

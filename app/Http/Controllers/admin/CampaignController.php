@@ -118,7 +118,7 @@ class CampaignController extends Controller
             ? "Fundraiser dihapus. {$donationCount} data donasi dan pembayaran tetap tersimpan; atribusi fundraiser pada donasi tersebut dilepas."
             : 'Fundraiser berhasil dihapus.';
 
-        return redirect()->route('admin.fundraiser.index')->with('success', $message);
+        return redirect($this->returnTo(request(), route('admin.fundraiser.index')))->with('success', $message);
     }
 
     public function updateFundraiserStatus(Request $request, Campaign_Fundraiser $fundraiser)

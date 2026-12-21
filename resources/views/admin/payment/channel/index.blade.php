@@ -27,6 +27,7 @@
 
     <form action="{{ route('admin.payment.channel.batch') }}" method="POST" id="manualAccountForm">
         @csrf
+        @include('admin.partials.return-to')
         <div id="deletedIdsContainer"></div>
         <div class="manual-account-list">
             @forelse ($channels as $index => $channel)

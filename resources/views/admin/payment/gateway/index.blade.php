@@ -125,6 +125,7 @@
                         <form action="{{ route('admin.payment.gateway.destroy', $gateway) }}" method="POST"
                             onsubmit="return confirm('Hapus gateway {{ $gateway->name }}?')">
                             @csrf
+                            @include('admin.partials.return-to')
                             @method('DELETE')
                             <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus Gateway">
                                 <i class="bi bi-trash"></i>

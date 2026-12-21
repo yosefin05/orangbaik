@@ -160,6 +160,7 @@
                         <td>
                             <form action="{{ route('admin.campaign.hero.update', $item) }}" method="POST">
                                 @csrf
+                                @include('admin.partials.return-to')
                                 @method('PATCH')
                                 <input type="hidden" name="is_featured_hero" value="{{ $item->is_featured_hero ? 0 : 1 }}">
                                 <button type="submit" class="action-link {{ $item->is_featured_hero ? 'link-yellow' : 'link-blue' }}" {{ (!$item->is_featured_hero && (!$item->is_active || ($item->campaign_type !== 'regular' && $item->approval_status !== 'approved'))) ? 'disabled title=Campaign belum aktif/disetujui' : '' }}>
@@ -174,6 +175,7 @@
                                 <a href="{{ route('campaign.edit', $item) }}" class="action-link link-yellow" title="Edit campaign"><i class="bi bi-pencil-square"></i> Edit</a>
                                 <form action="{{ route('admin.campaign.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus campaign ini? Campaign yang memiliki riwayat donasi akan otomatis ditolak penghapusannya.');">
                                     @csrf
+                                    @include('admin.partials.return-to')
                                     @method('DELETE')
                                     <button type="submit" class="action-link link-red" title="Hapus campaign"><i class="bi bi-trash"></i> Hapus</button>
                                 </form>

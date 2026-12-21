@@ -143,6 +143,7 @@
                 <div class="approval-actions">
                     <form action="{{ route('admin.campaign.approve', $campaign->id) }}" method="POST">
                         @csrf
+                        @include('admin.partials.return-to')
                         <button type="submit" class="btn btn-lg btn-success">
                             <i class="bi bi-check-circle-fill"></i>
                             Setujui & Tampilkan di Landing Page
@@ -179,6 +180,7 @@
 
                 <form action="{{ route('admin.campaign.unapprove', $campaign->id) }}" method="POST" class="d-inline">
                     @csrf
+                    @include('admin.partials.return-to')
                     <button type="submit" class="btn btn-lg btn-warning" onclick="return confirm('Yakin ingin membatalkan approval?')">
                         <i class="bi bi-arrow-counterclockwise"></i>
                         Batalkan Approval
@@ -204,6 +206,7 @@
 
                 <form action="{{ route('admin.campaign.approve', $campaign->id) }}" method="POST" class="d-inline">
                     @csrf
+                    @include('admin.partials.return-to')
                     <button type="submit" class="btn btn-lg btn-success">
                         <i class="bi bi-check-circle-fill"></i>
                         Setujui Ulang Campaign
@@ -456,6 +459,7 @@
                             <td>
                                 <form method="POST" action="{{ route('admin.fundraiser.alias.update', $fundraiser) }}" class="inline-form">
                                     @csrf
+                                    @include('admin.partials.return-to')
                                     @method('PATCH')
                                     <input name="short_alias" value="{{ $fundraiser->short_alias }}" placeholder="Alias pendek" minlength="3" maxlength="120" aria-label="Alias pendek fundraiser">
                                     <button type="submit" class="action-link link-blue">Simpan</button>
@@ -503,6 +507,7 @@
             <div class="modal-content">
                 <form action="{{ route('admin.campaign.reject', $campaign->id) }}" method="POST">
                     @csrf
+                    @include('admin.partials.return-to')
                     <div class="modal-header">
                         <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Tolak Campaign</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>

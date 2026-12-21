@@ -32,6 +32,7 @@
         >
 
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-wrapper">

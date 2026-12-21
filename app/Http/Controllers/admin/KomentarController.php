@@ -29,8 +29,7 @@ class KomentarController extends Controller
     {
         $komentar->delete();
 
-        return redirect()
-            ->route('admin.komentar.index')
+        return redirect($this->returnTo(request(), route('admin.komentar.index')))
             ->with(
                 'success',
                 'Komentar berhasil dihapus.'

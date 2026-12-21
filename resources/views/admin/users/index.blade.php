@@ -112,6 +112,7 @@
                                         <form action="{{ route('admin.users.verify-email', $user) }}" method="POST" class="inline-form"
                                             onsubmit="return confirm('Verifikasi email untuk {{ addslashes($user->email) }} secara manual? Pastikan identitas/alamat email sudah diperiksa.')">
                                             @csrf
+                                            @include('admin.partials.return-to')
                                             @method('PATCH')
                                             <button type="submit" class="action-link link-blue">
                                                 <i class="bi bi-patch-check-fill"></i>
@@ -127,6 +128,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus user ini?')">
 
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
 
                                         <button type="submit" class="action-link link-red">

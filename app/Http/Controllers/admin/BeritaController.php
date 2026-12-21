@@ -79,8 +79,7 @@ class BeritaController extends Controller
 
         });
 
-        return redirect()
-            ->route('admin.berita.index')
+        return redirect($this->returnTo(request(), route('admin.berita.index')))
             ->with(
                 'success',
                 'Berita berhasil ditambahkan'
@@ -212,8 +211,7 @@ class BeritaController extends Controller
 
         $beritum->delete();
 
-        return redirect()
-            ->route('admin.berita.index')
+        return redirect($this->returnTo(request(), route('admin.berita.index')))
             ->with(
                 'success',
                 'Berita berhasil dihapus'

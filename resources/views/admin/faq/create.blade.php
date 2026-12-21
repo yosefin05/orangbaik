@@ -32,6 +32,7 @@
 
         <form action="{{ route('admin.faq.store') }}" method="POST">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-wrapper">
                 <div class="form-group">

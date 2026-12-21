@@ -36,6 +36,7 @@
         <form action="{{ route('admin.berita.store') }}" method="POST" enctype="multipart/form-data" id="beritaForm" novalidate>
 
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-wrapper">
 
