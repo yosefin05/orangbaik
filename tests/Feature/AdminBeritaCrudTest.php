@@ -94,7 +94,7 @@ class AdminBeritaCrudTest extends TestCase
 
         $berita = Berita::where('judul', 'Berita dengan gambar konten')->firstOrFail();
 
-        $this->assertStringContainsString('/storage/berita/', $berita->isi);
+        $this->assertStringContainsString('/media/berita/', $berita->isi);
         $this->assertStringNotContainsString('data:image/png;base64,', $berita->isi);
         $this->assertNotEmpty(Storage::disk('public')->files('berita'));
     }
