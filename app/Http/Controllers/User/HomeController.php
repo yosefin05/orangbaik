@@ -102,7 +102,7 @@ class HomeController extends Controller
             $query->where('kategori_id', $request->kategori);
         }
 
-        $campaignAktif = (clone $query)->latest()->get();
+
 
         $campaigns = (clone $query)
             ->where('campaign_type', 'regular')
@@ -119,7 +119,6 @@ class HomeController extends Controller
             'darurat',
             'pemberdayaan',
             'campaignTerbaru',
-            'campaignAktif',
             'campaigns'
         ));
     }

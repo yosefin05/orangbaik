@@ -421,7 +421,7 @@ return response()->json(array_merge([
                 'bail',
                 'required',
                 'file',
-                'mimes:jpg,jpeg,png,webp,pdf,heic,heif',
+                'mimes:jpg,jpeg,png,webp,pdf,heic',
                 'max:5120',
                 function (string $attribute, mixed $file, \Closure $fail): void {
                     if (!$file instanceof \Illuminate\Http\UploadedFile || !$file->isValid()) {
@@ -441,7 +441,7 @@ return response()->json(array_merge([
                     }
 
                     $extension = strtolower($file->getClientOriginalExtension());
-                    if (in_array($extension, ['heic', 'heif'], true)) {
+                    if (in_array($extension, ['heic'], true)) {
                         if (!class_exists(\Imagick::class)) {
                             $fail('Format foto ini belum dapat diproses server. Silakan pilih opsi JPG atau PDF dari aplikasi bank.');
                             return;
@@ -456,7 +456,7 @@ return response()->json(array_merge([
                                 $fail('Resolusi gambar terlalu besar. Silakan ekspor ulang bukti sebagai JPG atau PDF.');
                             }
                         } catch (\Throwable $exception) {
-                            $fail('File HEIC/HEIF tidak utuh atau tidak dapat dibaca. Silakan pilih ulang bukti dari aplikasi bank.');
+                            $fail('File HEIC tidak utuh atau tidak dapat dibaca. Silakan pilih ulang bukti dari aplikasi bank.');
                         }
                         return;
                     }
