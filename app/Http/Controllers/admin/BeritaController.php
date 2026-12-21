@@ -154,8 +154,11 @@ class BeritaController extends Controller
 
     private function processImages(string $html): string
     {
-        return preg_replace_callback(
-            '/<img([^>]+)src=["\']data:image\/(jpeg|jpg|png|webp);base64,([^"\']+)["\']([^>]*)>/i',
+        // Use a delimiter that does not conflict with the MIME path; encode apostrophes as \\x27.
+        $pattern = '~<img([^>]+)src=["\\x27]data:image/(jpeg|jpg|png|webp);base64,([^"\\x27]+)["\\x27]([^>]*)>~i';
+
+        $processed = preg_replace_callback(
+            $pattern,
             function ($matches) {
                 $attributesBefore = $matches[1];
                 $extension = strtolower($matches[2]);
@@ -198,6 +201,14 @@ class BeritaController extends Controller
             },
             $html
         );
+
+        if ($processed === null) {
+            throw new \\RuntimeException(
+                'Gagal memproses gambar berita: ' . preg_last_error_msg()
+            );
+        }
+
+        return $processed;
     }
 
     public function destroy(Berita $beritum)
