@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/kalkulator.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/kalkulator-print.css') }}?v={{ filemtime(public_path('css/kalkulator-print.css')) }}" media="print">
 </head>
 
 <body>
@@ -167,6 +168,13 @@
                 <aside class="zakat-result-area">
 
                     <div class="zakat-result-card is-empty" id="zakatResultCard">
+
+                        {{-- Kop khusus cetak (disembunyikan di layar) --}}
+                        <div class="zakat-print-head" aria-hidden="true">
+                            <strong>OrangBaik.id</strong>
+                            <span>Perhitungan Zakat Maal</span>
+                            <small id="zakatPrintMeta"></small>
+                        </div>
 
                         <div class="zakat-result-header">
                             <h2 id="resultType">Belum Ada Hasil</h2>

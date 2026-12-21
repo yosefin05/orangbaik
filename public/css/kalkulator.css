@@ -1005,3 +1005,5 @@
         font-size: var(--fs-sm);
     }
 }
+/* Kop cetak tersembunyi di layar */
+.zakat-print-head { display: none; }

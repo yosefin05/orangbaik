@@ -496,6 +496,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (printButton) {
         printButton.addEventListener("click", function () {
+            var meta = document.getElementById("zakatPrintMeta");
+            var nisab = document.getElementById("nisabInfo");
+            if (meta) {
+                meta.textContent =
+                    "Dicetak " +
+                    new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" }) +
+                    (nisab && nisab.textContent.trim() !== "-" ? " · Nisab: " + nisab.textContent.trim() : "");
+            }
             window.print();
         });
     }
