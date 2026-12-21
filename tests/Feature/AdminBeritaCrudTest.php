@@ -75,6 +75,30 @@ class AdminBeritaCrudTest extends TestCase
         $this->assertDatabaseHas('berita', ['slug' => 'kabar-orangbaik-2']);
     }
 
+    public function test_embedded_base64_image_is_saved_and_rewritten_to_storage_url(): void
+    {
+        $admin = $this->admin();
+        Storage::fake('public');
+
+        $image = UploadedFile::fake()->image('inline.png', 12, 12);
+        $base64 = base64_encode(file_get_contents($image->getRealPath()));
+
+        $this->actingAs($admin)
+            ->post(route('admin.berita.store'), [
+                'action' => 'publish',
+                'judul' => 'Berita dengan gambar konten',
+                'isi' => '<p>Isi berita.</p><img src="data:image/png;base64,' . $base64 . '">',
+                'thumbnail' => UploadedFile::fake()->image('thumbnail.jpg'),
+            ])
+            ->assertRedirect(route('admin.berita.index'));
+
+        $berita = Berita::where('judul', 'Berita dengan gambar konten')->firstOrFail();
+
+        $this->assertStringContainsString('/storage/berita/', $berita->isi);
+        $this->assertStringNotContainsString('data:image/png;base64,', $berita->isi);
+        $this->assertNotEmpty(Storage::disk('public')->files('berita'));
+    }
+
     public function test_admin_can_edit_a_berita_without_changing_its_existing_thumbnail(): void
     {
         $admin = $this->admin();
