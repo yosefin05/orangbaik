@@ -416,52 +416,54 @@ return response()->json(array_merge([
 
         $request->validate([
             'bukti_transfer' => [
-                // Stop at the first failure so a PHP-level upload error is not
-                // misreported as a corrupt image by the integrity callback.
                 'bail',
                 'required',
                 'file',
-                'mimes:jpg,jpeg,png,webp,pdf,heic',
-                'max:5120',
+                'max:10240',
                 function (string $attribute, mixed $file, \Closure $fail): void {
                     if (!$file instanceof \Illuminate\Http\UploadedFile || !$file->isValid()) {
                         return;
                     }
 
-                    // Terima PDF hasil unduhan m-banking, tetapi verifikasi signature-nya.
-                    if ($file->getMimeType() === 'application/pdf') {
-                        $realPath = $file->getRealPath();
-                        $data = $realPath !== false ? file_get_contents($realPath) : false;
-
-                        if (!is_string($data) || !str_starts_with($data, '%PDF-') || !str_contains($data, '%%EOF')) {
-                            $fail('File PDF tidak utuh atau rusak. Silakan unduh ulang bukti transfer.');
-                        }
-
-                        return;
-                    }
-
                     $extension = strtolower($file->getClientOriginalExtension());
-                    if (in_array($extension, ['heic'], true)) {
-                        if (!class_exists(\Imagick::class)) {
-                            $fail('Format foto ini belum dapat diproses server. Silakan pilih opsi JPG atau PDF dari aplikasi bank.');
-                            return;
-                        }
-                        try {
-                            $probe = new \Imagick();
-                            $probe->pingImage($file->getRealPath());
-                            $pixels = $probe->getImageWidth() * $probe->getImageHeight();
-                            $probe->clear();
-                            $probe->destroy();
-                            if ($pixels <= 0 || $pixels > 40000000) {
-                                $fail('Resolusi gambar terlalu besar. Silakan ekspor ulang bukti sebagai JPG atau PDF.');
-                            }
-                        } catch (\Throwable $exception) {
-                            $fail('File HEIC tidak utuh atau tidak dapat dibaca. Silakan pilih ulang bukti dari aplikasi bank.');
+                    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'avif', 'pdf'];
+                    if (!in_array($extension, $allowedExtensions, true)) {
+                        $fail('Format file belum didukung. Gunakan JPG, PNG, WEBP, HEIC, HEIF, AVIF, atau PDF.');
+                        return;
+                    }
+
+                    $realPath = $file->getRealPath();
+                    $data = $realPath !== false ? file_get_contents($realPath) : false;
+                    if (!is_string($data) || $data === '') {
+                        $fail('File bukti transfer kosong atau tidak dapat dibaca. Silakan pilih ulang file.');
+                        return;
+                    }
+
+                    $valid = false;
+                    if ($extension === 'pdf') {
+                        $valid = str_starts_with($data, '%PDF-')
+                            && str_contains(substr($data, -2048), '%%EOF');
+                        if (!$valid) {
+                            $fail('File PDF tidak utuh atau rusak. Silakan unduh ulang bukti transfer dari aplikasi bank.');
                         }
                         return;
                     }
-                    if (!self::isCompleteImage($file)) {
-                        $fail('File gambar tidak utuh atau rusak. Silakan pilih ulang foto bukti transfer.');
+
+                    $valid = match ($extension) {
+                        'jpg', 'jpeg' => str_starts_with($data, "\xFF\xD8\xFF")
+                            && str_contains(substr($data, -2048), "\xFF\xD9"),
+                        'png' => str_starts_with($data, "\x89PNG\r\n\x1A\n")
+                            && str_contains($data, "IEND\xAE\x42\x60\x82"),
+                        'webp' => str_starts_with($data, 'RIFF')
+                            && substr($data, 8, 4) === 'WEBP'
+                            && strlen($data) >= 16
+                            && unpack('Vsize', substr($data, 4, 4))['size'] === strlen($data) - 8,
+                        'heic', 'heif', 'avif' => self::hasSupportedIsoBmffSignature($data, $extension),
+                        default => false,
+                    };
+
+                    if (!$valid) {
+                        $fail('File gambar tidak utuh atau rusak, atau isi file tidak sesuai dengan formatnya. Silakan ekspor ulang bukti transfer dari aplikasi bank.');
                     }
                 },
             ],
@@ -469,36 +471,11 @@ return response()->json(array_merge([
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
             'bukti_transfer.file'     => 'File bukti transfer tidak berhasil diterima server. Periksa koneksi dan coba unggah kembali.',
             'bukti_transfer.uploaded' => 'Unggahan terputus atau melebihi batas upload server. Silakan coba file yang lebih kecil atau hubungi admin.',
-            'bukti_transfer.mimes'    => 'File harus berupa gambar JPG, PNG, WEBP, HEIC atau dokumen PDF.',
-            'bukti_transfer.max'      => 'Ukuran file maksimal 5MB.',
+            'bukti_transfer.max'      => 'Ukuran file maksimal 10MB.',
         ]);
 
         $upload = $request->file('bukti_transfer');
-        $convertedPath = null;
         try {
-            if (in_array(strtolower($upload->getClientOriginalExtension()), ['heic'], true)) {
-                $convertedPath = tempnam(sys_get_temp_dir(), 'orangbaik-proof-');
-                if ($convertedPath === false) {
-                    throw new \RuntimeException('Tidak dapat menyiapkan konversi bukti transfer.');
-                }
-                $image = new \Imagick();
-                $image->readImage($upload->getRealPath());
-                $image->setIteratorIndex(0);
-                $image->autoOrientImage();
-                $image->setImageFormat('jpeg');
-                $image->setImageCompressionQuality(88);
-                $image->stripImage();
-                $image->writeImage($convertedPath);
-                $image->clear();
-                $image->destroy();
-                $upload = new \Illuminate\Http\UploadedFile(
-                    $convertedPath,
-                    pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME) . '.jpg',
-                    'image/jpeg',
-                    UPLOAD_ERR_OK,
-                    true
-                );
-            }
             $this->manualTransferService->saveBuktiTransfer($pembayaran, $upload);
             return back()->with('success', 'Bukti transfer berhasil diunggah. Tim OrangBaik akan memverifikasi dalam 1x24 jam.');
         } catch (\DomainException $e) {
@@ -508,40 +485,42 @@ return response()->json(array_merge([
                 'pembayaran_id' => $pembayaran->id,
                 'exception_class' => get_class($e),
             ]);
-            return back()->with('error', 'Gagal memproses bukti transfer. Silakan coba lagi atau pilih file JPG/PDF dari aplikasi bank.');
-        } finally {
-            if ($convertedPath && is_file($convertedPath)) {
-                @unlink($convertedPath);
-            }
+            return back()->with('error', 'Gagal menyimpan bukti transfer. Silakan coba lagi. Jika masalah berlanjut, hubungi tim OrangBaik.');
         }
     }
 
     /**
-     * Cek penanda akhir file untuk menolak gambar yang terpotong.
+     * Validasi signature kontainer HEIC/HEIF/AVIF tanpa bergantung pada Imagick.
+     * File asli tetap disimpan privat agar tidak perlu konversi yang bisa gagal di server.
      */
-    private static function isCompleteImage(\Illuminate\Http\UploadedFile $file): bool
+    private static function hasSupportedIsoBmffSignature(string $data, string $extension): bool
     {
-        if (!$file->isValid()) {
+        if (strlen($data) < 16 || substr($data, 4, 4) !== 'ftyp') {
             return false;
         }
 
-        $realPath = $file->getRealPath();
-        if ($realPath === false) {
-            return false;
-        }
-
-        $data = file_get_contents($realPath);
-        if (!is_string($data) || $data === '') {
-            return false;
-        }
-
-        return match (true) {
-            str_starts_with($data, "\x89PNG") => str_contains($data, "IEND\xAE\x42\x60\x82"),
-            str_starts_with($data, "\xFF\xD8") => str_contains($data, "\xFF\xD9"),
-            str_starts_with($data, 'RIFF') => strlen($data) >= 12 && strlen($data) >= unpack('V', substr($data, 4, 4))[1] + 8,
-            default => false,
+        $brands = match ($extension) {
+            'heic' => ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'],
+            'heif' => ['mif1', 'msf1', 'heic', 'heix', 'hevc', 'hevx'],
+            'avif' => ['avif', 'avis'],
+            default => [],
         };
+
+        $majorBrand = substr($data, 8, 4);
+        if (in_array($majorBrand, $brands, true)) {
+            return true;
+        }
+
+        $compatibleBrands = substr($data, 16, min(64, strlen($data) - 16));
+        foreach ($brands as $brand) {
+            if (str_contains($compatibleBrands, $brand)) {
+                return true;
+            }
+        }
+
+        return false;
     }
+
     /**
      * Endpoint aman untuk melihat file bukti transfer.
      * Hanya Admin, Pemilik donasi (user_id), atau Guest dengan payment_token valid yang dapat mengakses.
