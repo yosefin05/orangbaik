@@ -1034,8 +1034,11 @@
     }
 
     #zakatResultCard {
-        position: absolute !important;
-        inset: 0 auto auto 0 !important;
+        position: fixed !important;
+        top: 10mm !important;
+        left: 10mm !important;
+        right: auto !important;
+        bottom: auto !important;
         width: 190mm !important;
         max-width: 190mm !important;
         margin: 0 !important;
