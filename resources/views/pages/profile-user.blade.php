@@ -188,6 +188,19 @@
                                 </a>
                             @endif
 
+                            @if ($isActiveFundraiser)
+                                <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
+                                    <span class="menu-icon">
+                                        @include('components.profile-icon', ['type' => 'fundraiser-dashboard'])
+                                    </span>
+                                    <span class="menu-text">
+                                        <strong>Dashboard Fundraiser</strong>
+                                        <small>Pantau perolehan dan aktivitas referral</small>
+                                    </span>
+                                    <span class="menu-arrow" aria-hidden="true"></span>
+                                </a>
+                            @endif
+
                         </div>
                     </section>
 
