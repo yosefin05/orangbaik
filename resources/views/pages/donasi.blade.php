@@ -20,8 +20,9 @@
     ];
 
     // Status filter aktif (untuk tombol & badge di bar filter)
-    $jenisAktif = in_array(request('jenis'), ['individu', 'organisasi'], true)
-        ? request('jenis')
+    $jenisRequest = request('jenis', request('jenis_penggalang'));
+    $jenisAktif = in_array($jenisRequest, ['individu', 'organisasi'], true)
+        ? $jenisRequest
         : null;
 
     $jumlahFilter = count($selectedFilterIds ?? []);
