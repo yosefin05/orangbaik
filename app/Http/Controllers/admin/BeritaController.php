@@ -1,31 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\admin;
+namespace App\\Http\\Controllers\\admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Berita;
-use App\Support\RichText;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Berita;
+use App\\Support\\RichText;
+use Illuminate\\Http\\Request;
+use Illuminate\\Validation\\ValidationException;
+use Illuminate\\Support\\Facades\\Auth;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Support\\Str;
 
 class BeritaController extends Controller
 {
     public function index()
     {
-        $berita = Berita::with([
-            'user'
-        ])
-            ->latest()
-            ->paginate(10);
+        $berita = Berita::with(['user'])->latest()->paginate(10);
 
-        return view(
-            'admin.berita.index',
-            compact('berita')
-        );
+        return view('admin.berita.index', compact('berita'));
     }
 
     public function create()
@@ -37,87 +30,81 @@ class BeritaController extends Controller
     {
         $beritum->load('user');
 
-        return view('admin.berita.show', [
-            'berita' => $beritum,
-        ]);
+        return view('admin.berita.show', ['berita' => $beritum]);
     }
 
     public function store(Request $request)
     {
         $isDraft = $request->input('action') === 'draft';
-        $request->validate(
-            [
-                'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|max:2048',
-                'judul' => 'required|string|max:255',
-                'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
-                'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug',
-            ]
-        );
+        $request->merge([
+            'custom_slug' => $request->filled('custom_slug')
+                ? Str::slug($request->input('custom_slug'))
+                : null,
+        ]);
 
-        DB::transaction(function () use ($request) {
+        $validated = $request->validate([
+            'thumbnail' => ($isDraft ? 'nullable' : 'required') . '|image|max:2048',
+            'judul' => 'required|string|max:255',
+            'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
+            'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug',
+        ]);
 
+        DB::transaction(function () use ($request, $validated) {
             $thumbnail = $request->hasFile('thumbnail')
                 ? $request->file('thumbnail')->store('berita/thumbnail', 'public')
                 : null;
+
             if ($request->hasFile('thumbnail') && !$thumbnail) {
                 throw ValidationException::withMessages([
                     'thumbnail' => 'Thumbnail gagal diunggah. Silakan coba lagi.',
                 ]);
             }
 
-            $isi = $this->processImages(($request->input('isi') ?? ''));
+            $isi = $this->processImages($request->input('isi') ?? '');
 
-            $berita = Berita::create([
+            Berita::create([
                 'thumbnail' => $thumbnail,
-                'judul' => $request->judul,
+                'judul' => $validated['judul'],
                 'isi' => RichText::clean($isi),
-                'slug' => Str::slug($request->judul),
-                'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
+                'slug' => $this->uniqueSlug(Str::slug($validated['judul']) ?: 'berita'),
+                'custom_slug' => $validated['custom_slug'] ?: null,
                 'user_id' => Auth::id(),
                 'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
             ]);
-
         });
 
         return redirect()
             ->route('admin.berita.index')
-            ->with(
-                'success',
-                'Berita berhasil ditambahkan'
-            );
+            ->with('success', 'Berita berhasil ditambahkan');
     }
 
     public function edit(Berita $beritum)
     {
-        return view(
-            'admin.berita.edit',
-            [
-                'berita' => $beritum
-            ]
-        );
+        return view('admin.berita.edit', ['berita' => $beritum]);
     }
 
-    public function update(
-        Request $request,
-        Berita $beritum
-    ) {
+    public function update(Request $request, Berita $beritum)
+    {
         $isDraft = $request->input('action') === 'draft';
-        $request->validate(
-            [
-                'thumbnail' => [($isDraft || $beritum->thumbnail) ? 'nullable' : 'required', 'image', 'max:2048'],
-                'judul' => 'required|max:255',
-                'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
-                'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
-            ]
-        );
+        $request->merge([
+            'custom_slug' => $request->filled('custom_slug')
+                ? Str::slug($request->input('custom_slug'))
+                : null,
+        ]);
 
-        $isi = $this->processImages(($request->input('isi') ?? ''));
+        $validated = $request->validate([
+            'thumbnail' => [($isDraft || $beritum->thumbnail) ? 'nullable' : 'required', 'image', 'max:2048'],
+            'judul' => 'required|string|max:255',
+            'isi' => ($isDraft ? 'nullable' : 'required') . '|string',
+            'custom_slug' => 'nullable|alpha_dash|unique:berita,custom_slug,' . $beritum->id,
+        ]);
 
+        $isi = $this->processImages($request->input('isi') ?? '');
         $data = [
-            'judul' => $request->judul,
+            'judul' => $validated['judul'],
             'isi' => RichText::clean($isi),
-            'slug' => Str::slug($request->judul),
-            'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
+            'slug' => $this->uniqueSlug(Str::slug($validated['judul']) ?: 'berita', $beritum->id),
+            'custom_slug' => $validated['custom_slug'] ?: null,
             'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
 
@@ -129,6 +116,7 @@ class BeritaController extends Controller
                     'thumbnail' => 'Thumbnail baru gagal diunggah. Gambar lama tetap dipertahankan.',
                 ]);
             }
+
             $oldThumbnail = $beritum->thumbnail;
             $data['thumbnail'] = $newThumbnail;
         }
@@ -141,33 +129,46 @@ class BeritaController extends Controller
 
         return redirect()
             ->route('admin.berita.show', $beritum)
-            ->with(
-                'success',
-                'Berita berhasil diperbarui'
-            );
+            ->with('success', 'Berita berhasil diperbarui');
+    }
+
+    /**
+     * Keep the database's unique slug constraint from turning duplicate titles
+     * into an HTTP 500 during create or edit.
+     */
+    private function uniqueSlug(string $baseSlug, ?int $ignoreId = null): string
+    {
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (Berita::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $baseSlug . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     private function processImages(string $html): string
     {
         return preg_replace_callback(
-            '/<img([^>]+)src=["\']data:image\/(jpeg|jpg|png|webp);base64,([^"\']+)["\']([^>]*)>/i',
+            '/<img([^>]+)src=["\\']data:image\\/(jpeg|jpg|png|webp);base64,([^"\\']+)["\\']([^>]*)>/i',
             function ($matches) {
                 $attributesBefore = $matches[1];
                 $extension = strtolower($matches[2]);
                 $base64 = $matches[3];
                 $attributesAfter = $matches[4];
 
-                // Decode Base64
                 $imageData = base64_decode($base64, true);
-
-                // Kalau gagal decode, biarkan gambar seperti semula
                 if ($imageData === false) {
                     throw ValidationException::withMessages([
-                        'content' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
+                        'isi' => 'Gambar di dalam konten tidak valid. Silakan unggah ulang.',
                     ]);
                 }
 
-                // Pastikan ekstensi valid
                 $imageInfo = @getimagesizefromstring($imageData);
                 $allowedMimeTypes = [
                     'image/jpeg' => 'jpeg',
@@ -177,46 +178,35 @@ class BeritaController extends Controller
                 $mimeType = $imageInfo['mime'] ?? null;
                 if (!isset($allowedMimeTypes[$mimeType])) {
                     throw ValidationException::withMessages([
-                        'content' => 'Format gambar di dalam konten tidak didukung.',
+                        'isi' => 'Format gambar di dalam konten tidak didukung.',
                     ]);
                 }
                 $extension = $allowedMimeTypes[$mimeType];
 
-                // Buat nama file unik
                 $filename = Str::uuid() . '.' . $extension;
-
-                // Simpan ke storage/app/public/berita
                 $path = 'berita/' . $filename;
 
                 if (!Storage::disk('public')->put($path, $imageData)) {
                     throw ValidationException::withMessages([
-                        'content' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
+                        'isi' => 'Gambar di dalam konten gagal disimpan. Silakan unggah ulang.',
                     ]);
                 }
 
-                // URL yang akan disimpan di database
                 $url = '/storage/' . ltrim($path, '/');
-                return '<img'
-                    . $attributesBefore
-                    . 'src="' . $url . '"'
-                    . $attributesAfter
-                    . '>';
+
+                return '<img' . $attributesBefore . 'src="' . $url . '"' . $attributesAfter . '>';
             },
             $html
         );
     }
+
     public function destroy(Berita $beritum)
     {
-        Storage::disk('public')
-            ->delete($beritum->thumbnail);
-
+        Storage::disk('public')->delete($beritum->thumbnail);
         $beritum->delete();
 
         return redirect()
             ->route('admin.berita.index')
-            ->with(
-                'success',
-                'Berita berhasil dihapus'
-            );
+            ->with('success', 'Berita berhasil dihapus');
     }
 }
