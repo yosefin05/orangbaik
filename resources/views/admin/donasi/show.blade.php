@@ -255,7 +255,7 @@
                             <p class="donasi-proof-hint">Klik gambar untuk melihat ukuran penuh.</p>
                         @else
                             <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
-                                <i class="bi bi-file-earmark-pdf"></i> Lihat atau unduh bukti transfer PDF
+                                <i class="bi bi-file-earmark-pdf"></i> Lihat atau unduh bukti transfer
                             </a>
                         @endif
                     @else
