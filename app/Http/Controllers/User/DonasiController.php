@@ -457,13 +457,13 @@ return response()->json(array_merge([
                         'webp' => str_starts_with($data, 'RIFF')
                             && substr($data, 8, 4) === 'WEBP'
                             && strlen($data) >= 16
-                            && unpack('Vsize', substr($data, 4, 4))['size'] <= strlen($data) - 8,
+                            && unpack('Vsize', substr($data, 4, 4))['size'] === strlen($data) - 8,
                         'heic', 'heif', 'avif' => self::hasSupportedIsoBmffSignature($data, $extension),
                         default => false,
                     };
 
                     if (!$valid) {
-                        $fail('Isi file tidak sesuai dengan formatnya atau file rusak. Silakan ekspor ulang bukti transfer dari aplikasi bank.');
+                        $fail('File gambar tidak utuh atau rusak, atau isi file tidak sesuai dengan formatnya. Silakan ekspor ulang bukti transfer dari aplikasi bank.');
                     }
                 },
             ],
