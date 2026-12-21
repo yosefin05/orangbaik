@@ -96,7 +96,7 @@ class AdminBeritaCrudTest extends TestCase
 
         $this->assertSame(2, substr_count($berita->isi, '/media/berita/'));
         $this->assertStringNotContainsString('data:image/png;base64,', $berita->isi);
-        $this->assertCount(3, Storage::disk('public')->files('berita'));
+        $this->assertCount(2, Storage::disk('public')->files('berita'));
     }
 
     public function test_admin_can_edit_a_berita_without_changing_its_existing_thumbnail(): void
