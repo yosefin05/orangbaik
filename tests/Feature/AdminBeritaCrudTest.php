@@ -122,8 +122,11 @@ class AdminBeritaCrudTest extends TestCase
             'status' => 'published',
         ]);
 
+        Storage::fake('public');
+        Storage::disk('public')->put('berita/thumbnail/second.jpg', 'fake-image');
+
         $second = Berita::create([
-            'thumbnail' => null,
+            'thumbnail' => 'berita/thumbnail/second.jpg',
             'judul' => 'Judul Kedua',
             'isi' => '<p>Isi.</p>',
             'slug' => 'judul-kedua',
