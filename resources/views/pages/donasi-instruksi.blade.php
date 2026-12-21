@@ -261,7 +261,7 @@
                                         <i class="bi bi-image"></i>
                                         <span class="file-drop-text">Pilih foto bukti transfer</span>
                                         <small class="upload-hint">JPG, PNG, WEBP, HEIC, PDF &middot; maks. 5MB</small>
-                                        <input id="bukti-input" type="file" name="bukti_transfer" accept="image/*,.heic,.heif,application/pdf,.pdf" required>
+                                        <input id="bukti-input" type="file" name="bukti_transfer" accept="image/*,.heic,application/pdf,.pdf" required>
                                     </label>
                                     <button type="submit" class="btn-upload">
                                         <i class="bi bi-send-fill"></i>

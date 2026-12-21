@@ -484,7 +484,7 @@ return response()->json(array_merge([
                 $image = new \Imagick();
                 $image->readImage($upload->getRealPath());
                 $image->setIteratorIndex(0);
-                $image->autoOrient();
+                $image->autoOrientImage();
                 $image->setImageFormat('jpeg');
                 $image->setImageCompressionQuality(88);
                 $image->stripImage();
