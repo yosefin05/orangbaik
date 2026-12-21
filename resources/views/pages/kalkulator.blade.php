@@ -305,6 +305,9 @@
 
     @include('components.footer')
 
+    {{-- Lembar khusus cetak: dipisahkan dari layout halaman agar PDF tidak membuat halaman kosong. --}}
+    <section id="zakatPrintSheet" aria-hidden="true"></section>
+
     <script>
         window.selectedZakat = @json($selectedZakat);
         window.zakatOldInput = @json(old());
