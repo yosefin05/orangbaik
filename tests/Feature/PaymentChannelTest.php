@@ -1613,4 +1613,54 @@ class PaymentChannelTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+
+    public function test_bsi_manual_proof_upload_accepts_common_bank_receipt_formats_without_imagick(): void
+    {
+        Storage::fake('private');
+
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)
+            ->where('channel_code', 'BSI - NM')
+            ->firstOrFail();
+
+        $uploads = [
+            UploadedFile::fake()->image('receipt.jpg'),
+            UploadedFile::fake()->image('receipt.png'),
+            UploadedFile::fake()->createWithContent('receipt.webp', 'RIFF' . pack('V', 8) . 'WEBPVP8 ' . '0000'),
+            UploadedFile::fake()->createWithContent('receipt.heic', pack('N', 24) . 'ftypheic' . pack('N', 0) . 'mif1'),
+            UploadedFile::fake()->createWithContent('receipt.heif', pack('N', 24) . 'ftypmif1' . pack('N', 0) . 'heic'),
+            UploadedFile::fake()->createWithContent('receipt.avif', pack('N', 24) . 'ftypavif' . pack('N', 0) . 'mif1'),
+            UploadedFile::fake()->createWithContent('receipt.pdf', "%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF"),
+        ];
+
+        foreach ($uploads as $upload) {
+            $donasi = $this->createDonasi();
+            $donasi->update(['user_id' => null]);
+            $token = (string) \Illuminate\Support\Str::uuid();
+
+            $payment = Pembayaran::create([
+                'donasi_id' => $donasi->id,
+                'payment_channel_id' => $manualChannel->id,
+                'payment_token' => $token,
+                'order_id' => 'OB-BSI-FORMAT-' . $donasi->id,
+                'payment_type' => 'transfer',
+                'transaction_status' => 'pending',
+            ]);
+
+            $this->post(route('donasi.bayar.upload_bukti', [
+                'pembayaran' => $payment->id,
+                'token' => $token,
+            ]), [
+                'token' => $token,
+                'bukti_transfer' => $upload,
+            ])
+                ->assertRedirect()
+                ->assertSessionHas('success');
+
+            $storedPath = $payment->fresh()->bukti_transfer;
+            $this->assertNotEmpty($storedPath, 'The uploaded proof path must be stored for ' . $upload->getClientOriginalName());
+            Storage::disk('private')->assertExists($storedPath);
+        }
+    }
+
 }
