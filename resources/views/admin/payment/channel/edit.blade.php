@@ -3,6 +3,7 @@
 @section('page-title', 'Edit Rekening Transfer Manual')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 
     <section class="page-header">
         <div>

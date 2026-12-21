@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Gate;
 use App\View\Composers\AdminNotificationComposer;
 use App\Models\Penggalang_Dana;
 use App\Policies\PenggalangDanaPolicy;
+use App\Models\Pembayaran;
+use App\Observers\PembayaranAnalyticsObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
             request()->server->set('HTTPS', 'on');
         }
+
+        Pembayaran::observe(PembayaranAnalyticsObserver::class);
 
         View::composer('layouts.admin', AdminNotificationComposer::class);
 

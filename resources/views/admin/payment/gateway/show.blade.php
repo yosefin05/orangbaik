@@ -3,6 +3,7 @@
 @section('page-title', 'Konfigurasi ' . $gateway->name)
 
 @section('content')
+@include('admin.partials.payment-tabs')
 @php
     $isMidtrans = $gateway->code === 'midtrans';
     $isFlip = $gateway->code === 'flip';

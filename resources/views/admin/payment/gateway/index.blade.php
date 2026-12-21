@@ -3,6 +3,7 @@
 @section('page-title', 'Payment Gateway')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 
     {{-- ================================================================ --}}
     {{-- HEADER + BREADCRUMB                                              --}}

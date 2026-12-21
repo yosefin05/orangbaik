@@ -3,6 +3,7 @@
 @section('page-title', 'Rekening Transfer Manual')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 <div class="manual-accounts">
     <a href="{{ route('admin.payment.gateway.index') }}" class="manual-back"><i class="bi bi-arrow-left"></i> Kembali ke Pengaturan Pembayaran</a>
 
