@@ -1279,3 +1279,74 @@ footer {
 
 .meta-item--trust { color: #116b3a; font-weight: 600; }
 .meta-item--trust i { color: #16a34a; }
+
+/* ============================================================
+   PENYEGARAN VISUAL PROFIL
+============================================================ */
+.banner-wrapper { border-radius: var(--radius-lg); }
+
+.penggalang-summary { padding: var(--space-6); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+.logo-wrapper { width: 104px; height: 104px; margin-top: -52px; padding: 4px; border: 1px solid var(--border-soft); box-shadow: var(--shadow-card); }
+.penggalang-left { align-items: flex-start; gap: var(--space-5); }
+.penggalang-title { gap: var(--space-2); }
+.penggalang-title h1 { font-size: var(--fs-lg); letter-spacing: -.02em; }
+.penggalang-meta { gap: var(--space-2); }
+.penggalang-meta .meta-item { padding: 4px var(--space-3); border-radius: var(--radius-full); background: var(--bg-soft); color: var(--text); }
+.penggalang-meta .meta-item i { color: var(--primary); }
+
+.pp-trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-3) 0 0;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--bg));
+    border-radius: var(--radius);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+.pp-trust small { margin-left: auto; color: var(--muted); font-size: var(--fs-xxs); font-weight: var(--fw-medium); }
+
+.profile-layout { gap: var(--space-6); margin-top: var(--space-6); }
+.profile-main, .profile-side { gap: var(--space-4); }
+.info-card { padding: 0 var(--space-6) var(--space-5); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.info-card summary { min-height: 60px; }
+.info-card summary span, .section-head h2 { position: relative; padding-left: var(--space-3); font-size: var(--fs-rg); }
+.info-card summary span::before, .section-head h2::before {
+    content: ""; position: absolute; top: 15%; bottom: 15%; left: 0; width: 4px; border-radius: var(--radius-full); background: var(--primary);
+}
+.paragraph-content p, .misi-list li { line-height: 1.8; }
+.info-row { padding: var(--space-3) 0; border-bottom-style: solid; }
+.fundraiser-campaign-section { margin-top: var(--space-2); }
+.section-head { margin-bottom: var(--space-4); }
+.campaign-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); }
+.campaign-row { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.campaign-row:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--bg)); box-shadow: var(--shadow-soft); }
+.campaign-row-body { padding: var(--space-4) var(--space-5) var(--space-4); gap: var(--space-3); }
+.campaign-status { background: var(--primary-light); color: var(--primary); }
+.campaign-row-amount { flex-direction: column; align-items: flex-start; }
+.campaign-row-amount strong { font-size: var(--fs-rg); }
+
+@media (max-width: 768px) {
+    .banner-wrapper { border-radius: 0; }
+    .penggalang-summary { padding: 0 0 var(--space-3); box-shadow: none; border-radius: 0; }
+    .penggalang-left { gap: var(--space-2); }
+    .logo-wrapper { width: 84px; height: 84px; margin-top: -42px; padding: 0; border: 3px solid var(--bg-soft); }
+    .penggalang-title h1 { font-size: var(--fs-md); }
+    .pp-trust { margin: 0 0 var(--space-4); font-size: var(--fs-xs); }
+    .pp-trust small { width: 100%; margin-left: 0; }
+    .info-card { padding: 0 0 var(--space-3); border-radius: 0; box-shadow: none; }
+    .info-card summary { min-height: 48px; }
+    .info-card summary span, .section-head h2 { font-size: var(--fs-sm); }
+    .fundraiser-campaign-section { margin-top: 0; }
+    .profile-layout { gap: 0; margin-top: 0; }
+    .profile-main, .profile-side { gap: 0; }
+    .campaign-list { grid-template-columns: 1fr; gap: var(--space-3); }
+    .campaign-row { flex-direction: column; gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--bg); }
+    .campaign-row:first-child { border-top: 1px solid var(--border-soft); padding-top: 0; }
+    .campaign-row-image-link { width: 100%; }
+    .campaign-row-body { width: 100%; padding: var(--space-4); }
+}

@@ -7,6 +7,7 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard-shell.css') }}?v={{ filemtime(public_path('css/dashboard-shell.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/fundraiser-dashboard.css') }}?v={{ filemtime(public_path('css/fundraiser-dashboard.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -15,17 +16,21 @@
 @php $rupiah = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.'); @endphp
 
 <main class="fd-page">
-    <div class="container fd-container">
-        <header class="fd-page-header">
-            <div class="fd-heading-copy">
-                <span class="fd-eyebrow">FUNDRAISER</span>
+    <div class="ds-shell">
+        @include('components.dashboard-nav', ['active' => 'fundraiser'])
+
+        <div class="ds-main">
+        <header class="ds-banner" id="ringkasan">
+            <div class="ds-banner-text">
+                <p class="ds-banner-kicker">Fundraiser</p>
                 <h1>Dashboard Fundraiser</h1>
                 <p>Ringkasan kontribusi dan campaign yang kamu bagikan.</p>
             </div>
-            <a href="{{ route('donasi') }}" class="fd-discover-link">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                <span>Jelajahi campaign</span>
-            </a>
+            <div class="ds-banner-actions">
+                <a href="{{ route('donasi') }}" class="ds-banner-btn is-solid">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Jelajahi campaign
+                </a>
+            </div>
         </header>
 
         @if (session('success'))
@@ -53,7 +58,7 @@
             </article>
         </section>
 
-        <section class="fd-campaign-section" aria-labelledby="fdCampaignTitle">
+        <section class="fd-campaign-section" id="campaign" aria-labelledby="fdCampaignTitle">
             <div class="fd-section-heading">
                 <div>
                     <h2 id="fdCampaignTitle">Campaign kamu</h2>
@@ -144,6 +149,7 @@
                 @endforelse
             </div>
         </section>
+        </div>
     </div>
 </main>
 
