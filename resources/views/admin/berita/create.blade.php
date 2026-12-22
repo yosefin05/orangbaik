@@ -21,7 +21,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.berita.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.berita.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>

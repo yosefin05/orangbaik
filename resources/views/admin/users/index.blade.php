@@ -120,7 +120,7 @@
                                             </button>
                                         </form>
                                     @endunless
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="action-link link-blue">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.users.edit', $user)) }}" class="action-link link-blue">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
                                     </a>

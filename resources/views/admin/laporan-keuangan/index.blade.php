@@ -54,7 +54,7 @@
                             </td>
                             <td class="text-center">
                                 <div class="action-group">
-                                    <a href="{{ route('admin.laporan-keuangan.edit', $item) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.laporan-keuangan.edit', $item)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i> Edit
                                     </a>
                                     <form action="{{ route('admin.laporan-keuangan.destroy', $item) }}" method="POST" class="inline-form" onsubmit="return confirm('Yakin ingin menghapus laporan tahun {{ $item->tahun }}?')">

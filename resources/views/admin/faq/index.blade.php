@@ -45,7 +45,7 @@
                             </td>
                             <td class="text-center">
                                 <div class="action-group">
-                                    <a href="{{ route('admin.faq.edit', $faq) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.faq.edit', $faq)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
                                     </a>

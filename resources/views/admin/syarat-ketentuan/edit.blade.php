@@ -14,7 +14,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.syarat-ketentuan.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.syarat-ketentuan.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>

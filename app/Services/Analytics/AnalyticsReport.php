@@ -320,7 +320,7 @@ class AnalyticsReport
             ->selectRaw('campaign_id, COUNT(*) as views, COUNT(DISTINCT visitor_id) as visitors')
             ->groupBy('campaign_id')->get()->keyBy('campaign_id');
 
-        $titles = DB::table('campaign')->whereIn('id', $views->keys()->merge($rows->keys())->unique())->pluck('judul', 'id');
+        $titles = DB::table('campaign')->whereIn('id', $views->keys()->merge($rows->keys())->merge($prevAmounts->keys())->unique())->pluck('judul', 'id');
 
         $all = collect($titles)->map(function ($title, $id) use ($rows, $views, $prevAmounts) {
             $visitors = (int) ($views[$id]->visitors ?? 0);

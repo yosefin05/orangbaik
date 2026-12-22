@@ -171,7 +171,7 @@
                         </td>
                         <td class="text-center">
                             <div class="action-group">
-                                <a href="{{ route('admin.campaign.show', $item) }}" class="action-link link-blue" title="Detail campaign"><i class="bi bi-eye"></i> Detail</a>
+                                <a href="{{ \App\Support\ReturnUrl::with(route('admin.campaign.show', $item)) }}" class="action-link link-blue" title="Detail campaign"><i class="bi bi-eye"></i> Detail</a>
                                 <a href="{{ route('campaign.edit', $item) }}" class="action-link link-yellow" title="Edit campaign"><i class="bi bi-pencil-square"></i> Edit</a>
                                 <form action="{{ route('admin.campaign.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus campaign ini? Campaign yang memiliki riwayat donasi akan otomatis ditolak penghapusannya.');">
                                     @csrf

@@ -71,11 +71,11 @@
                             </td>
                             <td>
                                 <div class="action-group">
-                                    <a href="{{ route('admin.berita.show', $item) }}" class="action-link link-blue">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.berita.show', $item)) }}" class="action-link link-blue">
                                         <i class="bi bi-eye"></i>
                                         <span>Detail</span>
                                     </a>
-                                    <a href="{{ route('admin.berita.edit', $item) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.berita.edit', $item)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i>
                                         <span>Edit</span>
                                     </a>

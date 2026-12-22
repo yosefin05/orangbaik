@@ -9,7 +9,7 @@
                 <h2>Tambah Data Legalitas</h2>
                 <p class="card-subtitle">Unggah dokumen izin atau legalitas baru untuk ditampilkan pada halaman Tentang Kami.</p>
             </div>
-            <a href="{{ route('admin.legalitas.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.legalitas.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>

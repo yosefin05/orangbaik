@@ -78,4 +78,23 @@ class ReturnUrl
 
         return null;
     }
+
+    /** Tautan ke detail/edit yang membawa konteks daftar (filter, pencarian, halaman). */
+    public static function with(string $url): string
+    {
+        $context = self::forForm();
+
+        return $context ? $url . (str_contains($url, '?') ? '&' : '?') . http_build_query(['return_to' => $context]) : $url;
+    }
+
+    /** Tujuan tombol "Kembali": konteks daftar yang sama bila ada, selain itu daftar polos. */
+    public static function back(string $indexUrl): string
+    {
+        $context = self::forForm();
+        $indexPath = parse_url($indexUrl, PHP_URL_PATH);
+
+        return $context && $indexPath && str_ends_with($indexPath, (string) strtok($context, '?'))
+            ? url($context)
+            : $indexUrl;
+    }
 }

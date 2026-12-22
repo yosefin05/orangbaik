@@ -319,6 +319,13 @@ class DonasiController extends Controller
      */
     private function applyDonationFilters($query, Request $request): void
     {
+        // Parameter berbentuk array (mis. search[]=x) diabaikan agar tidak memicu HTTP 500.
+        foreach (['campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to', 'search'] as $key) {
+            if (is_array($request->query($key))) {
+                $request->query->remove($key);
+            }
+        }
+
         if ($request->filled('campaign_id')) {
             $query->where('campaign_id', $request->input('campaign_id'));
         }

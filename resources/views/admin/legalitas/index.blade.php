@@ -61,7 +61,7 @@
                                     <a href="{{ asset('storage/' . $item->file_path) }}" target="_blank" class="action-link link-blue">
                                         <i class="bi bi-eye"></i> Lihat
                                     </a>
-                                    <a href="{{ route('admin.legalitas.edit', $item) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.legalitas.edit', $item)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i> Edit
                                     </a>
                                     <form action="{{ route('admin.legalitas.destroy', $item) }}" method="POST" class="inline-form" onsubmit="return confirm('Yakin ingin menghapus data legalitas ini?')">

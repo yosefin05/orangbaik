@@ -9,7 +9,7 @@
                 <h2>Edit Laporan Keuangan</h2>
                 <p class="card-subtitle">Perbarui data atau unggah ulang file laporan tahun {{ $report->tahun }}.</p>
             </div>
-            <a href="{{ route('admin.laporan-keuangan.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.laporan-keuangan.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>

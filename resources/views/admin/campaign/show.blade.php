@@ -236,7 +236,7 @@
                 <p class="card-subtitle">Detail utama campaign donasi.</p>
             </div>
 
-            <a href="{{ route('admin.campaign.index') }}" class="btn btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.campaign.index')) }}" class="btn btn-secondary">
                 <i class="bi bi-arrow-left"></i> <span>Kembali</span>
             </a>
         </div>

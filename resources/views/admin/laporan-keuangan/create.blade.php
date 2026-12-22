@@ -9,7 +9,7 @@
                 <h2>Tambah Laporan Keuangan</h2>
                 <p class="card-subtitle">Unggah dokumen laporan keuangan tahunan dalam bentuk PDF/gambar.</p>
             </div>
-            <a href="{{ route('admin.laporan-keuangan.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.laporan-keuangan.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>

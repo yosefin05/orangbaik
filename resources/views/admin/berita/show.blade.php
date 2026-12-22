@@ -13,7 +13,7 @@
                 <h2>{{ $berita->judul }}</h2>
                 <p class="card-subtitle">Pratinjau dan informasi berita.</p>
             </div>
-            <a href="{{ route('admin.berita.index') }}" class="btn btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.berita.index')) }}" class="btn btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
@@ -53,7 +53,7 @@
                 <i class="bi bi-box-arrow-up-right"></i>
                 <span>Lihat Berita</span>
             </a>
-            <a href="{{ route('admin.berita.edit', $berita) }}" class="btn btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::with(route('admin.berita.edit', $berita)) }}" class="btn btn-secondary">
                 <i class="bi bi-pencil-square"></i>
                 <span>Edit Berita</span>
             </a>

@@ -78,14 +78,14 @@
                                 <div class="action-group action-group-center">
 
                                     <a
-                                        href="{{ route('admin.testimoni.show', $item) }}"
+                                        href="{{ \App\Support\ReturnUrl::with(route('admin.testimoni.show', $item)) }}"
                                         class="action-link link-blue">
                                         <i class="bi bi-eye"></i>
                                         Detail
                                     </a>
 
                                     <a
-                                        href="{{ route('admin.testimoni.edit', $item) }}"
+                                        href="{{ \App\Support\ReturnUrl::with(route('admin.testimoni.edit', $item)) }}"
                                         class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit

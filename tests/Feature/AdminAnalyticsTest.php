@@ -345,4 +345,15 @@ class AdminAnalyticsTest extends TestCase
         $user = User::factory()->create(['role' => 'user']);
         $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
     }
+
+    public function test_campaign_that_dropped_to_zero_is_listed_as_declining(): void
+    {
+        $c = $this->campaign();
+        $this->payment($c, 'settlement')->forceFill(['paid_at' => now()->subDays(40)])->saveQuietly();
+        \App\Models\AnalyticsEvent::query()->delete();
+
+        $report = (new \App\Services\Analytics\AnalyticsReport(30))->build();
+
+        $this->assertSame([$c->id], $report['campaigns']['declining']->pluck('id')->all());
+    }
 }
