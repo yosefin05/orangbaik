@@ -39,6 +39,18 @@
 
 @section('content')
 
+    {{-- ================= SAPAAN ADMIN ================= --}}
+    <section class="dx-welcome">
+        <div>
+            <h2>Selamat datang, {{ auth()->user()->name }}</h2>
+            <p>Berikut ringkasan aktivitas platform OrangBaik.id.</p>
+        </div>
+        <nav class="dx-welcome-actions" aria-label="Aksi cepat">
+            <a href="{{ route('admin.campaign.index') }}"><i class="bi bi-megaphone" aria-hidden="true"></i> Kelola campaign</a>
+            <a href="{{ route('admin.donasi.index') }}"><i class="bi bi-wallet2" aria-hidden="true"></i> Lihat donasi</a>
+        </nav>
+    </section>
+
     {{-- ================= HEADER + PERIODE ================= --}}
     <section class="dx-head">
         <div>

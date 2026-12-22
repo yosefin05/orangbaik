@@ -162,7 +162,7 @@
 
         <div class="table-wrapper">
 
-            <table class="data-table">
+            <table class="data-table donasi-table">
 
                 <thead>
                     <tr>
