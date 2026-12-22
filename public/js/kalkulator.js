@@ -497,11 +497,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (printButton && printSheet && resultCard) {
         printButton.addEventListener("click", function () {
-            // Cetak salinan hasil saja; jangan mencetak layout halaman yang panjang.
-            printSheet.replaceChildren(resultCard.cloneNode(true));
-            printSheet.setAttribute("aria-hidden", "false");
+            // Pastikan lembar cetak menjadi anak langsung body (di luar wrapper/layout mana pun).
+            if (printSheet.parentElement !== document.body) {
+                document.body.appendChild(printSheet);
+            }
 
-            window.print();
+            const printableResult = resultCard.cloneNode(true);
+            printableResult.classList.remove("is-empty");
+            const printableContent = printableResult.querySelector("#zakatResultContent");
+            if (printableContent) printableContent.hidden = false;
+
+            printSheet.replaceChildren(printableResult);
+            printSheet.setAttribute("aria-hidden", "false");
+            printSheet.hidden = false;
+
+            // Tunggu browser menyelesaikan layout sebelum membuka dialog cetak.
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    window.print();
+                });
+            });
         });
 
         window.addEventListener("afterprint", function () {
