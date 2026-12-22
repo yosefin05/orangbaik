@@ -8,7 +8,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v={{ filemtime(public_path('css/donasi-instruksi.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -113,6 +113,12 @@
                         <span class="hero-order">{{ $pembayaran->order_id }}</span>
                     </div>
 
+                    <ol class="pay-progress" aria-label="Tahapan donasi">
+                        <li class="is-done"><span><i class="bi bi-check-lg" aria-hidden="true"></i></span>Donasi dibuat</li>
+                        <li class="{{ $statusKey === 'settlement' ? 'is-done' : ($statusKey === 'pending' ? 'is-now' : 'is-bad') }}"><span>2</span>Pembayaran</li>
+                        <li class="{{ $statusKey === 'settlement' ? 'is-done' : '' }}"><span>3</span>Terverifikasi</li>
+                    </ol>
+
                     <p class="hero-hint" id="payment-live-note" aria-live="polite">{{ $statusNote }}</p>
                     @if ($paymentExpiresAt && $statusKey === 'pending')
                         <p class="payment-deadline"><i class="bi bi-hourglass-split"></i> Bayar sebelum {{ $paymentExpiresAt->translatedFormat('d M Y, H:i') }}</p>
@@ -154,7 +160,8 @@
                 <div class="pay-content">
 
                     {{-- METODE + REKENING --}}
-                    <section class="pay-block">
+                    <section class="pay-block pay-destination">
+                        <h2 class="block-title"><i class="bi bi-send"></i> Tujuan Pembayaran</h2>
                         <div class="method-line">
                             <span class="method-icon"><i class="bi {{ $methodIcon }}"></i></span>
                             <div class="method-text">
@@ -216,9 +223,15 @@
                                 <li>Pindai QR di atas dan periksa nominal donasi.</li>
                                 <li>Selesaikan pembayaran, lalu tunggu konfirmasi otomatis.</li>
                             @else
-                                <li>Buka halaman pembayaran melalui tombol di atas.</li>
-                                <li>Pilih metode pembayaran yang tersedia.</li>
-                                <li>Selesaikan pembayaran sesuai instruksi pada halaman tersebut.</li>
+                                @if ($flipPaymentUrl)
+                                    <li>Buka halaman pembayaran melalui tombol di atas.</li>
+                                    <li>Pilih metode pembayaran yang tersedia.</li>
+                                    <li>Selesaikan pembayaran sesuai instruksi pada halaman tersebut.</li>
+                                @else
+                                    <li>Lanjutkan pembayaran dengan metode <strong>{{ $namaMetode }}</strong> sesuai instruksi penyedia.</li>
+                                    <li>Pastikan nominal yang dibayar sama persis dengan total di atas.</li>
+                                    <li>Status di halaman ini diperbarui setelah pembayaran terkonfirmasi.</li>
+                                @endif
                             @endif
                         </ol>
                     </details>
@@ -281,8 +294,15 @@
 
                 <section class="pay-summary">
                     <span class="summary-eyebrow"><i class="bi bi-heart"></i> Ringkasan donasi</span>
+                    @if ($donasi->campaign?->thumbnail)
+                        <img class="summary-image" src="{{ asset('storage/' . $donasi->campaign->thumbnail) }}" alt="">
+                    @endif
                     <strong>{{ $donasi->campaign->judul ?? 'Campaign' }}</strong>
-                    <span>Nomor donasi: {{ $pembayaran->order_id }}</span>
+                    <dl class="summary-rows">
+                        <div><dt>Nomor donasi</dt><dd>{{ $pembayaran->order_id }}</dd></div>
+                        <div><dt>Metode</dt><dd>{{ $namaMetode }}</dd></div>
+                        <div><dt>Total</dt><dd class="summary-total">Rp {{ $nominalFormatted }}</dd></div>
+                    </dl>
                     <p>Terima kasih sudah ikut menyisihkan kebaikan untuk campaign ini.</p>
                 </section>
 
