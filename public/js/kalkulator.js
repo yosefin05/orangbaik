@@ -493,18 +493,20 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const printButton = document.querySelector("[data-print-zakat]");
+    const printSheet = document.getElementById("zakatPrintSheet");
 
-    if (printButton) {
+    if (printButton && printSheet && resultCard) {
         printButton.addEventListener("click", function () {
-            var meta = document.getElementById("zakatPrintMeta");
-            var nisab = document.getElementById("nisabInfo");
-            if (meta) {
-                meta.textContent =
-                    "Dicetak " +
-                    new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" }) +
-                    (nisab && nisab.textContent.trim() !== "-" ? " · Nisab: " + nisab.textContent.trim() : "");
-            }
+            // Cetak salinan hasil saja; jangan mencetak layout halaman yang panjang.
+            printSheet.replaceChildren(resultCard.cloneNode(true));
+            printSheet.setAttribute("aria-hidden", "false");
+
             window.print();
+        });
+
+        window.addEventListener("afterprint", function () {
+            printSheet.replaceChildren();
+            printSheet.setAttribute("aria-hidden", "true");
         });
     }
 

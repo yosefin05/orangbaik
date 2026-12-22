@@ -4,6 +4,7 @@
 
 - **PHP**: 8.2 atau 8.3
 - **Extensions**: `pdo_mysql`, `curl`, `mbstring`, `openssl`, `fileinfo`, `gd` / `imagick`
+- **PHP upload limits**: untuk bukti transfer hingga 10MB, konfigurasi PHP-FPM aktif minimal `upload_max_filesize=12M` dan `post_max_size=16M` (nilai CLI saja tidak membuktikan konfigurasi PHP-FPM).
 - **Database**: MySQL 8.0+ atau MariaDB 10.5+
 - **Web Server**: Nginx atau Apache dengan mod_rewrite aktif
 - **SSL/TLS**: Wajib HTTPS aktif untuk callback Webhook (Midtrans & Flip menolak HTTP pada production)

@@ -12,8 +12,7 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/kalkulator.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/kalkulator-print.css') }}?v={{ filemtime(public_path('css/kalkulator-print.css')) }}" media="print">
+    <link rel="stylesheet" href="{{ asset('css/kalkulator.css') }}?v={{ filemtime(public_path('css/kalkulator.css')) }}">
 </head>
 
 <body>
@@ -169,13 +168,6 @@
 
                     <div class="zakat-result-card is-empty" id="zakatResultCard">
 
-                        {{-- Kop khusus cetak (disembunyikan di layar) --}}
-                        <div class="zakat-print-head" aria-hidden="true">
-                            <strong>OrangBaik.id</strong>
-                            <span>Perhitungan Zakat Maal</span>
-                            <small id="zakatPrintMeta"></small>
-                        </div>
-
                         <div class="zakat-result-header">
                             <h2 id="resultType">Belum Ada Hasil</h2>
                             <span class="zakat-result-badge" id="resultPercent">2.5%</span>
@@ -312,6 +304,9 @@
     @endif
 
     @include('components.footer')
+
+    {{-- Lembar khusus cetak: dipisahkan dari layout halaman agar PDF tidak membuat halaman kosong. --}}
+    <section id="zakatPrintSheet" aria-hidden="true"></section>
 
     <script>
         window.selectedZakat = @json($selectedZakat);

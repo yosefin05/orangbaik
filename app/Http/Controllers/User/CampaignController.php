@@ -30,7 +30,6 @@ class CampaignController extends Controller
         $filters = Filter::all();
         $kategori = Kategori::all();
 
-        // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
             ->where('publication_status', 'published')
             ->where('is_active', true)
@@ -38,10 +37,16 @@ class CampaignController extends Controller
             ->where(function ($query) use ($now) {
                 $query->whereNull('tanggal_berakhir')
                     ->orWhere('tanggal_berakhir', '>=', $now);
+            })
+            ->where(function ($q) {
+                $q->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
             });
 
-        if ($request->filled('q')) {
-            $keyword = trim($request->input('q'));
+        // Pencarian menerima nama parameter dari header lama maupun halaman donasi.
+        $keyword = trim((string) $request->input('q', $request->input('search', '')));
+        if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('judul', 'like', '%' . $keyword . '%')
                     ->orWhereHas('penggalangDana', fn ($penggalang) =>
@@ -49,35 +54,51 @@ class CampaignController extends Controller
             });
         }
 
-        // Hanya tampilkan campaign yang approved atau regular
-        $query->where(function ($q) {
-            $q->where('campaign_type', 'regular')
-                ->orWhere('approval_status', 'approved')
-                ->orWhereNull('approval_status');
-        });
-
-        // FILTER: Jenis Penggalang
-        if ($request->filled('jenis_penggalang')) {
-            $jenis = $request->jenis_penggalang;
+        // Form halaman donasi mengirim "jenis", sementara URL lama memakai
+        // "jenis_penggalang". Dukung keduanya agar bookmark lama tetap berlaku.
+        $jenis = $request->input('jenis', $request->input('jenis_penggalang'));
+        if (in_array($jenis, ['individu', 'organisasi'], true)) {
             $query->whereHas('penggalangDana', function ($q) use ($jenis) {
                 $q->where('jenis_penggalang', $jenis);
             });
+        } else {
+            $jenis = '';
         }
 
-        // FILTER: Filter (checkbox multiple) 
-        if ($request->filled('filter_ids')) {
-            $filterIds = (array) $request->filter_ids;
+        // Filter checkbox multi-pilihan: buang ID tidak valid dan duplikat.
+        $filterIds = collect((array) $request->input('filter_ids', []))
+            ->filter(fn ($id) => filter_var($id, FILTER_VALIDATE_INT) !== false && (int) $id > 0)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($filterIds !== []) {
             $query->whereHas('filter', function ($q) use ($filterIds) {
                 $q->whereIn('filter.id', $filterIds);
             });
         }
 
-        // FILTER: Kategori 
-        if ($request->filled('kategori')) {
-            $query->where('kategori_id', $request->kategori);
+        // Kategori di UI memakai slug; tetap dukung ID dari tautan lama.
+        $kategoriValue = trim((string) $request->input('kategori', ''));
+        if ($kategoriValue !== '') {
+            $kategoriTerpilih = Kategori::query()
+                ->where('slug', $kategoriValue)
+                ->orWhere('id', $kategoriValue)
+                ->first();
+
+            if ($kategoriTerpilih) {
+                $query->where('kategori_id', $kategoriTerpilih->id);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
-        // DARURAT (emergency + approved + aktif)
+        // Pertahankan filter asal profil penggalang yang sebelumnya hanya dibawa di URL.
+        if ($request->filled('penggalang_id') && filter_var($request->input('penggalang_id'), FILTER_VALIDATE_INT) !== false) {
+            $query->where('penggalang_dana_id', (int) $request->input('penggalang_id'));
+        }
+
         $darurat = (clone $query)
             ->where('campaign_type', 'emergency')
             ->where('approval_status', 'approved')
@@ -85,7 +106,6 @@ class CampaignController extends Controller
             ->take(4)
             ->get();
 
-        // PEMBERDAYAAN (sustainable + approved + aktif)
         $pemberdayaan = (clone $query)
             ->where('campaign_type', 'sustainable')
             ->where('approval_status', 'approved')
@@ -93,12 +113,7 @@ class CampaignController extends Controller
             ->take(4)
             ->get();
 
-        // CAMPAIGN TERBARU (2 item untuk grid kecil)
-        $campaignTerbaru = (clone $query)
-            ->latest()
-            ->take(2)
-            ->get();
-
+        $campaignTerbaru = (clone $query)->latest()->take(2)->get();
         $campaignAktif = (clone $query)->latest()->get();
 
         $campaigns = (clone $query)
@@ -107,9 +122,8 @@ class CampaignController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // DATA UNTUK FILTER 
-        $selectedJenis = $request->jenis_penggalang ?? '';
-        $selectedFilterIds = $request->filter_ids ?? [];
+        $selectedJenis = $jenis;
+        $selectedFilterIds = $filterIds;
 
         return view('pages.donasi', compact(
             'filters',
@@ -933,12 +947,12 @@ class CampaignController extends Controller
     private function processImages(string $html): string
     {
         return preg_replace_callback(
-            '/<img([^>]+)src=["\']data:image\/(jpeg|jpg|png|webp);base64,([^"\']+)["\']([^>]*)>/i',
+            '~<img\b([^>]*?)\bsrc=(["\'])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)\2([^>]*)>~i',
             function ($matches) {
                 $attributesBefore = $matches[1];
-                $extension = strtolower($matches[2]);
-                $base64 = $matches[3];
-                $attributesAfter = $matches[4];
+                $extension = strtolower($matches[3]);
+                $base64 = $matches[4];
+                $attributesAfter = $matches[5];
 
                 // Decode Base64
                 $imageData = base64_decode($base64, true);
