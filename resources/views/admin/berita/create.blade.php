@@ -134,8 +134,4 @@
 
     </section>
 
-    @push('scripts')
-        <script src="{{ asset('js/admin/berita-create.js') }}"></script>
-    @endpush
-
 @endsection
