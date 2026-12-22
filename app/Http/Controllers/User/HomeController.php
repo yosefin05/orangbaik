@@ -114,19 +114,7 @@ class HomeController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // Ringkasan publik: hanya donasi yang sudah terverifikasi (settlement).
-        $settled = \App\Models\Donasi::query()
-            ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))
-            ->selectRaw('COUNT(*) as c, COALESCE(SUM(nominal), 0) as amount')
-            ->first();
-        $stats = [
-            'donations' => (int) $settled->c,
-            'amount' => (int) $settled->amount,
-            'campaigns' => $campaignAktif->count(),
-        ];
-
         return view('pages.home', compact(
-            'stats',
             'testimoni',
             'kategori',
             'berita',
