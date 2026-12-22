@@ -113,6 +113,7 @@ jobs:
                     '2026_12_08_000001_add_hero_featured_to_campaign_table.php',
                     '2026_12_14_000001_add_package_beneficiary_names.php',
                     '2026_12_16_000001_add_draft_status_to_content.php',
+                    '2026_12_21_000001_create_analytics_events_table.php',
                 ];
                 if (!in_array($migration, $allowedMigrations, true)) {
                     http_response_code(400);
@@ -364,6 +365,7 @@ jobs:
             run_staging_migration "2026_12_08_000001_add_hero_featured_to_campaign_table.php"
             run_staging_migration "2026_12_14_000001_add_package_beneficiary_names.php"
             run_staging_migration "2026_12_16_000001_add_draft_status_to_content.php"
+            run_staging_migration "2026_12_21_000001_create_analytics_events_table.php"
 
             print_laravel_diagnosis() {
               echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
