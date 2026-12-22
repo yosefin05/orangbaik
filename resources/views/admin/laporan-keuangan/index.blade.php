@@ -45,6 +45,7 @@
                             <td>
                                 <form action="{{ route('admin.laporan-keuangan.toggle', $item) }}" method="POST" class="inline-form">
                                     @csrf
+                                    @include('admin.partials.return-to')
                                     @method('PATCH')
                                     <button type="submit" class="badge {{ $item->is_active ? 'badge-blue' : 'badge-red' }}" style="border:none; cursor:pointer;">
                                         {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -53,11 +54,12 @@
                             </td>
                             <td class="text-center">
                                 <div class="action-group">
-                                    <a href="{{ route('admin.laporan-keuangan.edit', $item) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.laporan-keuangan.edit', $item)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i> Edit
                                     </a>
                                     <form action="{{ route('admin.laporan-keuangan.destroy', $item) }}" method="POST" class="inline-form" onsubmit="return confirm('Yakin ingin menghapus laporan tahun {{ $item->tahun }}?')">
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
                                         <button type="submit" class="action-link link-red">
                                             <i class="bi bi-trash"></i> Hapus

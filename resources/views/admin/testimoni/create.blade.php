@@ -18,7 +18,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.testimoni.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.testimoni.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
@@ -32,6 +32,7 @@
         >
 
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-wrapper">
 

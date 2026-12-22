@@ -3,6 +3,7 @@
 @section('page-title', 'Konfigurasi ' . $gateway->name)
 
 @section('content')
+@include('admin.partials.payment-tabs')
 @php
     $isMidtrans = $gateway->code === 'midtrans';
     $isFlip = $gateway->code === 'flip';
@@ -49,6 +50,7 @@
             <form action="{{ route('admin.payment.gateway.toggle', $gateway) }}" method="POST"
                 onsubmit="return confirm('{{ $gateway->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $gateway->name }}?')">
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
                 <button type="submit" class="btn {{ $gateway->is_active ? 'btn-outline-danger' : 'btn-outline-success' }} btn-sm">
                     <i class="bi bi-{{ $gateway->is_active ? 'pause-circle' : 'play-circle' }}"></i>
@@ -145,6 +147,7 @@
                                 </div>
                                 <form action="{{ route('admin.payment.gateway.methods.store', $gateway) }}" method="POST">
                                     @csrf
+                                    @include('admin.partials.return-to')
                                     <input type="hidden" name="channel_code" value="{{ $method['channel_code'] }}">
                                     <button type="submit" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-plus-lg"></i> Tambahkan
@@ -170,6 +173,7 @@
                             <span>{{ $channel->payment_type_label }} · Kode {{ strtoupper($channel->channel_code) }}</span>
                             <form action="{{ route('admin.payment.channel.routing', $channel) }}" method="POST" class="payment-routing-form">
                                 @csrf
+                                @include('admin.partials.return-to')
                                 @method('PATCH')
                                 <label class="visually-hidden" for="routing-{{ $channel->id }}">Provider {{ $channel->name }}</label>
                                 <div class="payment-routing-form__controls">
@@ -186,6 +190,7 @@
                             <span class="payment-status {{ $channel->is_active ? 'is-active' : 'is-inactive' }}"><span></span>{{ $channel->is_active ? 'Ditampilkan' : 'Disembunyikan' }}</span>
                             <form action="{{ route('admin.payment.channel.toggle', $channel) }}" method="POST">
                             @csrf
+                            @include('admin.partials.return-to')
                             @method('PATCH')
                             <button type="submit" class="btn btn-sm {{ $channel->is_active ? 'btn-outline-secondary' : 'btn-outline-primary' }}" @disabled(!$isConfigured || !$gateway->is_active) title="Aktifkan gateway dan lengkapi kredensial terlebih dahulu">
                                 {{ $channel->is_active ? 'Sembunyikan' : 'Tampilkan' }}
@@ -205,6 +210,7 @@
 
         <form action="{{ route('admin.payment.gateway.update', $gateway) }}" method="POST" class="payment-config-form">
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
             <section class="payment-panel">
                 <div class="payment-panel__heading">

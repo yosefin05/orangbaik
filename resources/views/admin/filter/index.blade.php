@@ -52,7 +52,7 @@
                                 <div class="action-group">
 
                                     <a
-                                        href="{{ route('admin.filter.edit', $filter) }}"
+                                        href="{{ \App\Support\ReturnUrl::with(route('admin.filter.edit', $filter)) }}"
                                         class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
@@ -65,6 +65,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus filter ini?')">
 
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
 
                                         <button type="submit" class="action-link link-red">

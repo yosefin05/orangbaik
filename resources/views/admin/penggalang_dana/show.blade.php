@@ -58,7 +58,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.penggalang_dana.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.penggalang_dana.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
@@ -290,6 +290,7 @@
         @if($penggalangDana->status !== 'approved')
             <form action="{{ route('admin.penggalang_dana.approve', $penggalangDana) }}" method="POST">
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
 
                 <button type="submit" class="btn-primary">
@@ -315,6 +316,7 @@
             <form action="{{ route('admin.penggalang_dana.reject', $penggalangDana) }}" method="POST"
                 onsubmit="return gabungkanAlasan(event)">
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
                 <div class="modal-header">
                     <h3>Konfirmasi Penolakan</h3>

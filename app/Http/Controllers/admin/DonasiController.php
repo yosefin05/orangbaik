@@ -114,7 +114,7 @@ class DonasiController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('success', 'Donasi berhasil ditambahkan!');
 
         } catch (\Exception $e) {
@@ -259,7 +259,7 @@ class DonasiController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('success', 'Donasi berhasil diupdate!');
 
         } catch (\Exception $e) {
@@ -286,7 +286,7 @@ class DonasiController extends Controller
         $status = strtolower((string) ($pembayaran?->transaction_status ?? ''));
 
         if (!in_array($status, ['failed', 'expired', 'expire'], true)) {
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('error', 'Donasi hanya dapat dihapus jika statusnya Gagal atau Kedaluwarsa. Donasi pending dan berhasil harus tetap tersimpan.');
         }
 
@@ -309,7 +309,7 @@ class DonasiController extends Controller
             }
         }
 
-        return redirect()->route('admin.donasi.index')
+        return redirect($this->returnTo(request(), route('admin.donasi.index')))
             ->with('success', 'Donasi gagal/kedaluwarsa berhasil dihapus.');
     }
 
@@ -319,6 +319,13 @@ class DonasiController extends Controller
      */
     private function applyDonationFilters($query, Request $request): void
     {
+        // Parameter berbentuk array (mis. search[]=x) diabaikan agar tidak memicu HTTP 500.
+        foreach (['campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to', 'search'] as $key) {
+            if (is_array($request->query($key))) {
+                $request->query->remove($key);
+            }
+        }
+
         if ($request->filled('campaign_id')) {
             $query->where('campaign_id', $request->input('campaign_id'));
         }

@@ -3,6 +3,7 @@
 @section('page-title', 'Tambah Rekening Transfer Manual')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 
     <section class="page-header">
         <div>
@@ -18,6 +19,7 @@
     <div class="form-card">
         <form action="{{ route('admin.payment.channel.store') }}" method="POST" id="channel-form">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-grid">
 

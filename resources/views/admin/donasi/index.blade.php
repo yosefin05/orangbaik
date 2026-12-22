@@ -25,7 +25,8 @@
         </div>
         <div>
             <p class="donasi-stat-label">Total Terkumpul (Settlement)</p>
-            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>\n            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
+            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>
+            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
         </div>
     </div>
 
@@ -270,7 +271,7 @@
                             <td class="text-center">
                                 <div class="action-group">
 
-                                    <a href="{{ route('admin.donasi.show', $item->id) }}" class="action-link link-blue"
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.donasi.show', $item->id)) }}" class="action-link link-blue"
                                         title="Lihat detail donasi & bukti transfer">
                                         <i class="bi bi-eye"></i>
                                         Detail
@@ -295,6 +296,7 @@
                                               onsubmit="return confirm('Hapus donasi gagal/kedaluwarsa ini secara permanen? Data pembayaran terkait juga akan dihapus. Tindakan ini tidak dapat dibatalkan.');"
                                               style="display:inline;">
                                             @csrf
+                                            @include('admin.partials.return-to')
                                             @method('DELETE')
                                             <button type="submit" class="action-link" style="border:0;background:transparent;color:#dc3545;cursor:pointer;"
                                                     title="Hapus donasi gagal/kedaluwarsa">
@@ -318,7 +320,7 @@
                             <td colspan="9" class="empty-state text-center py-5">
                                 <div class="empty-state-content">
                                     <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
-                                    <p class="mt-2 text-muted fw-semibold">Belum ada data donasi yang ditemukan.</p>
+                                    <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>
                                 </div>
                             </td>
                         </tr>

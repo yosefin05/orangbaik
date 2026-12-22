@@ -14,7 +14,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.faq.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.faq.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
@@ -32,6 +32,7 @@
 
         <form action="{{ route('admin.faq.store') }}" method="POST">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-wrapper">
                 <div class="form-group">

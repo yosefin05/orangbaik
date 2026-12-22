@@ -144,7 +144,7 @@
 
                             <td class="text-center">
                                 <div class="action-group">
-                                    <a href="{{ route('admin.penggalang_dana.show', $item) }}" class="action-link link-blue">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.penggalang_dana.show', $item)) }}" class="action-link link-blue">
                                         <i class="bi bi-eye"></i>
                                         Detail
                                     </a>
@@ -154,6 +154,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus penggalang dana ini?')">
 
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
 
                                         <button type="submit" class="action-link link-red">

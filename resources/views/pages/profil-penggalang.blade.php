@@ -91,6 +91,20 @@
                                     <i class="bi bi-megaphone"></i>
                                     {{ $penggalang->campaign->count() }} campaign
                                 </span>
+
+                                @if (($trust['donations'] ?? 0) > 0)
+                                    <span class="meta-item meta-item--trust" title="Dari donasi yang sudah terverifikasi (settlement) pada campaign di profil ini">
+                                        <i class="bi bi-shield-check"></i>
+                                        Rp {{ number_format($trust['amount'], 0, ',', '.') }} terkumpul dari {{ number_format($trust['donations'], 0, ',', '.') }} donasi
+                                    </span>
+                                @endif
+
+                                @if ($penggalang->created_at)
+                                    <span class="meta-item">
+                                        <i class="bi bi-calendar-check"></i>
+                                        Bergabung {{ $penggalang->created_at->locale('id')->translatedFormat('F Y') }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </div>

@@ -3,6 +3,7 @@
 @section('page-title', 'Rekening Transfer Manual')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 <div class="manual-accounts">
     <a href="{{ route('admin.payment.gateway.index') }}" class="manual-back"><i class="bi bi-arrow-left"></i> Kembali ke Pengaturan Pembayaran</a>
 
@@ -26,6 +27,7 @@
 
     <form action="{{ route('admin.payment.channel.batch') }}" method="POST" id="manualAccountForm">
         @csrf
+        @include('admin.partials.return-to')
         <div id="deletedIdsContainer"></div>
         <div class="manual-account-list">
             @forelse ($channels as $index => $channel)

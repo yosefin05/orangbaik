@@ -18,7 +18,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.berita.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.berita.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
@@ -38,6 +38,7 @@
             id="beritaForm" novalidate>
 
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-wrapper">
@@ -157,7 +158,7 @@
                         <span>Simpan Perubahan</span>
                     </button>
 
-                    <a href="{{ route('admin.berita.show', $berita) }}" class="btn-secondary">
+                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.berita.show', $berita)) }}" class="btn-secondary">
                         <i class="bi bi-eye"></i>
                         <span>Detail</span>
                     </a>

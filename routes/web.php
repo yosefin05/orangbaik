@@ -278,6 +278,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 });
 
+// First-party analytics beacon (hanya donate_button_click; event pembayaran dicatat server-side)
+Route::post('/analytics/event', [\App\Http\Controllers\AnalyticsEventController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('analytics.event');
+
 require __DIR__ . '/admin.php';
 
 // ============================================================

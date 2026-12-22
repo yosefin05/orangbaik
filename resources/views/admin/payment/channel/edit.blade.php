@@ -3,6 +3,7 @@
 @section('page-title', 'Edit Rekening Transfer Manual')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 
     <section class="page-header">
         <div>
@@ -26,6 +27,7 @@
     <div class="form-card">
         <form action="{{ route('admin.payment.channel.update', $channel) }}" method="POST" id="channel-form">
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-grid">
@@ -169,6 +171,7 @@
                 method="POST"
                 onsubmit="return confirm('{{ $channel->hasTransactions() ? 'Nonaktifkan channel ' . $channel->name . '?' : 'Hapus permanen channel ' . $channel->name . '? Tindakan ini tidak dapat dibatalkan.' }}')">
                 @csrf
+                @include('admin.partials.return-to')
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-sm">
                     <i class="bi bi-{{ $channel->hasTransactions() ? 'eye-slash' : 'trash' }}"></i>

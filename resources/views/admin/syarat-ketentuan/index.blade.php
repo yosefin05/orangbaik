@@ -45,7 +45,7 @@
                             </td>
                             <td class="text-center">
                                 <div class="action-group">
-                                    <a href="{{ route('admin.syarat-ketentuan.edit', $item) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.syarat-ketentuan.edit', $item)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
                                     </a>
@@ -55,6 +55,7 @@
                                         class="inline-form"
                                         onsubmit="return confirm('Yakin ingin menghapus bagian ini?')">
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
                                         <button type="submit" class="action-link link-red">
                                             <i class="bi bi-trash"></i>

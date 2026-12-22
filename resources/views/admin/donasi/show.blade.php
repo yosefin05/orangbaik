@@ -296,7 +296,7 @@
                             <i class="bi bi-receipt"></i> E-Kwitansi
                         </a>
                     @endif
-                    <a href="{{ route('admin.donasi.index') }}" class="btn-secondary">
+                    <a href="{{ \App\Support\ReturnUrl::back(route('admin.donasi.index')) }}" class="btn-secondary">
                         <i class="bi bi-arrow-left"></i> Kembali
                     </a>
                 </div>
@@ -310,6 +310,7 @@
         <dialog id="dialogApprove" class="donasi-dialog">
             <form action="{{ route('admin.donasi.approve-manual', $donasi->id) }}" method="POST" data-once>
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
                 <div class="donasi-dialog-body">
                     <div class="donasi-dialog-icon is-success"><i class="bi bi-check-circle-fill"></i></div>
@@ -331,6 +332,7 @@
         <dialog id="dialogReject" class="donasi-dialog">
             <form action="{{ route('admin.donasi.reject-manual', $donasi->id) }}" method="POST" data-once>
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
                 <div class="donasi-dialog-body">
                     <div class="donasi-dialog-icon is-danger"><i class="bi bi-x-circle-fill"></i></div>
@@ -359,6 +361,7 @@
             <dialog id="dialogExpire" class="donasi-dialog">
                 <form action="{{ route('admin.donasi.expire-manual', $donasi->id) }}" method="POST" data-once>
                     @csrf
+                    @include('admin.partials.return-to')
                     @method('PATCH')
                     <div class="donasi-dialog-body">
                         <div class="donasi-dialog-icon is-danger"><i class="bi bi-calendar-x"></i></div>

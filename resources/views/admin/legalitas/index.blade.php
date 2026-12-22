@@ -49,6 +49,7 @@
                             <td>
                                 <form action="{{ route('admin.legalitas.toggle', $item) }}" method="POST" class="inline-form">
                                     @csrf
+                                    @include('admin.partials.return-to')
                                     @method('PATCH')
                                     <button type="submit" class="badge {{ $item->is_active ? 'badge-blue' : 'badge-red' }}" style="border:none; cursor:pointer;">
                                         {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -60,11 +61,12 @@
                                     <a href="{{ asset('storage/' . $item->file_path) }}" target="_blank" class="action-link link-blue">
                                         <i class="bi bi-eye"></i> Lihat
                                     </a>
-                                    <a href="{{ route('admin.legalitas.edit', $item) }}" class="action-link link-yellow">
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.legalitas.edit', $item)) }}" class="action-link link-yellow">
                                         <i class="bi bi-pencil-square"></i> Edit
                                     </a>
                                     <form action="{{ route('admin.legalitas.destroy', $item) }}" method="POST" class="inline-form" onsubmit="return confirm('Yakin ingin menghapus data legalitas ini?')">
                                         @csrf
+                                        @include('admin.partials.return-to')
                                         @method('DELETE')
                                         <button type="submit" class="action-link link-red">
                                             <i class="bi bi-trash"></i> Hapus

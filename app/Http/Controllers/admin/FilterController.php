@@ -35,8 +35,7 @@ class FilterController extends Controller
             'slug' => Str::slug($request->nama_filter)
         ]);
 
-        return redirect()
-            ->route('admin.filter.index')
+        return redirect($this->returnTo(request(), route('admin.filter.index')))
             ->with('success', 'Filter berhasil ditambahkan');
     }
 
@@ -59,8 +58,7 @@ class FilterController extends Controller
             'slug' => Str::slug($request->nama_filter)
         ]);
 
-        return redirect()
-            ->route('admin.filter.index')
+        return redirect($this->returnTo(request(), route('admin.filter.index')))
             ->with('success', 'Filter berhasil diperbarui');
     }
 
@@ -68,8 +66,7 @@ class FilterController extends Controller
     {
         $filter->delete();
 
-        return redirect()
-            ->route('admin.filter.index')
+        return redirect($this->returnTo(request(), route('admin.filter.index')))
             ->with('success', 'Filter berhasil dihapus');
     }
 }

@@ -31,8 +31,7 @@ class SyaratKetentuanController extends Controller
 
         SyaratKetentuan::create($data);
 
-        return redirect()
-            ->route('admin.syarat-ketentuan.index')
+        return redirect($this->returnTo(request(), route('admin.syarat-ketentuan.index')))
             ->with('success', 'Bagian syarat dan ketentuan berhasil ditambahkan.');
     }
 
@@ -50,8 +49,7 @@ class SyaratKetentuanController extends Controller
 
         $syarat_ketentuan->update($data);
 
-        return redirect()
-            ->route('admin.syarat-ketentuan.index')
+        return redirect($this->returnTo(request(), route('admin.syarat-ketentuan.index')))
             ->with('success', 'Bagian syarat dan ketentuan berhasil diperbarui.');
     }
 
@@ -59,8 +57,7 @@ class SyaratKetentuanController extends Controller
     {
         $syarat_ketentuan->delete();
 
-        return redirect()
-            ->route('admin.syarat-ketentuan.index')
+        return redirect($this->returnTo(request(), route('admin.syarat-ketentuan.index')))
             ->with('success', 'Bagian syarat dan ketentuan berhasil dihapus.');
     }
 

@@ -53,8 +53,7 @@ class TestimoniController extends Controller
             'isi_testimoni' => $request->isi_testimoni,
         ]);
 
-        return redirect()
-            ->route('admin.testimoni.index')
+        return redirect($this->returnTo(request(), route('admin.testimoni.index')))
             ->with(
                 'success',
                 'Testimoni berhasil ditambahkan.'
@@ -110,8 +109,7 @@ class TestimoniController extends Controller
             Storage::disk('public')->delete($oldPhoto);
         }
 
-        return redirect()
-            ->route('admin.testimoni.index')
+        return redirect($this->returnTo(request(), route('admin.testimoni.index')))
             ->with(
                 'success',
                 'Testimoni berhasil diperbarui.'
@@ -121,8 +119,7 @@ class TestimoniController extends Controller
     {
         $testimoni->delete();
 
-        return redirect()
-            ->route('admin.testimoni.index')
+        return redirect($this->returnTo(request(), route('admin.testimoni.index')))
             ->with(
                 'success',
                 'Testimoni berhasil dihapus.'
