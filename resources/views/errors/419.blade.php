@@ -65,7 +65,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            background: #10b981;
+            background: var(--primary);
             color: #ffffff;
             font-weight: 600;
             font-size: 14px;
@@ -75,7 +75,7 @@
             transition: background 0.2s;
         }
         .btn-primary-action:hover {
-            background: #059669;
+            background: var(--primary-hover);
         }
         .btn-secondary-action {
             display: inline-flex;

@@ -1131,3 +1131,11 @@
         display: none !important;
     }
 }
+
+
+/* Layar sempit: tab 2x2 agar label jenis zakat tidak terpotong */
+@media (max-width: 420px) {
+    .z-tabbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

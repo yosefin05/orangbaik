@@ -1013,3 +1013,10 @@
         padding: var(--space-4, 16px);
     }
 }
+
+/* Ruang untuk tombol kembali mengambang (mobile) agar tidak menutupi judul */
+@media (max-width: 768px) {
+    .about-hero {
+        padding-top: var(--space-16);
+    }
+}

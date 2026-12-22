@@ -101,7 +101,7 @@
 
         {{-- HERO --}}
         <section class="hero-section">
-            <div class="container hero-layout">
+            <div class="container hero-layout {{ count($berita) === 0 ? 'is-single' : '' }}">
                 <div class="hero-card hero-main-slider">
                     @foreach ($heroCampaigns as $index => $campaign)
                         <div class="hero-slide {{ $index === 0 ? 'active' : '' }}">
@@ -110,6 +110,20 @@
                             </a>
                         </div>
                     @endforeach
+
+                    @if (count($heroCampaigns) === 0)
+                        {{-- Tanpa campaign kurasi admin: panel merek, bukan kotak kosong --}}
+                        <div class="hero-slide active">
+                            <div class="hero-welcome">
+                                <h1>Berbagi kebaikan jadi lebih mudah</h1>
+                                <p>Salurkan donasi, zakat, infak, dan sedekah untuk program yang kamu pedulikan.</p>
+                                <div class="hero-welcome-actions">
+                                    <a href="{{ route('donasi') }}" class="hero-welcome-primary">Donasi Sekarang</a>
+                                    <a href="{{ route('tentang') }}" class="hero-welcome-secondary">Tentang Kami</a>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
 
                     <div class="hero-dots"></div>
                 </div>
@@ -132,6 +146,19 @@
             </div>
         </section>
 
+        {{-- STATISTIK (hanya donasi terverifikasi / settlement) --}}
+        @if (($stats['donations'] ?? 0) > 0)
+            <section class="home-stats" aria-label="Ringkasan kebaikan">
+                <div class="container">
+                    <dl class="home-stats-list">
+                        <div><dt>Donasi terkumpul</dt><dd>Rp {{ number_format($stats['amount'], 0, ',', '.') }}</dd></div>
+                        <div><dt>Donasi berhasil</dt><dd>{{ number_format($stats['donations'], 0, ',', '.') }}</dd></div>
+                        <div><dt>Campaign aktif</dt><dd>{{ number_format($stats['campaigns'], 0, ',', '.') }}</dd></div>
+                    </dl>
+                </div>
+            </section>
+        @endif
+
         {{-- KATEGORI --}}
         <section class="section">
             <div class="container">
@@ -149,6 +176,7 @@
                         </a>
                     @endforeach
 
+                    @unless ($kategori->contains(fn ($item) => strcasecmp($item->nama_kategori, 'Lainnya') === 0))
                     <a href="{{ route('donasi') }}"
                         class="category-item {{ request()->filled('kategori') ? '' : 'active' }}">
                         <div class="category-icon">
@@ -156,6 +184,7 @@
                         </div>
                         <p>Lainnya</p>
                     </a>
+                    @endunless
                 </div>
             </div>
         </section>
@@ -395,7 +424,7 @@
                         <div class="category-icon">
                             <img src="{{ asset('assets/lainnya.svg') }}" alt="Semua Campaign">
                         </div>
-                        <p>Lainnya</p>
+                        <p>Semua</p>
                     </a>
                 </div>
 
@@ -424,6 +453,21 @@
                     </div>
 
                 @endif
+            </div>
+        </section>
+
+        {{-- AJAKAN MENGGALANG DANA --}}
+        <section class="section home-cta">
+            <div class="container">
+                <div class="home-cta-box">
+                    <div>
+                        <h2>Punya program kebaikan?</h2>
+                        <p>Daftar sebagai penggalang dana dan ajak lebih banyak orang ikut membantu.</p>
+                    </div>
+                    <a href="{{ auth()->check() ? route('profile.user') : route('register') }}" class="btn btn-primary">
+                        Mulai Galang Dana
+                    </a>
+                </div>
             </div>
         </section>
 

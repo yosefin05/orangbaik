@@ -212,7 +212,7 @@
                 @elseif (is_object($beritas) && method_exists($beritas, 'links'))
 
                     <div class="berita-pagination-fallback">
-                        {{ $beritas->links() }}
+                        {{ $beritas->onEachSide(1)->links('vendor.pagination.orangbaik') }}
                     </div>
 
                 @endif

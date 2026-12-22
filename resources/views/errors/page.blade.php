@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $code }} - OrangBaik.id</title>
+    <link rel="stylesheet" href="{{ asset('css/global.css') }}">
     <style>
         body {
             align-items: center;
@@ -28,10 +29,10 @@
             width: 100%;
         }
         h1 { color: #0f172a; font-size: 24px; margin: 0 0 12px; }
-        .code { color: #059669; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+        .code { color: var(--primary, #274E86); font-size: 14px; font-weight: 700; margin-bottom: 12px; }
         p { color: #64748b; font-size: 15px; line-height: 1.6; margin: 0 0 28px; }
         a {
-            background: #10b981;
+            background: var(--primary, #274E86);
             border-radius: 8px;
             color: #fff;
             display: inline-block;

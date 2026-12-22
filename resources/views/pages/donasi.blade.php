@@ -1,14 +1,12 @@
 @php
-    // Kategori yang sedang dipilih (dari ?kategori=...).
-    // Cocokkan ke slug ATAU id; jika tidak ditemukan dianggap tidak ada kategori.
-    $kategoriDipilih = (string) request('kategori');
+    // Kategori yang dipilih (dari ?kategori= atau ?kategori[]=), cocok slug ATAU id.
+    $kategoriTerpilih = $kategori->filter(
+        fn ($item) => $kategoriValues->contains((string) $item->slug)
+            || $kategoriValues->contains((string) $item->id)
+    )->values();
 
-    $kategoriAktif = $kategoriDipilih !== ''
-        ? $kategori->first(
-            fn ($item) => (string) $item->slug === $kategoriDipilih
-                || (string) $item->id === $kategoriDipilih
-        )
-        : null;
+    // Mode "satu kategori" (judul di header mobile) hanya bila tepat satu dipilih.
+    $kategoriAktif = $kategoriTerpilih->count() === 1 ? $kategoriTerpilih->first() : null;
 
     // Ikon kategori (dipakai grid kategori & panel filter)
     $kategoriIcons = [
@@ -20,20 +18,18 @@
     ];
 
     // Status filter aktif (untuk tombol & badge di bar filter)
-    $jenisRequest = request('jenis', request('jenis_penggalang'));
-    $jenisAktif = in_array($jenisRequest, ['individu', 'organisasi'], true)
-        ? $jenisRequest
-        : null;
+    $jumlahKategori = $kategoriTerpilih->count();
+    $jumlahJenis = count($selectedJenis);
+    $jumlahFilter = count($selectedFilterIds);
 
-    $jumlahFilter = count($selectedFilterIds ?? []);
-
-    $adaFilter = $kategoriAktif
-        || $jenisAktif
+    $adaFilter = $kategoriValues->isNotEmpty()
+        || $jumlahJenis > 0
         || $jumlahFilter > 0
-        || request()->filled('penggalang_id');
+        || request()->filled('penggalang_id')
+        || request()->filled('q')
+        || request()->filled('search');
 
     $jenisOptions = [
-        '' => ['Semua jenis', 'bi-people'],
         'individu' => ['Individu', 'bi-person'],
         'organisasi' => ['Organisasi', 'bi-building'],
     ];
@@ -103,6 +99,12 @@
                         <input type="hidden" name="penggalang_id" value="{{ request('penggalang_id') }}">
                     @endif
 
+                    {{-- pertahankan kata kunci pencarian saat filter diterapkan --}}
+                    @php $kataKunci = request('q', request('search')); @endphp
+                    @if (is_string($kataKunci) && $kataKunci !== '')
+                        <input type="hidden" name="q" value="{{ $kataKunci }}">
+                    @endif
+
                     <div class="filter-bar">
 
                         {{-- ---------- KATEGORI (pilih satu) ---------- --}}
@@ -110,7 +112,7 @@
 
                             <button
                                 type="button"
-                                class="filter-trigger {{ $kategoriAktif ? 'is-active' : '' }}"
+                                class="filter-trigger {{ $jumlahKategori > 0 ? 'is-active' : '' }}"
                                 data-filter-trigger
                                 aria-haspopup="dialog"
                                 aria-expanded="false"
@@ -120,6 +122,9 @@
                                 <span class="filter-trigger-text">
                                     {{ $kategoriAktif?->nama_kategori ?? 'Kategori' }}
                                 </span>
+                                @if ($jumlahKategori > 1)
+                                    <span class="filter-trigger-count">{{ $jumlahKategori }}</span>
+                                @endif
                                 <i class="bi bi-chevron-down filter-trigger-caret"></i>
                             </button>
 
@@ -142,27 +147,13 @@
 
                                 <div class="filter-panel-body">
 
-                                    <label class="filter-option">
-                                        <input
-                                            type="radio"
-                                            name="kategori"
-                                            value=""
-                                            {{ $kategoriAktif ? '' : 'checked' }}
-                                        >
-                                        <span class="filter-option-main">
-                                            <img class="filter-option-icon" src="{{ asset('assets/lainnya.svg') }}" alt="">
-                                            <span>Semua kategori</span>
-                                        </span>
-                                        <span class="filter-option-mark" aria-hidden="true"></span>
-                                    </label>
-
                                     @foreach ($kategori as $item)
                                         <label class="filter-option">
                                             <input
-                                                type="radio"
-                                                name="kategori"
+                                                type="checkbox"
+                                                name="kategori[]"
                                                 value="{{ $item->slug }}"
-                                                {{ $kategoriAktif && $kategoriAktif->id == $item->id ? 'checked' : '' }}
+                                                {{ $kategoriTerpilih->contains('id', $item->id) ? 'checked' : '' }}
                                             >
                                             <span class="filter-option-main">
                                                 <img
@@ -172,7 +163,7 @@
                                                 >
                                                 <span>{{ $item->nama_kategori }}</span>
                                             </span>
-                                            <span class="filter-option-mark" aria-hidden="true"></span>
+                                            <span class="filter-option-mark is-check" aria-hidden="true"></span>
                                         </label>
                                     @endforeach
 
@@ -191,7 +182,7 @@
 
                             <button
                                 type="button"
-                                class="filter-trigger {{ $jenisAktif ? 'is-active' : '' }}"
+                                class="filter-trigger {{ $jumlahJenis > 0 ? 'is-active' : '' }}"
                                 data-filter-trigger
                                 aria-haspopup="dialog"
                                 aria-expanded="false"
@@ -199,8 +190,11 @@
                             >
                                 <i class="bi bi-people filter-trigger-icon"></i>
                                 <span class="filter-trigger-text">
-                                    {{ $jenisAktif ? ucfirst($jenisAktif) : 'Jenis' }}
+                                    {{ $jumlahJenis === 1 ? ucfirst($selectedJenis[0]) : 'Jenis' }}
                                 </span>
+                                @if ($jumlahJenis > 1)
+                                    <span class="filter-trigger-count">{{ $jumlahJenis }}</span>
+                                @endif
                                 <i class="bi bi-chevron-down filter-trigger-caret"></i>
                             </button>
 
@@ -226,10 +220,10 @@
                                     @foreach ($jenisOptions as $value => [$label, $icon])
                                         <label class="filter-option">
                                             <input
-                                                type="radio"
-                                                name="jenis"
+                                                type="checkbox"
+                                                name="jenis[]"
                                                 value="{{ $value }}"
-                                                {{ (string) $jenisAktif === (string) $value ? 'checked' : '' }}
+                                                {{ in_array($value, $selectedJenis, true) ? 'checked' : '' }}
                                             >
                                             <span class="filter-option-main">
                                                 <span class="filter-option-glyph">
@@ -237,7 +231,7 @@
                                                 </span>
                                                 <span>{{ $label }}</span>
                                             </span>
-                                            <span class="filter-option-mark" aria-hidden="true"></span>
+                                            <span class="filter-option-mark is-check" aria-hidden="true"></span>
                                         </label>
                                     @endforeach
 
@@ -356,12 +350,12 @@
               Desktop menampilkan judul kategori ringkas;
               di mobile nama kategori ada di header.
         =========================================== --}}
-        @if ($kategoriAktif)
+        @if ($kategoriValues->isNotEmpty())
 
-            <section class="donasi-kategori-bar">
+            <section class="donasi-kategori-bar {{ $kategoriAktif ? '' : 'is-multi' }}">
                 <div class="container">
                     <div class="donasi-kategori-title">
-                        <h1>{{ $kategoriAktif->nama_kategori }}</h1>
+                        <h1>{{ $kategoriTerpilih->isNotEmpty() ? $kategoriTerpilih->pluck('nama_kategori')->join(', ') : 'Kategori tidak ditemukan' }}</h1>
 
                         <a href="{{ route('donasi') }}">
                             <i class="bi bi-grid"></i>
@@ -401,7 +395,8 @@
 
                         @endforeach
 
-                        {{-- Kategori lainnya --}}
+                        {{-- Kategori lainnya (dilewati bila sudah ada di data) --}}
+                        @unless ($kategori->contains(fn ($item) => strcasecmp($item->nama_kategori, 'Lainnya') === 0))
                         <a
                             href="{{ route('donasi') }}"
                             class="category-item"
@@ -415,6 +410,7 @@
 
                             <p>Lainnya</p>
                         </a>
+                        @endunless
 
                     </div>
 
@@ -606,7 +602,7 @@
             6. CAMPAIGN LAINNYA
             Model list (sama seperti "Pilih Kategori Favoritmu" di landing)
         =========================================== --}}
-        <section class="section section-tone tone-primary donasi-campaign-section">
+        <section class="section section-tone tone-primary donasi-campaign-section" id="campaign-lainnya">
             <div class="container">
 
                 <h2 class="section-title">
@@ -622,6 +618,8 @@
                         @endforeach
 
                     </div>
+
+                {{ $campaigns->onEachSide(1)->links('vendor.pagination.orangbaik') }}
 
                 @else
 

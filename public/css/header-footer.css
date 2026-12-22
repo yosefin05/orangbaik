@@ -1310,3 +1310,46 @@
         animation-iteration-count: 1 !important;
     }
 }
+
+/* ============================================================
+   PAGINATION PUBLIK (vendor/pagination/orangbaik)
+============================================================ */
+
+.ob-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+}
+
+.ob-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+}
+
+a.ob-page:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.ob-page.is-current {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--bg);
+}
+
+.ob-page.is-disabled {
+    color: var(--muted-light);
+}

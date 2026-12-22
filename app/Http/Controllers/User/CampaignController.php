@@ -54,15 +54,16 @@ class CampaignController extends Controller
             });
         }
 
-        // Form halaman donasi mengirim "jenis", sementara URL lama memakai
-        // "jenis_penggalang". Dukung keduanya agar bookmark lama tetap berlaku.
-        $jenis = $request->input('jenis', $request->input('jenis_penggalang'));
-        if (in_array($jenis, ['individu', 'organisasi'], true)) {
-            $query->whereHas('penggalangDana', function ($q) use ($jenis) {
-                $q->where('jenis_penggalang', $jenis);
-            });
-        } else {
-            $jenis = '';
+        // Jenis penggalang boleh dipilih lebih dari satu (jenis[]). Nilai tunggal
+        // (?jenis=, ?jenis_penggalang=) tetap didukung agar tautan lama berlaku.
+        $jenis = collect((array) $request->input('jenis', $request->input('jenis_penggalang', [])))
+            ->filter(fn ($value) => in_array($value, ['individu', 'organisasi'], true))
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($jenis !== []) {
+            $query->whereHas('penggalangDana', fn ($q) => $q->whereIn('jenis_penggalang', $jenis));
         }
 
         // Filter checkbox multi-pilihan: buang ID tidak valid dan duplikat.
@@ -79,19 +80,23 @@ class CampaignController extends Controller
             });
         }
 
-        // Kategori di UI memakai slug; tetap dukung ID dari tautan lama.
-        $kategoriValue = trim((string) $request->input('kategori', ''));
-        if ($kategoriValue !== '') {
-            $kategoriTerpilih = Kategori::query()
-                ->where('slug', $kategoriValue)
-                ->orWhere('id', $kategoriValue)
-                ->first();
+        // Kategori memakai slug (ID tetap didukung untuk tautan lama) dan boleh
+        // lebih dari satu (kategori[]). Antar kategori digabung dengan OR.
+        $kategoriValues = collect((array) $request->input('kategori', []))
+            ->filter(fn ($value) => is_scalar($value))
+            ->map(fn ($value) => trim((string) $value))
+            ->filter(fn ($value) => $value !== '')
+            ->unique()
+            ->values();
 
-            if ($kategoriTerpilih) {
-                $query->where('kategori_id', $kategoriTerpilih->id);
-            } else {
-                $query->whereRaw('1 = 0');
-            }
+        if ($kategoriValues->isNotEmpty()) {
+            $kategoriIds = $kategori
+                ->filter(fn ($item) => $kategoriValues->contains((string) $item->slug)
+                    || $kategoriValues->contains((string) $item->id))
+                ->pluck('id');
+
+            // Nilai yang tidak dikenal menghasilkan daftar kosong, bukan semua campaign.
+            $query->whereIn('kategori_id', $kategoriIds->all());
         }
 
         // Pertahankan filter asal profil penggalang yang sebelumnya hanya dibawa di URL.
@@ -120,7 +125,8 @@ class CampaignController extends Controller
             ->where('campaign_type', 'regular')
             ->latest()
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('campaign-lainnya');
 
         $selectedJenis = $jenis;
         $selectedFilterIds = $filterIds;
@@ -134,6 +140,7 @@ class CampaignController extends Controller
             'campaignAktif',
             'campaigns',
             'selectedJenis',
+            'kategoriValues',
             'selectedFilterIds'
         ));
     }

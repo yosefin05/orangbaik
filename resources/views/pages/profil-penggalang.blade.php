@@ -53,7 +53,8 @@
 
                 {{-- KARTU PROFIL --}}
                 @php
-                    $canCreateCampaign = auth()->user()?->penggalangDana?->status === 'approved';
+                    // Aksi pengelolaan hanya untuk pemilik profil ini, bukan sekadar akun penggalang mana pun.
+                    $canCreateCampaign = $isOwner && $penggalang->status === 'approved';
                 @endphp
 
                 <div class="penggalang-summary">
@@ -226,6 +227,7 @@
                             </div>
                         </section>
 
+                        @if (filled($penggalang->deskripsi))
                         {{-- TENTANG --}}
                         <details class="info-card" open>
                             <summary>
@@ -236,7 +238,9 @@
                                 <p>{!! nl2br(e($penggalang->deskripsi)) !!}</p>
                             </div>
                         </details>
+                        @endif
 
+                        @if (filled($penggalang->visi) || filled($penggalang->misi))
                         {{-- VISI MISI --}}
                         <details class="info-card" open>
                             <summary>
@@ -244,10 +248,14 @@
                                 <b><i class="bi bi-chevron-down"></i></b>
                             </summary>
                             <div class="paragraph-content">
-                                <h3>Visi</h3>
-                                <p class="visi-text">{{ $penggalang->visi }}</p>
+                                @if (filled($penggalang->visi))
+                                    <h3>Visi</h3>
+                                    <p class="visi-text">{{ $penggalang->visi }}</p>
+                                @endif
 
-                                <h3>Misi</h3>
+                                @if (filled($penggalang->misi))
+                                    <h3>Misi</h3>
+                                @endif
                                 @php
                                     $misiRaw = trim((string) $penggalang->misi);
                                     $misiItems = [];
@@ -274,6 +282,7 @@
                                 @endif
                             </div>
                         </details>
+                        @endif
                     </div>
 
                     {{-- ================= SIDEBAR ================= --}}

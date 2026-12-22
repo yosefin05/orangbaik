@@ -1015,6 +1015,17 @@
     font-weight: var(--fw-medium);
 }
 
+.donasi-kategori-bar.is-multi .donasi-kategori-title h1 {
+    font-size: var(--fs-sm);
+}
+
+/* lebih dari satu kategori: header mobile tetap search bar, jadi judul perlu tampil */
+@media (max-width: 768px) {
+    .donasi-kategori-bar.is-multi {
+        display: block;
+    }
+}
+
 .donasi-kategori-title a:hover {
     text-decoration: underline;
 }
@@ -2460,4 +2471,175 @@ body.filter-open .floating-wa-container {
 }
 .hero-side-card {
     overflow: hidden;
+}
+
+
+/* =========================================================
+   HERO FALLBACK, STATISTIK, DAN AJAKAN (beranda)
+========================================================= */
+
+.hero-layout.is-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hero-layout.is-single .hero-side-slider {
+    display: none;
+}
+
+.hero-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-10);
+    background: var(--primary-light);
+}
+
+.hero-welcome h1 {
+    max-width: 18ch;
+    color: var(--text-dark);
+    font-size: var(--fs-xl);
+    line-height: 1.2;
+}
+
+.hero-welcome p {
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.hero-welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* .hero-slide a memakai display:block & height:100%, jadi ditimpa di sini */
+.hero-slide .hero-welcome-actions a {
+    display: inline-flex;
+    height: auto;
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-full);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+}
+
+.hero-slide .hero-welcome-primary {
+    background: var(--primary);
+    color: var(--bg);
+}
+
+.hero-slide .hero-welcome-secondary {
+    background: var(--bg);
+    color: var(--primary);
+}
+
+.home-stats {
+    padding-top: var(--space-4);
+}
+
+.home-stats-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: var(--space-4) 0;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    text-align: center;
+}
+
+.home-stats-list > div {
+    display: flex;
+    flex-direction: column-reverse;
+    min-width: 0;
+    padding: 0 var(--space-2);
+}
+
+.home-stats-list > div + div {
+    border-left: 1px solid var(--border);
+}
+
+.home-stats-list dt {
+    color: var(--muted);
+    font-size: var(--fs-xxs);
+}
+
+.home-stats-list dd {
+    margin: 0;
+    color: var(--primary);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    overflow-wrap: anywhere;
+}
+
+.home-cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--card-padding-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--primary-light);
+}
+
+.home-cta-box h2 {
+    color: var(--text-dark);
+    font-size: var(--fs-lg);
+}
+
+.home-cta-box p {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+}
+
+@media (max-width: 768px) {
+    .hero-welcome {
+        gap: var(--space-2);
+        padding: var(--space-6) var(--space-4);
+    }
+
+    .hero-welcome h1 {
+        font-size: var(--fs-md);
+    }
+
+    .hero-welcome p {
+        font-size: var(--fs-xs);
+    }
+
+    /* tinggi mengikuti isi panel agar teks tidak terpotong */
+    .hero-main-slider:has(.hero-welcome) {
+        aspect-ratio: auto;
+    }
+
+    .hero-main-slider:has(.hero-welcome) .hero-slide {
+        position: relative;
+    }
+
+    .home-stats-list dd {
+        font-size: var(--fs-xs);
+    }
+
+    .home-cta-box {
+        flex-direction: column;
+        align-items: stretch;
+        padding: var(--card-padding);
+        text-align: center;
+    }
+}
+
+/* satu panel saja: titik navigasi slider tidak diperlukan */
+.hero-main-slider:has(.hero-welcome) .hero-dots {
+    display: none;
+}
+
+/* ikon disembunyikan agar label + jumlah pilihan tidak terpotong */
+@media (max-width: 420px) {
+    .filter-trigger:has(.filter-trigger-count) .filter-trigger-icon {
+        display: none;
+    }
 }
