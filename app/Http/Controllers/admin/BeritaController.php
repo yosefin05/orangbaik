@@ -138,8 +138,7 @@ class BeritaController extends Controller
             Storage::disk('public')->delete($oldThumbnail);
         }
 
-        return redirect()
-            ->route('admin.berita.show', $beritum)
+        return redirect($this->returnTo($request, route('admin.berita.show', $beritum)))
             ->with(
                 'success',
                 'Berita berhasil diperbarui'

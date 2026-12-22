@@ -182,8 +182,7 @@ class PaymentChannelController extends Controller
                 : false,
         ]);
 
-        return redirect()
-            ->route('admin.payment.channel.index')
+        return redirect($this->returnTo(request(), route('admin.payment.channel.index')))
             ->with('success', 'Payment channel berhasil ditambahkan.');
     }
 
@@ -252,8 +251,7 @@ class PaymentChannelController extends Controller
                 : false,
         ]));
 
-        return redirect()
-            ->route('admin.payment.channel.index')
+        return redirect($this->returnTo(request(), route('admin.payment.channel.index')))
             ->with('success', 'Payment channel berhasil diperbarui.');
     }
 
@@ -266,15 +264,13 @@ class PaymentChannelController extends Controller
 
         if ($channel->hasTransactions()) {
             $channel->update(['is_active' => false]);
-            return redirect()
-                ->route('admin.payment.channel.index')
+            return redirect($this->returnTo(request(), route('admin.payment.channel.index')))
                 ->with('warning', "Channel \"{$channel->name}\" sudah pernah digunakan. Dinonaktifkan.");
         }
 
         $channel->delete();
 
-        return redirect()
-            ->route('admin.payment.channel.index')
+        return redirect($this->returnTo(request(), route('admin.payment.channel.index')))
             ->with('success', "Payment channel \"{$channel->name}\" berhasil dihapus.");
     }
 

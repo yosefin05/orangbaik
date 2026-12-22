@@ -68,4 +68,14 @@ class AdminReturnContextTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get('/admin/users/create')->assertStatus(405);  // /users/{user} hanya mengizinkan PUT/PATCH/DELETE; yang penting bukan 500
     }
+
+    public function test_berita_update_returns_to_the_listing_it_was_opened_from(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $berita = \App\Models\Berita::create(['user_id' => $admin->id, 'judul' => 'Kabar', 'slug' => 'kabar', 'isi' => '<p>Isi</p>', 'thumbnail' => 'berita/a.jpg', 'status' => 'published']);
+
+        $this->actingAs($admin)->put(route('admin.berita.update', $berita), [
+            'judul' => 'Kabar Baru', 'isi' => '<p>Isi</p>', 'return_to' => '/admin/berita?page=2',
+        ])->assertRedirect(url('/admin/berita?page=2'));
+    }
 }

@@ -320,6 +320,25 @@ class FullFormAuditTest extends TestCase
         ]);
 
         $responseEdit->assertRedirect(url('/bantu-masjid-desa'));
+
+        $payload = [
+            'judul' => 'Bantu Pembangunan Masjid Megah',
+            'deskripsi' => '<p>Deskripsi update</p>',
+            'tanggal_mulai' => now()->format('Y-m-d'),
+            'tanggal_berakhir' => now()->addDays(60)->format('Y-m-d'),
+            'target_donasi' => '75.000.000',
+            'minimal_donasi' => '10.000',
+            'kategori_id' => $this->kategori->id,
+            'campaign_type' => 'regular',
+            'filter' => [$this->filter->id],
+            'custom_slug' => 'bantu-masjid-desa',
+        ];
+        $this->actingAs($this->user)
+            ->put(route('campaign.update', $campaign->id), $payload + ['return_to' => '/penggalang/dashboard'])
+            ->assertRedirect(route('penggalang.dashboard'));
+        $this->actingAs($this->user)
+            ->put(route('campaign.update', $campaign->id), $payload + ['return_to' => 'https://evil.example/x'])
+            ->assertRedirect(url('/bantu-masjid-desa'));
         $this->assertDatabaseHas('campaign', [
             'id' => $campaign->id,
             'judul' => 'Bantu Pembangunan Masjid Megah',

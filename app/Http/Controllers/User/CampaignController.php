@@ -927,6 +927,13 @@ class CampaignController extends Controller
                     ? $campaign->public_url
                     : ($isOwner ? route('penggalang.dashboard') : route('home')));
 
+            // Edit yang dibuka dari dashboard penggalang kembali ke dashboard.
+            // Hanya nilai persis ini yang diterima, sehingga tidak bisa dipakai untuk open redirect.
+            if ($isOwner && $request->input('action') !== 'draft'
+                && $request->input('return_to') === '/penggalang/dashboard') {
+                $tujuan = route('penggalang.dashboard');
+            }
+
             return redirect($tujuan)
                 ->with('success', $message);
 
