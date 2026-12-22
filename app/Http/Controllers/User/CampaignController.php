@@ -57,7 +57,7 @@ class CampaignController extends Controller
         // Jenis penggalang boleh dipilih lebih dari satu (jenis[]). Nilai tunggal
         // (?jenis=, ?jenis_penggalang=) tetap didukung agar tautan lama berlaku.
         $jenis = collect((array) $request->input('jenis', $request->input('jenis_penggalang', [])))
-            ->filter(fn ($value) => in_array($value, ['individu', 'organisasi'], true))
+            ->filter(fn ($value) => is_string($value) && array_key_exists($value, \App\Models\Penggalang_Dana::getCategoryLabels()))
             ->unique()
             ->values()
             ->all();

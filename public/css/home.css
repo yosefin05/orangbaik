@@ -2643,3 +2643,9 @@ body.filter-open .floating-wa-container {
         display: none;
     }
 }
+
+/* Chip filter aktif (halaman donasi) */
+.active-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.active-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 34px; padding: 4px var(--space-4); border: 1px solid var(--primary); border-radius: var(--radius-full); background: var(--primary-light); color: var(--primary); font-size: var(--fs-xxs); font-weight: var(--fw-semibold); text-decoration: none; overflow-wrap: anywhere; }
+.active-chip:hover { background: var(--primary); color: var(--bg); }
+.active-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

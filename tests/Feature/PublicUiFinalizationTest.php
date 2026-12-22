@@ -126,4 +126,26 @@ class PublicUiFinalizationTest extends TestCase
             ->assertSee('Mulai Galang Dana')
             ->assertDontSee('Donasi terkumpul');
     }
+
+    public function test_penggalang_type_filter_offers_exactly_four_types_and_each_filters_results(): void
+    {
+        $response = $this->get(route('donasi'))->assertOk();
+        preg_match_all('/name="jenis\[\]"\s+value="([^"]+)"/', $response->getContent(), $matches);
+        $this->assertSame(['individu', 'organisasi', 'yayasan_lembaga', 'komunitas'], array_values(array_unique($matches[1])));
+
+        $this->get(route('donasi', ['jenis' => ['yayasan_lembaga', 'komunitas']]))
+            ->assertOk()
+            ->assertViewHas('selectedJenis', ['yayasan_lembaga', 'komunitas']);
+    }
+
+    public function test_yayasan_and_komunitas_filters_return_only_their_campaigns(): void
+    {
+        $this->fixtures();
+        $zakat = Kategori::where('slug', 'zakat')->firstOrFail();
+        $this->campaign($this->penggalang('yayasan_lembaga', '081200000003'), $zakat, 'Delta Yayasan');
+        $this->campaign($this->penggalang('komunitas', '081200000004'), $zakat, 'Epsilon Komunitas');
+
+        $this->assertSame(['Delta Yayasan'], $this->titles(['jenis' => ['yayasan_lembaga']]));
+        $this->assertSame(['Delta Yayasan', 'Epsilon Komunitas'], $this->titles(['jenis' => ['yayasan_lembaga', 'komunitas']]));
+    }
 }

@@ -32,6 +32,8 @@
     $jenisOptions = [
         'individu' => ['Individu', 'bi-person'],
         'organisasi' => ['Organisasi', 'bi-building'],
+        'yayasan_lembaga' => ['Yayasan/Lembaga', 'bi-bank'],
+        'komunitas' => ['Komunitas', 'bi-people'],
     ];
 @endphp
 
@@ -190,7 +192,7 @@
                             >
                                 <i class="bi bi-people filter-trigger-icon"></i>
                                 <span class="filter-trigger-text">
-                                    {{ $jumlahJenis === 1 ? ucfirst($selectedJenis[0]) : 'Jenis' }}
+                                    {{ $jumlahJenis === 1 ? $jenisOptions[$selectedJenis[0]][0] : 'Jenis' }}
                                 </span>
                                 @if ($jumlahJenis > 1)
                                     <span class="filter-trigger-count">{{ $jumlahJenis }}</span>
@@ -338,6 +340,36 @@
                     <div class="filter-backdrop" data-filter-backdrop></div>
 
                 </form>
+
+                {{-- Filter yang sedang aktif; tiap chip dapat dilepas satu per satu --}}
+                @if ($adaFilter)
+                    @php
+                        $chipBase = request()->except(['page', 'kategori', 'jenis', 'jenis_penggalang', 'filter_ids']);
+                        $kategoriSlugs = $kategoriTerpilih->map(fn ($k) => (string) ($k->slug ?: $k->id))->values()->all();
+                        $chipQuery = fn (array $ganti) => route('donasi', array_filter(
+                            array_merge($chipBase, ['kategori' => $kategoriSlugs, 'jenis' => $selectedJenis, 'filter_ids' => $selectedFilterIds], $ganti),
+                            fn ($v) => $v !== null && $v !== [] && $v !== ''
+                        ));
+                        $kataKunci = request('q', request('search'));
+                    @endphp
+                    <div class="active-filters" aria-label="Filter aktif">
+                        @foreach ($kategoriTerpilih as $item)
+                            <a class="active-chip" href="{{ $chipQuery(['kategori' => array_values(array_diff($kategoriSlugs, [(string) ($item->slug ?: $item->id)]))]) }}" aria-label="Lepas kategori {{ $item->nama_kategori }}">
+                                {{ $item->nama_kategori }} <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                        @foreach ($selectedJenis as $value)
+                            <a class="active-chip" href="{{ $chipQuery(['jenis' => array_values(array_diff($selectedJenis, [$value]))]) }}" aria-label="Lepas jenis {{ $jenisOptions[$value][0] }}">
+                                {{ $jenisOptions[$value][0] }} <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                        @if (is_string($kataKunci) && $kataKunci !== '')
+                            <a class="active-chip" href="{{ $chipQuery(['q' => null, 'search' => null]) }}" aria-label="Lepas pencarian">
+                                “{{ \Illuminate\Support\Str::limit($kataKunci, 30) }}” <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                    </div>
+                @endif
 
             </div>
         </section>
