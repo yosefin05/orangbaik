@@ -146,19 +146,6 @@
             </div>
         </section>
 
-        {{-- STATISTIK (hanya donasi terverifikasi / settlement) --}}
-        @if (($stats['donations'] ?? 0) > 0)
-            <section class="home-stats" aria-label="Ringkasan kebaikan">
-                <div class="container">
-                    <dl class="home-stats-list">
-                        <div><dt>Donasi terkumpul</dt><dd>Rp {{ number_format($stats['amount'], 0, ',', '.') }}</dd></div>
-                        <div><dt>Donasi berhasil</dt><dd>{{ number_format($stats['donations'], 0, ',', '.') }}</dd></div>
-                        <div><dt>Campaign aktif</dt><dd>{{ number_format($stats['campaigns'], 0, ',', '.') }}</dd></div>
-                    </dl>
-                </div>
-            </section>
-        @endif
-
         {{-- KATEGORI --}}
         <section class="section">
             <div class="container">
