@@ -262,7 +262,6 @@ jobs:
                   echo "Refusing deployment: unexpected untracked file type at $relative_path."
                   return 1
                 fi
-
                 expected_hash="$(git show "origin/main:$relative_path" | sha256sum | cut -d ' ' -f 1)"
                 actual_hash="$(sha256sum "$relative_path" | cut -d ' ' -f 1)"
                 if [ "$expected_hash" != "$actual_hash" ]; then
@@ -270,7 +269,6 @@ jobs:
                   echo "The file has not been moved or changed; inspect it before retrying."
                   return 1
                 fi
-
                 mkdir -p "$DEPLOY_CONFLICT_BACKUP/$(dirname "$relative_path")"
                 mv -- "$relative_path" "$DEPLOY_CONFLICT_BACKUP/$relative_path"
                 echo "Preserved byte-identical untracked file outside checkout: $relative_path"
@@ -278,7 +276,6 @@ jobs:
               done <<EOF_UNTRACKED
             $(git ls-files --others --exclude-standard)
             EOF_UNTRACKED
-
               if [ "$conflict_found" -eq 1 ]; then
                 echo "Verified conflicting files were preserved; continuing deployment."
               fi
@@ -311,7 +308,71 @@ jobs:
                   done <<EOF_BACKUPS
             $(find "$DEPLOY_CONFLICT_BACKUP" -type f)
             EOF_BACKUPS
-                fii
+                fi
+              fi
+              if [ "$REPAIR_CREATED" -eq 1 ]; then rm -f "$REPAIR_SCRIPT" || true; fi
+              rm -rf "$BUILD_STAGE" || true
+              rm -f "$COMPOSER_PHAR" /tmp/orangbaik-up-response /tmp/orangbaik-home-response /tmp/orangbaik-sitemap-response /tmp/orangbaik-robots-response || true
+              exit "$status"
+            }
+            trap rollback_on_failure EXIT
+
+            git fetch origin main
+            preserve_known_untracked_conflicts
+            if ! git pull --ff-only origin main; then
+              echo "git pull failed. Deploy user: $(id -un). Owner/permissions of paths git must write:"
+              stat -c '%A %U:%G %n' bootstrap bootstrap/app.php bootstrap/cache .git public 2>&1 || true
+              exit 1
+            fi
+
+            EXPECTED_COMMIT="$(git rev-parse origin/main)"
+            DEPLOYED_COMMIT="$(git rev-parse HEAD)"
+            if [ "$DEPLOYED_COMMIT" != "$EXPECTED_COMMIT" ]; then
+              echo "Deployment commit mismatch: expected $EXPECTED_COMMIT, got $DEPLOYED_COMMIT"
+              exit 1
+            fi
+
+            # Do not run Composer's Laravel scripts here: production excludes
+            # dev-only Pail, and old package manifests may still reference it.
+            php "$COMPOSER_PHAR" install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts
+
+            if [ -d public/build ]; then
+              mv public/build "$PREVIOUS_BUILD"
+            fi
+            BUILD_SWAPPED=1
+            mkdir -p public/build
+            cp -a "$BUILD_STAGE/." public/build/
+
+            clear_laravel_runtime_cache
+            # Run the additive migration through the temporary token-protected
+            # PHP endpoint so it executes as the same web user that owns
+            # bootstrap/cache and storage, avoiding CLI permission mismatches.
+            run_staging_migration "2026_12_08_000001_add_hero_featured_to_campaign_table.php"
+            run_staging_migration "2026_12_14_000001_add_package_beneficiary_names.php"
+            run_staging_migration "2026_12_16_000001_add_draft_status_to_content.php"
+            run_staging_migration "2026_12_21_000001_create_analytics_events_table.php"
+
+            print_laravel_diagnosis() {
+              echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
+              DIAGNOSTIC="$(curl --fail --silent --show-error --max-time 30 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=diagnose" --data-urlencode "offset=$LOG_OFFSET" "https://staging.orangbaik.id/$REPAIR_NAME" || true)"
+              echo "Laravel error diagnosis (only entries written after deployment start): $DIAGNOSTIC"
+            }
+
+            # Retry an endpoint until it returns HTTP 200 (no redirects followed).
+            check_endpoint() {
+              label="$1"
+              url="$2"
+              body="$3"
+              attempt=1
+              code="000"
+              rm -f "$body"
+              while [ "$attempt" -le "$HEALTH_MAX_ATTEMPTS" ]; do
+                code="$(curl --silent --show-error --max-time "$HEALTH_REQUEST_TIMEOUT" -o "$body" -w '%{http_code}' "$url" || true)"
+                [ -n "$code" ] || code="000"
+                echo "$label attempt $attempt/$HEALTH_MAX_ATTEMPTS: HTTP $code"
+                if [ "$code" = "200" ]; then
+                  return 0
+                fi
                 if [ "$attempt" -lt "$HEALTH_MAX_ATTEMPTS" ]; then
                   sleep "$HEALTH_RETRY_DELAY"
                 fi
