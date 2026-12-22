@@ -80,61 +80,49 @@
         {{-- ============ KWITANSI ============ --}}
         <article class="kw-doc" id="kwitansiDoc">
 
-            <div class="kw-head">
+            <header class="kw-head">
                 <div class="kw-brand">
                     <img src="{{ asset('assets/logo-biru.png') }}" alt="orangbaik.id" width="300" height="300">
                 </div>
-                <span class="kw-doc-label">E-Kwitansi</span>
-            </div>
-
-            {{-- RINGKASAN --}}
-            <section class="kw-summary">
-                <div class="kw-ref">
+                <div class="kw-doc-title">
+                    <span class="kw-doc-label">E-Kwitansi</span>
                     <span class="kw-ref-number">
-                        <i class="bi bi-receipt" aria-hidden="true"></i>
                         <span class="kw-sr-only">Nomor Donasi</span>
                         {{ $donasi->pembayaran->order_id ?? '-' }}
                     </span>
-                    <span class="kw-status"><i class="bi {{ $statusIcon }}" aria-hidden="true"></i> {{ $statusLabel }}</span>
                 </div>
+            </header>
+
+            {{-- RINGKASAN --}}
+            <section class="kw-summary">
+                <span class="kw-status"><i class="bi {{ $statusIcon }}" aria-hidden="true"></i> {{ $statusLabel }}</span>
+                <p class="kw-amount-label">Nominal Donasi</p>
                 <div class="kw-amount">Rp{{ number_format($donasi->nominal, 0, ',', '.') }}</div>
                 <p class="kw-amount-note">Tanpa biaya layanan</p>
+            </section>
 
-                <dl class="kw-meta">
-                    <div>
-                        <dt>Tanggal Donasi</dt>
-                        <dd>{{ $tanggalDonasi->translatedFormat('d F Y, H:i') }} WIB</dd>
-                    </div>
-                    <div>
-                        <dt>Metode Pembayaran</dt>
-                        <dd>{{ $metode }}</dd>
-                    </div>
+            {{-- TRANSAKSI --}}
+            <section class="kw-section">
+                <h2 class="kw-card-title">Informasi Transaksi</h2>
+                <dl class="kw-rows">
+                    <div><dt>Nomor Donasi</dt><dd>{{ $donasi->pembayaran->order_id ?? '-' }}</dd></div>
+                    <div><dt>Tanggal Donasi</dt><dd>{{ $tanggalDonasi->translatedFormat('d F Y, H:i') }} WIB</dd></div>
+                    <div><dt>Metode Pembayaran</dt><dd>{{ $metode }}</dd></div>
+                    <div><dt>Status Pembayaran</dt><dd class="kw-tone">{{ $statusLabel }}</dd></div>
                 </dl>
             </section>
 
             {{-- DONATUR --}}
-            <section class="kw-card">
+            <section class="kw-section">
                 <h2 class="kw-card-title">Data Donatur</h2>
-                <div class="kw-donor">
-                    <span class="kw-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
-                    <dl class="kw-donor-info">
-                        <div>
-                            <dt class="kw-sr-only">Nama</dt>
-                            <dd class="kw-donor-name">{{ $isAnon ? 'Hamba Allah (Anonim)' : $namaDonatur }}</dd>
-                        </div>
-                        <div>
-                            <dt class="kw-sr-only">Email</dt>
-                            <dd class="kw-donor-email">
-                                <i class="bi bi-envelope" aria-hidden="true"></i>
-                                <span>{{ $emailDonatur }}</span>
-                            </dd>
-                        </div>
-                    </dl>
-                </div>
+                <dl class="kw-rows">
+                    <div><dt>Nama</dt><dd>{{ $isAnon ? 'Hamba Allah (Anonim)' : $namaDonatur }}</dd></div>
+                    <div><dt>Email</dt><dd>{{ $emailDonatur }}</dd></div>
+                </dl>
             </section>
 
             {{-- CAMPAIGN --}}
-            <section class="kw-card">
+            <section class="kw-section">
                 <h2 class="kw-card-title">Rincian Donasi</h2>
                 <div class="kw-campaign">
                     @if($donasi->campaign && $donasi->campaign->thumbnail)
@@ -157,17 +145,25 @@
                         @endif
                     </div>
                 </div>
+                <div class="kw-total">
+                    <span>Total</span>
+                    <strong>Rp{{ number_format($donasi->nominal, 0, ',', '.') }}</strong>
+                </div>
             </section>
 
             {{-- ============ FOOTER ============ --}}
             <footer class="kw-footer">
+                <div>
+                    @if($statusKey === 'selesai')
+                        <p>Bukti donasi resmi dari <strong>orangbaik.id</strong></p>
+                    @else
+                        <p>Dokumen status donasi dari <strong>orangbaik.id</strong></p>
+                    @endif
+                    <p>Diterbitkan {{ now()->translatedFormat('d F Y, H:i') }} WIB</p>
+                </div>
                 @if($statusKey === 'selesai')
-                    <div class="kw-verified"><i class="bi bi-patch-check-fill"></i> Terverifikasi</div>
-                    <p>Bukti donasi resmi dari <strong>orangbaik.id</strong></p>
-                @else
-                    <p>Dokumen status donasi dari <strong>orangbaik.id</strong></p>
+                    <div class="kw-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Terverifikasi</div>
                 @endif
-                <p>Diterbitkan {{ now()->translatedFormat('d F Y, H:i') }} WIB</p>
             </footer>
         </article>
 

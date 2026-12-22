@@ -1,9 +1,8 @@
 /* ===================================================================
-   E-KWITANSI v5 — gaya "invoice detail"
+   E-KWITANSI v6 — satu lembar dokumen
    Token-based (global.css).
    - Topbar: tombol kembali bulat + judul di tengah.
-   - Ringkasan rata kiri: nomor + status, nominal besar, dua kolom info.
-   - Kartu putih membulat untuk donatur, campaign, dan ucapan.
+   - Satu lembar: kop, ringkasan nominal, transaksi, donatur, rincian, verifikasi.
    - Dua tombol pil di bawah. Topbar & tombol tidak ikut tercetak.
    =================================================================== */
 
@@ -78,90 +77,82 @@ body {
 .kw-page.is-menunggu { --tone: var(--primary); }
 .kw-page.is-gagal { --tone: var(--danger); }
 
-/* kop: merek + jenis dokumen */
+/* ---------- LEMBAR DOKUMEN ---------- */
+.kw-doc {
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    box-shadow: var(--shadow-card);
+}
 .kw-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 4px solid var(--primary);
 }
-.kw-brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--text-dark);
-    font-weight: var(--fw-bold);
-}
-/* logo-biru.png: 300x300 (JPEG, latar putih, sudah memuat wordmark) — proporsi dijaga,
-   multiply meleburkan latar putih ke latar halaman agar tidak tampak kotak */
-.kw-brand img {
-    display: block;
-    width: 88px;
-    height: 88px;
-    margin: calc(var(--space-4) * -1) 0 calc(var(--space-4) * -1) calc(var(--space-3) * -1);
-    object-fit: contain;
-    mix-blend-mode: multiply;
-}
-.kw-doc-label { color: var(--muted); font-size: var(--fs-xxs); font-weight: var(--fw-medium); }
+.kw-brand img { display: block; width: 76px; height: 76px; margin: -8px 0 -8px -8px; object-fit: contain; }
+.kw-doc-title { display: grid; gap: 2px; min-width: 0; text-align: right; }
+.kw-doc-label { color: var(--primary); font-size: var(--fs-md); font-weight: var(--fw-bold); letter-spacing: -.01em; }
+.kw-ref-number { color: var(--muted); font-size: var(--fs-xxs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
-/* ---------- RINGKASAN ---------- */
 .kw-summary {
-    padding-bottom: var(--space-6);
-    border-bottom: 2px dashed var(--border);
-}
-.kw-ref {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-}
-.kw-ref-number {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-    color: var(--muted);
-    font-size: var(--fs-sm);
-    overflow-wrap: anywhere;
+    padding: var(--space-6) var(--space-5);
+    background: var(--primary);
+    color: var(--bg);
+    text-align: center;
 }
 .kw-status {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    padding: 2px var(--space-3);
-    border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--bg));
+    gap: var(--space-2);
+    padding: 4px var(--space-4);
     border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--tone) 8%, var(--bg));
-    color: color-mix(in srgb, var(--tone) 65%, var(--text-dark));
+    background: var(--bg);
+    color: color-mix(in srgb, var(--tone) 70%, var(--text-dark));
     font-size: var(--fs-xxs);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-bold);
 }
+.kw-amount-label { margin-top: var(--space-4); font-size: var(--fs-xxs); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 .kw-amount {
-    margin-top: var(--space-2);
-    color: var(--text-dark);
+    color: var(--bg);
     font-size: var(--fs-xxl);
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
     letter-spacing: -.03em;
-    line-height: 1.2;
+    line-height: 1.25;
     overflow-wrap: anywhere;
 }
-.kw-amount-note { color: var(--muted); font-size: var(--fs-xxs); }
+.kw-amount-note { font-size: var(--fs-xxs); opacity: .8; }
 
-.kw-meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.kw-section { padding: var(--space-5) var(--space-5) var(--space-4); border-bottom: 1px solid var(--border-soft); }
+.kw-rows > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
     gap: var(--space-4);
-    margin-top: var(--space-6);
+    padding: var(--space-2) 0;
 }
-.kw-meta dt { color: var(--muted); }
-.kw-meta dd {
-    margin-top: var(--space-1);
-    color: var(--text-dark);
+.kw-rows > div + div { border-top: 1px dashed var(--border-soft); }
+.kw-rows dt { flex-shrink: 0; color: var(--muted); }
+.kw-rows dd { min-width: 0; color: var(--text-dark); font-weight: var(--fw-semibold); text-align: right; overflow-wrap: anywhere; }
+.kw-rows dd.kw-tone { color: color-mix(in srgb, var(--tone) 70%, var(--text-dark)); }
+
+.kw-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--primary-light);
+    color: var(--primary);
     font-weight: var(--fw-semibold);
-    overflow-wrap: anywhere;
 }
+.kw-total strong { font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
 
 /* ---------- KARTU ---------- */
 .kw-card {
@@ -171,41 +162,14 @@ body {
     border-radius: var(--radius-lg);
     background: var(--bg);
 }
-.kw-summary + .kw-card { margin-top: var(--space-6); }
 .kw-card-title {
     margin-bottom: var(--space-3);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-bold);
-    letter-spacing: -.01em;
-}
-
-/* donatur */
-.kw-donor { display: flex; align-items: center; gap: var(--space-4); }
-.kw-avatar {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 52px;
-    height: 52px;
-    border-radius: var(--radius-full);
-    background: var(--primary-light);
     color: var(--primary);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-bold);
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
-.kw-donor-info { min-width: 0; }
-.kw-donor-name {
-    color: var(--text-dark);
-    font-weight: var(--fw-semibold);
-    overflow-wrap: anywhere;
-}
-.kw-donor-email {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    color: var(--muted);
-}
-.kw-donor-email i { color: var(--primary); }
-.kw-donor-email span { min-width: 0; overflow-wrap: anywhere; }
 
 /* campaign */
 .kw-campaign { display: flex; align-items: center; gap: var(--space-4); }
@@ -242,19 +206,28 @@ body {
 
 /* ---------- FOOTER DOKUMEN ---------- */
 .kw-footer {
-    padding: var(--space-5) var(--space-2) 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: var(--bg-soft);
     color: var(--muted);
     font-size: var(--fs-xxs);
-    text-align: center;
 }
 .kw-footer strong { color: var(--text-dark); }
 .kw-verified {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    margin-bottom: var(--space-1);
-    color: color-mix(in srgb, var(--success) 65%, var(--text-dark));
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid color-mix(in srgb, var(--success) 55%, var(--bg));
+    border-radius: var(--radius-md);
+    color: color-mix(in srgb, var(--success) 70%, var(--text-dark));
     font-weight: var(--fw-bold);
+    letter-spacing: .06em;
+    text-transform: uppercase;
 }
 
 /* ---------- TERIMA KASIH & DOA ---------- */
@@ -335,7 +308,8 @@ body {
     .kw-topbar-inner,
     .kw-page { padding-inline: var(--space-4); }
     .kw-amount { font-size: var(--fs-xl); }
-    .kw-card { padding: var(--space-4); }
+    .kw-card, .kw-section, .kw-head { padding: var(--space-4); }
+    .kw-brand img { width: 60px; height: 60px; }
     .kw-actions {
         gap: var(--space-2);
         margin-inline: calc(-1 * var(--space-4));
@@ -346,7 +320,8 @@ body {
 }
 
 @media (max-width: 340px) {
-    .kw-meta { grid-template-columns: 1fr; }
+    .kw-rows > div { display: block; }
+    .kw-rows dd { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -390,32 +365,29 @@ body {
     }
     .kw-doc {
         width: 100%;
+        box-shadow: none;
+        border-radius: 3mm;
         break-inside: avoid;
         page-break-inside: avoid;
     }
-    .kw-head { margin-bottom: 2mm; }
-    .kw-brand img { width: 48px; height: 48px; margin: 0; }
-    .kw-doc-label { font-size: 8pt; }
-    .kw-summary { padding-bottom: 3mm; }
+    .kw-head { padding: 3mm 5mm; }
+    .kw-brand img { width: 52px; height: 52px; margin: 0; }
+    .kw-doc-label { font-size: 13pt; }
     .kw-ref-number { font-size: 8pt; }
-    .kw-amount { margin-top: 1mm; font-size: 19pt; }
+    .kw-summary { padding: 4mm 5mm; }
+    .kw-status { font-size: 8pt; }
+    .kw-amount-label { margin-top: 2mm; font-size: 7pt; }
+    .kw-amount { font-size: 21pt; }
     .kw-amount-note { font-size: 7pt; }
-    .kw-meta { gap: 3mm; margin-top: 3mm; font-size: 8pt; }
-    .kw-card { margin-top: 2.5mm; padding: 3mm; border-radius: 2mm; }
-    .kw-summary + .kw-card { margin-top: 3mm; }
-    .kw-card-title { margin-bottom: 1.5mm; font-size: 8.5pt; }
-    .kw-avatar { width: 10mm; height: 10mm; font-size: 10pt; }
-    .kw-donor { gap: 3mm; }
-    .kw-donor-name { font-size: 9pt; }
-    .kw-donor-email { font-size: 7.5pt; }
+    .kw-section { padding: 3mm 5mm; }
+    .kw-card-title { margin-bottom: 1mm; font-size: 7.5pt; }
+    .kw-rows > div { padding: 1.2mm 0; }
     .kw-campaign { gap: 3mm; }
     .kw-campaign img, .kw-campaign-icon { width: 27mm; }
-    .kw-campaign h3 { font-size: 8.5pt; line-height: 1.25; }
+    .kw-campaign h3 { font-size: 9pt; line-height: 1.3; }
     .kw-campaign p, .kw-eyebrow { font-size: 7.5pt; }
-    .kw-footer { padding-top: 2.5mm; font-size: 7pt; }
+    .kw-total { margin-top: 2.5mm; padding: 2mm 4mm; }
+    .kw-total strong { font-size: 11pt; }
+    .kw-footer { padding: 3mm 5mm; font-size: 7pt; }
 
-    .kw-thanks-icon { display: none; }
-    .kw-thanks .kw-doa { margin-top: var(--space-2); padding: var(--space-3); }
-
-    .kw-doc, .kw-thanks { break-inside: avoid; }
 }
