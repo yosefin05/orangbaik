@@ -17,10 +17,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
         ]);
 
-        $middleware->web(append: [
-            \App\Http\Middleware\TrackPublicTraffic::class,
-        ]);
-
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
             'payment/*/webhook',

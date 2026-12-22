@@ -11,6 +11,7 @@ use App\Models\Penggalang_Dana;
 use App\Policies\PenggalangDanaPolicy;
 use App\Models\Pembayaran;
 use App\Observers\PembayaranAnalyticsObserver;
+use App\Http\Middleware\TrackPublicTraffic;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Pembayaran::observe(PembayaranAnalyticsObserver::class);
+
+        // Didaftarkan di sini, bukan di bootstrap/app.php: file itu milik www di server
+        // sehingga user deploy tidak bisa menimpanya.
+        $this->app[\Illuminate\Contracts\Http\Kernel::class]->appendMiddlewareToGroup('web', TrackPublicTraffic::class);
 
         View::composer('layouts.admin', AdminNotificationComposer::class);
 
