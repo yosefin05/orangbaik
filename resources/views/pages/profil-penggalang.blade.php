@@ -130,10 +130,19 @@
                     </p>
                 @endif
 
+                <nav class="pp-nav" aria-label="Bagian profil">
+                    <a href="#pp-campaign"><i class="bi bi-megaphone" aria-hidden="true"></i> Campaign</a>
+                    @if (filled($penggalang->deskripsi) || filled($penggalang->visi) || filled($penggalang->misi))
+                        <a href="#pp-tentang"><i class="bi bi-info-circle" aria-hidden="true"></i> Tentang</a>
+                    @endif
+                    <a href="#pp-kontak"><i class="bi bi-envelope" aria-hidden="true"></i> Kontak</a>
+                </nav>
+
                 <div class="profile-layout">
 
                     {{-- ================= KOLOM UTAMA ================= --}}
                     <div class="profile-main">
+                        <span id="pp-tentang" class="pp-anchor"></span>
 
                         @if (filled($penggalang->deskripsi))
                         {{-- TENTANG --}}
@@ -193,7 +202,7 @@
                         @endif
 
                         {{-- CAMPAIGN --}}
-                        <section class="fundraiser-campaign-section">
+                        <section class="fundraiser-campaign-section" id="pp-campaign">
                             <div class="section-head">
                                 <h2>Penggalangan Dana</h2>
                                 <span class="section-count">{{ $penggalang->campaign->count() }}</span>
@@ -348,7 +357,7 @@
                             </details>
                         @endif
 
-                        <details class="info-card" open>
+                        <details class="info-card" id="pp-kontak" open>
                             <summary>
                                 <span>Kontak & Sosial Media</span>
                                 <b><i class="bi bi-chevron-down"></i></b>

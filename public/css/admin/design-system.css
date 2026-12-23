@@ -381,3 +381,78 @@ body.admin-body .content-area .donasi-table td:nth-child(5), body.admin-body .co
 body.admin-body .content-area .donasi-table td:last-child { white-space: nowrap; }
 body.admin-body .content-area .donasi-table td:last-child > div { flex-wrap: nowrap; }
 body.admin-body .content-area .donasi-table td:last-child form { display: inline-block; }
+
+/* ============================================================
+   TEMA TERANG — memakai token global.css agar selaras dengan halaman publik
+   ============================================================ */
+body.admin-body { background: var(--bg-soft); }
+body.admin-body .sidebar { background: var(--bg); color: var(--text); border-right: 1px solid var(--border); }
+body.admin-body .sidebar-brand { border-bottom-color: var(--border-soft); }
+body.admin-body .sidebar-brand h1 { color: var(--primary); }
+body.admin-body .sidebar-brand h1 span { color: var(--secondary); }
+body.admin-body .sidebar-brand p,
+body.admin-body .sidebar-group-label,
+body.admin-body .sidebar-footer { color: var(--muted); }
+body.admin-body .sidebar-footer { border-top-color: var(--border-soft); }
+body.admin-body .sidebar-nav a { color: var(--text); }
+body.admin-body .sidebar-nav a:hover { background: var(--bg-soft); color: var(--primary); }
+body.admin-body .sidebar-nav a.active { background: var(--primary-light); color: var(--primary); }
+body.admin-body .sidebar-nav a.active::before { background: var(--primary); }
+@media (min-width: 861px) {
+    body.admin-body.sidebar-collapsed .sidebar-brand h1::before { color: var(--primary); }
+}
+
+body.admin-body .dx-welcome { background: var(--primary-light); color: var(--text); border: 1px solid var(--border); }
+body.admin-body .dx-welcome h2 { color: var(--primary); }
+body.admin-body .dx-welcome p { color: var(--text); opacity: 1; }
+body.admin-body .dx-welcome-actions a { background: var(--bg); border-color: var(--border); color: var(--primary); }
+body.admin-body .dx-welcome-actions a:first-child { background: var(--primary); border-color: var(--primary); color: var(--bg); }
+body.admin-body .dx-welcome-actions a:hover, body.admin-body .dx-welcome-actions a:focus-visible { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--bg); }
+
+body.admin-body .dx-kpi.is-primary { background: var(--primary-light); border-color: var(--border); color: var(--primary); }
+body.admin-body .dx-kpi.is-primary * { color: var(--primary); }
+body.admin-body .dx-kpi.is-primary .dx-delta { background: var(--bg); }
+
+/* tabel user di dashboard */
+body.admin-body .content-area .dx-users { margin-bottom: var(--space-4); padding: var(--space-4); background: var(--bg); border: 1px solid var(--ds-border); border-radius: var(--ds-radius); }
+body.admin-body .dx-users-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+body.admin-body .dx-users-head h3 { margin: 0; font-size: 15px; color: var(--text-dark); }
+body.admin-body .dx-users-head a { font-size: 13px; font-weight: 600; color: var(--primary); white-space: nowrap; }
+
+/* kolom aksi: satu baris, tidak menumpuk, tetap terlihat di desktop */
+body.admin-body .content-area .data-table.has-actions td:last-child { white-space: nowrap; width: 1%; }
+body.admin-body .content-area .data-table.has-actions td:last-child > div { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: var(--space-3); }
+body.admin-body .content-area .data-table.has-actions td:last-child form { display: inline-flex; margin: 0; }
+@media (min-width: 861px) {
+    body.admin-body .content-area .data-table.has-actions th:last-child,
+    body.admin-body .content-area .data-table.has-actions td:last-child { position: sticky; right: 0; box-shadow: -8px 0 12px -10px rgba(16, 24, 40, .25); }
+    body.admin-body .content-area .data-table.has-actions th:last-child { z-index: 3; }
+    body.admin-body .content-area .data-table.has-actions td:last-child { z-index: 2; background: var(--bg); }
+}
+
+/* modal tolak campaign: tersembunyi sampai dibuka */
+body.admin-body .modal.fade { display: none; position: fixed; inset: 0; z-index: 200; padding: var(--space-4); align-items: center; justify-content: center; overflow-y: auto; background: rgba(15, 23, 42, .45); }
+body.admin-body .modal.fade.is-open { display: flex; }
+body.admin-body .modal.fade .modal-dialog { width: min(480px, 100%); margin: auto; }
+body.admin-body .modal.fade .modal-content { background: var(--bg); }
+body.admin-body .modal.fade .modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+body.admin-body .modal.fade .modal-footer { justify-content: flex-end; }
+body.admin-body .modal.fade textarea { width: 100%; }
+
+body.admin-body .content-area .data-table input[name="custom_slug"] { min-height: 36px; width: 170px; max-width: 100%; margin-right: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--ds-radius-sm); font: inherit; font-size: 13px; }
+/* detail campaign di layar kecil: tabel & badge tidak meluber */
+@media (max-width: 640px) {
+    body.admin-body .content-area .emergency-section table { min-width: 0 !important; width: 100%; table-layout: fixed; }
+    body.admin-body .content-area .emergency-section .badge { white-space: normal; max-width: 100%; }
+    body.admin-body .content-area .emergency-section :is(th, td) { overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
+    body.admin-body .content-area .data-table-kv :is(th, td) { min-width: 0 !important; max-width: 100% !important; }
+    body.admin-body .content-area .data-table-kv .badge { min-width: 0; width: auto; max-width: 100%; white-space: normal; }
+}
+body.admin-body .content-area .payment-secret-control input { min-width: 0; }
+/* checkbox form: sejajar dengan labelnya */
+body.admin-body .content-area .form-group label > input[type="checkbox"] { width: auto; min-height: 0; margin: 0 var(--space-2) 0 0; vertical-align: middle; }
+body.admin-body .content-area .form-group input[type="checkbox"] { width: auto; min-height: 0; flex: 0 0 auto; }
+body.admin-body .content-area .payment-secret-control > input { flex: 1 1 0; width: 0; }
+body.admin-body .content-area .payment-secret-control > .btn { flex: 0 0 auto; width: auto !important; }

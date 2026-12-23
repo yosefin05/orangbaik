@@ -103,6 +103,29 @@
         });
     }
 
+    // Modal ber-atribut data-bs-* (Bootstrap JS tidak dimuat di admin).
+    function setModal(modal, open) {
+        modal.classList.toggle('is-open', open);
+        modal.setAttribute('aria-hidden', String(!open));
+        if (open) { var field = modal.querySelector('textarea, input:not([type="hidden"])'); if (field) field.focus(); }
+    }
+    document.addEventListener('click', function (e) {
+        var opener = e.target.closest('[data-bs-toggle="modal"]');
+        if (opener) { var target = document.querySelector(opener.getAttribute('data-bs-target')); if (target) setModal(target, true); return; }
+        var closer = e.target.closest('[data-bs-dismiss="modal"]');
+        var modal = closer ? closer.closest('.modal') : (e.target.classList.contains('modal') ? e.target : null);
+        if (modal) setModal(modal, false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') document.querySelectorAll('.modal.is-open').forEach(function (m) { setModal(m, false); });
+    });
+
+    // Tandai tabel dengan kolom "Aksi" agar tombolnya tetap terlihat saat tabel digeser.
+    document.querySelectorAll('.data-table').forEach(function (table) {
+        var last = table.querySelector('thead th:last-child');
+        if (last && /^(Aksi|Kelola Status)$/.test(last.textContent.trim())) table.classList.add('has-actions');
+    });
+
     // Dropdown profil: tetap hover (CSS), tambah klik/keyboard untuk sentuh & aksesibilitas.
     var user = document.querySelector('.topbar-user');
     var userBtn = document.querySelector('.topbar-user-button');

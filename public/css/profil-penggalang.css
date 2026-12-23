@@ -1350,3 +1350,33 @@ footer {
     .campaign-row-image-link { width: 100%; }
     .campaign-row-body { width: 100%; padding: var(--space-4); }
 }
+
+/* ============================================================
+   IDENTITAS PROFIL TERPUSAT (halaman publik, bukan dashboard)
+============================================================ */
+.penggalang-summary { flex-direction: column; align-items: center; text-align: center; }
+.penggalang-left { flex-direction: column; align-items: center; width: 100%; gap: var(--space-3); }
+.penggalang-title { align-items: center; min-width: 0; max-width: 100%; }
+.penggalang-title h1 { overflow-wrap: anywhere; }
+.penggalang-meta, .penggalang-actions { justify-content: center; flex-wrap: wrap; }
+.penggalang-actions:empty { display: none; }
+.pp-trust { flex-direction: column; justify-content: center; text-align: center; background: var(--bg); box-shadow: var(--shadow-card); border-color: var(--border-soft); }
+.pp-trust i { font-size: var(--fs-lg); }
+.pp-trust span { font-size: var(--fs-rg); }
+.pp-trust small { width: auto; margin-left: 0; }
+.pp-nav { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-5); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+.pp-nav a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-full); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-decoration: none; }
+.pp-nav a:hover, .pp-nav a:focus-visible { background: var(--primary-light); color: var(--primary); }
+.pp-anchor, #pp-campaign, #pp-kontak { scroll-margin-top: 90px; }
+.pp-anchor { display: block; margin-bottom: calc(-1 * var(--space-4)); }
+.campaign-progress { background: var(--border-soft); }
+@media (max-width: 768px) {
+    .pp-trust { box-shadow: none; }
+    .pp-nav { margin: 0 0 var(--space-3); padding-bottom: var(--space-3); }
+    .pp-anchor { margin-bottom: 0; }
+    .logo-wrapper { margin-inline: auto; }
+}
+/* kartu identitas: tinggi mengikuti isi */
+.penggalang-left { flex: 0 0 auto; }
+.penggalang-title { width: 100%; }
+.penggalang-actions:not(:has(*)) { display: none; }
