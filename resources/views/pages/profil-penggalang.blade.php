@@ -88,11 +88,6 @@
                                     {{ $penggalang->jenis_penggalang_label }}
                                 </span>
 
-                                <span class="meta-item">
-                                    <i class="bi bi-megaphone"></i>
-                                    {{ $penggalang->campaign->count() }} campaign
-                                </span>
-
                                 @if ($penggalang->created_at)
                                     <span class="meta-item">
                                         <i class="bi bi-calendar-check"></i>
@@ -121,14 +116,6 @@
                         @endif
                     </div>
                 </div>
-
-                @if (($trust['donations'] ?? 0) > 0)
-                    <p class="pp-trust" title="Dari donasi yang sudah terverifikasi (settlement) pada campaign di profil ini">
-                        <i class="bi bi-shield-check" aria-hidden="true"></i>
-                        <span>Rp {{ number_format($trust['amount'], 0, ',', '.') }} terkumpul dari {{ number_format($trust['donations'], 0, ',', '.') }} donasi</span>
-                        <small>Dihitung dari donasi terverifikasi</small>
-                    </p>
-                @endif
 
                 <nav class="pp-nav" aria-label="Bagian profil">
                     <a href="#pp-campaign"><i class="bi bi-megaphone" aria-hidden="true"></i> Campaign</a>
@@ -205,7 +192,6 @@
                         <section class="fundraiser-campaign-section" id="pp-campaign">
                             <div class="section-head">
                                 <h2>Penggalangan Dana</h2>
-                                <span class="section-count">{{ $penggalang->campaign->count() }}</span>
                             </div>
 
                             <div class="campaign-list">

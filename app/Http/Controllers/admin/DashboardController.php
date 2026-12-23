@@ -45,9 +45,6 @@ class DashboardController extends Controller
 
         $view = view('admin.dashboard', [
             'recentPayments'        => $recentPayments,
-            // Hanya kolom yang ditampilkan di tabel user dashboard (read-only).
-            'latestUsers'           => User::query()->latest()->latest('id')->limit(5)
-                ->get(['id', 'name', 'email', 'role', 'email_verified_at', 'created_at']),
             'analytics'             => $analytics,
             'activeCampaigns'       => Campaign::where('is_active', true)
                 ->where('publication_status', 'published')

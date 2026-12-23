@@ -126,6 +126,23 @@
         if (last && /^(Aksi|Kelola Status)$/.test(last.textContent.trim())) table.classList.add('has-actions');
     });
 
+    // Tombol "Kembali" dipindah ke kiri atas konten agar mudah ditemukan. Elemen dan href-nya tetap sama.
+    var content = document.querySelector('.content-area');
+    if (content) {
+        var backs = Array.prototype.filter.call(content.querySelectorAll('a'), function (a) { return /^Kembali\b/.test(a.textContent.trim()); });
+        if (backs.length) {
+            var bar = document.createElement('div');
+            bar.className = 'ds-backbar';
+            backs.forEach(function (a) {
+                if (!a.querySelector('i')) a.insertAdjacentHTML('afterbegin', '<i class="bi bi-arrow-left" aria-hidden="true"></i>');
+                a.className = 'ds-back';
+                a.removeAttribute('style');
+                bar.appendChild(a);
+            });
+            content.insertBefore(bar, content.firstChild);
+        }
+    }
+
     // Dropdown profil: tetap hover (CSS), tambah klik/keyboard untuk sentuh & aksesibilitas.
     var user = document.querySelector('.topbar-user');
     var userBtn = document.querySelector('.topbar-user-button');

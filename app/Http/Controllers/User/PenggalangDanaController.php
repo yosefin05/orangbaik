@@ -339,19 +339,7 @@ class PenggalangDanaController extends Controller
 
         $legalitasDokumen = $penggalang->penggalangDanaDokumen;
 
-        // Sinyal kepercayaan publik: agregat donasi berhasil pada campaign yang tampil di profil (1 query).
-        $trust = ['amount' => 0, 'donations' => 0];
-        $campaignIds = $penggalang->campaign->pluck('id');
-        if ($campaignIds->isNotEmpty()) {
-            $row = \App\Models\Donasi::query()
-                ->whereIn('campaign_id', $campaignIds)
-                ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))
-                ->selectRaw('COUNT(*) as c, COALESCE(SUM(nominal), 0) as amount')
-                ->first();
-            $trust = ['amount' => (int) $row->amount, 'donations' => (int) $row->c];
-        }
-
-        return view('pages.profil-penggalang', compact('penggalang', 'isOwner', 'isAdmin', 'legalitasDokumen', 'trust'));
+        return view('pages.profil-penggalang', compact('penggalang', 'isOwner', 'isAdmin', 'legalitasDokumen'));
     }
 
     public function rejected()

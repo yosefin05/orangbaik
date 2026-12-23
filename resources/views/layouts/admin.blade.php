@@ -76,6 +76,12 @@
                     <span>Dashboard</span>
                 </a>
 
+                <a href="{{ route('admin.users.index') }}"
+                    class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <i class="bi bi-person"></i>
+                    <span>User</span>
+                </a>
+
                 {{-- Penggalangan --}}
                 <p class="sidebar-group-label">Penggalangan</p>
 
@@ -173,15 +179,6 @@
                     class="{{ request()->routeIs('admin.faq.*') ? 'active' : '' }}">
                     <i class="bi bi-question-circle"></i>
                     <span>FAQ</span>
-                </a>
-
-                {{-- Pengguna --}}
-                <p class="sidebar-group-label">Pengguna</p>
-
-                <a href="{{ route('admin.users.index') }}"
-                    class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                    <i class="bi bi-person"></i>
-                    <span>User</span>
                 </a>
 
             </nav>

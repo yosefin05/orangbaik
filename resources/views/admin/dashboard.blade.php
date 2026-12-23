@@ -164,35 +164,6 @@
         </article>
     </section>
 
-    {{-- ================= USER TERBARU (tepat di bawah ringkasan) ================= --}}
-    <section class="dx-card dx-users" aria-labelledby="dxUsersTitle">
-        <div class="dx-users-head">
-            <h3 id="dxUsersTitle"><i class="bi bi-people" aria-hidden="true"></i> User terbaru</h3>
-            <a href="{{ route('admin.users.index') }}">Semua user <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        <div class="table-wrapper">
-            <table class="data-table">
-                <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Verifikasi</th><th>Terdaftar</th><th class="text-center">Aksi</th></tr></thead>
-                <tbody>
-                    @forelse ($latestUsers as $u)
-                        <tr>
-                            <td><p class="cell-title">{{ $u->name }}</p></td>
-                            <td>{{ $u->email }}</td>
-                            <td><span class="badge {{ $u->role === 'admin' ? 'badge-red' : 'badge-blue' }}">{{ ucfirst($u->role) }}</span></td>
-                            <td><span class="badge {{ $u->email_verified_at ? 'badge-green' : 'badge-red' }}">{{ $u->email_verified_at ? 'Terverifikasi' : 'Belum' }}</span></td>
-                            <td>{{ $dt($u->created_at) ?? '-' }}</td>
-                            <td class="text-center">
-                                <a href="{{ route('admin.users.edit', $u->id) }}" class="action-link link-blue"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="empty-state">Belum ada user.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
-
     {{-- ================= INSIGHTS ================= --}}
     <section class="dx-card" aria-labelledby="dx-insight-h">
         <header class="dx-card-h"><h3 id="dx-insight-h"><i class="bi bi-lightbulb"></i> Insight periode ini</h3></header>

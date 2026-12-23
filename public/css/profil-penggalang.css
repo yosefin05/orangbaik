@@ -1294,22 +1294,6 @@ footer {
 .penggalang-meta .meta-item { padding: 4px var(--space-3); border-radius: var(--radius-full); background: var(--bg-soft); color: var(--text); }
 .penggalang-meta .meta-item i { color: var(--primary); }
 
-.pp-trust {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-    margin: var(--space-3) 0 0;
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--bg));
-    border-radius: var(--radius);
-    background: var(--primary-light);
-    color: var(--primary);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-bold);
-}
-.pp-trust small { margin-left: auto; color: var(--muted); font-size: var(--fs-xxs); font-weight: var(--fw-medium); }
-
 .profile-layout { gap: var(--space-6); margin-top: var(--space-6); }
 .profile-main, .profile-side { gap: var(--space-4); }
 .info-card { padding: 0 var(--space-6) var(--space-5); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
@@ -1336,8 +1320,6 @@ footer {
     .penggalang-left { gap: var(--space-2); }
     .logo-wrapper { width: 84px; height: 84px; margin-top: -42px; padding: 0; border: 3px solid var(--bg-soft); }
     .penggalang-title h1 { font-size: var(--fs-md); }
-    .pp-trust { margin: 0 0 var(--space-4); font-size: var(--fs-xs); }
-    .pp-trust small { width: 100%; margin-left: 0; }
     .info-card { padding: 0 0 var(--space-3); border-radius: 0; box-shadow: none; }
     .info-card summary { min-height: 48px; }
     .info-card summary span, .section-head h2 { font-size: var(--fs-sm); }
@@ -1352,31 +1334,30 @@ footer {
 }
 
 /* ============================================================
-   IDENTITAS PROFIL TERPUSAT (halaman publik, bukan dashboard)
+   IDENTITAS PROFIL RINGKAS, RATA KIRI
 ============================================================ */
-.penggalang-summary { flex-direction: column; align-items: center; text-align: center; }
-.penggalang-left { flex-direction: column; align-items: center; width: 100%; gap: var(--space-3); }
-.penggalang-title { align-items: center; min-width: 0; max-width: 100%; }
+.banner-wrapper { height: 190px; aspect-ratio: auto; }
+.banner-wrapper .penggalang-banner { width: 100%; height: 100%; object-fit: cover; }
+.penggalang-summary { align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); }
+.penggalang-left { flex: 1 1 320px; align-items: center; gap: var(--space-4); min-width: 0; }
+.logo-wrapper { flex: 0 0 auto; width: 92px; height: 92px; margin-top: 0; }
+.penggalang-title { min-width: 0; }
 .penggalang-title h1 { overflow-wrap: anywhere; }
-.penggalang-meta, .penggalang-actions { justify-content: center; flex-wrap: wrap; }
-.penggalang-actions:empty { display: none; }
-.pp-trust { flex-direction: column; justify-content: center; text-align: center; background: var(--bg); box-shadow: var(--shadow-card); border-color: var(--border-soft); }
-.pp-trust i { font-size: var(--fs-lg); }
-.pp-trust span { font-size: var(--fs-rg); }
-.pp-trust small { width: auto; margin-left: 0; }
-.pp-nav { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-5); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
-.pp-nav a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-full); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-decoration: none; }
+.penggalang-actions:not(:has(*)) { display: none; }
+.pp-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.pp-nav a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 38px; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--bg); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-decoration: none; }
 .pp-nav a:hover, .pp-nav a:focus-visible { background: var(--primary-light); color: var(--primary); }
+.profile-layout { margin-top: var(--space-3); }
 .pp-anchor, #pp-campaign, #pp-kontak { scroll-margin-top: 90px; }
 .pp-anchor { display: block; margin-bottom: calc(-1 * var(--space-4)); }
 .campaign-progress { background: var(--border-soft); }
 @media (max-width: 768px) {
-    .pp-trust { box-shadow: none; }
-    .pp-nav { margin: 0 0 var(--space-3); padding-bottom: var(--space-3); }
+    .banner-wrapper { height: 150px; }
+    .penggalang-summary { align-items: flex-start; padding: var(--space-3) 0; }
+    .penggalang-left { flex: none; flex-direction: row; align-items: center; width: 100%; gap: var(--space-3); }
+    .logo-wrapper { width: 72px; height: 72px; margin-top: 0; }
+    .penggalang-meta { gap: var(--space-1); }
+    .pp-nav { margin: 0 0 var(--space-3); }
+    .profile-layout { margin-top: 0; }
     .pp-anchor { margin-bottom: 0; }
-    .logo-wrapper { margin-inline: auto; }
 }
-/* kartu identitas: tinggi mengikuti isi */
-.penggalang-left { flex: 0 0 auto; }
-.penggalang-title { width: 100%; }
-.penggalang-actions:not(:has(*)) { display: none; }
