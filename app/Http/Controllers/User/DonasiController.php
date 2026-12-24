@@ -53,7 +53,7 @@ class DonasiController extends Controller
             ->filter(fn($d) => $d->pembayaran && $d->pembayaran->transaction_status === 'settlement')
             ->sum('nominal');
 
-        $jumlahDonatur = Campaign::countUniqueSettlementDonors($campaign->donasi
+        $jumlahDonatur = Campaign::countSettlementDonationActions($campaign->donasi
             ->filter(fn($d) => $d->pembayaran && $d->pembayaran->transaction_status === 'settlement'));
 
         // Ikat referral aktif ke form donasi agar atribusi tidak hanya bergantung
