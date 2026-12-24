@@ -179,7 +179,7 @@
         </section>
 
         {{-- DARURAT --}}
-        <section class="section section-band section-tone tone-danger donasi-campaign-section">
+        <section class="section section-band section-tone tone-danger donasi-campaign-section is-campaign-slider">
             <div class="container">
                 <h2 class="section-title">Darurat! Bantu Sekarang</h2>
 
@@ -265,7 +265,7 @@
         </section>
 
         {{-- PEMBERDAYAAN --}}
-        <section class="section section-band section-tone tone-success donasi-campaign-section">
+        <section class="section section-band section-tone tone-success donasi-campaign-section is-campaign-slider">
             <div class="container">
                 <h2 class="section-title">Pemberdayaan Berkelanjutan</h2>
 
