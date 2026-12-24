@@ -1513,9 +1513,3 @@
     .profile-page .profile-quick-stat span { font-size: 12px; }
     .profile-page .profile-quick-stat strong { font-size: 13px; }
 }
-
-
-/* Mobile detail-style header spacing */
-@media (max-width: 768px) {
-    .profile-content { padding-top: calc(56px + env(safe-area-inset-top, 0px) + 16px); }
-}

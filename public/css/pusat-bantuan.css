@@ -830,9 +830,3 @@
         padding-top: var(--space-16);
     }
 }
-
-
-/* Mobile detail-style header spacing */
-@media (max-width: 768px) {
-    .help-hero { padding-top: calc(56px + env(safe-area-inset-top, 0px) + 16px); }
-}

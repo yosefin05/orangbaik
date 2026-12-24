@@ -13,14 +13,14 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/syarat-ketentuan.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/mobile-detail-topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-history-topbar.css') }}?v=1">
 </head>
 
 <body>
 
     @include('components.header')
 
-    @include('components.mobile-detail-topbar', ['title' => 'Syarat & Ketentuan', 'fallback' => route('home')])
+    @include('components.mobile-history-topbar', ['title' => 'Syarat & Ketentuan', 'fallback' => route('home')])
 
     <main class="tc-page">
 

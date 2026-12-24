@@ -9,15 +9,12 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/profile-user.css') }}?v={{ filemtime(public_path('css/profile-user.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/mobile-detail-topbar.css') }}">
 </head>
 
 <body>
 
     <x-flash />
     @include('components.header')
-
-    @include('components.mobile-detail-topbar', ['title' => 'Profil Saya', 'fallback' => route('home')])
 
     @php
         $user = auth()->user()->load('penggalangDana');
