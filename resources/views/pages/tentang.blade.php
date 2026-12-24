@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tentang.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-detail-topbar.css') }}">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -20,6 +21,8 @@
 <body>
 
 @include('components.header')
+
+    @include('components.mobile-detail-topbar', ['title' => 'Tentang Kami', 'fallback' => route('home')])
 
 <main class="about-page">
 
@@ -281,11 +284,11 @@
                         </li>
                         <li>
                             <i class="bi bi-telephone-fill"></i>
-                            +62 813-8500-2300
+                            0899-8031-318
                         </li>
                         <li>
                             <i class="bi bi-envelope-fill"></i>
-                            info@dompetalquran.or.id
+                            orangbaikofficialdotid@gmail.com
                         </li>
                     </ul>
 

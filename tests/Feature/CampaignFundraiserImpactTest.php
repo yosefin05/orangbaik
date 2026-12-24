@@ -108,7 +108,7 @@ class CampaignFundraiserImpactTest extends TestCase
             ->assertOk()
             ->assertSee('Fundraiser Aktif')
             ->assertSee('Yosi')
-            ->assertSee('2 orang')
+            ->assertSee('2 aksi donasi berhasil')
             ->assertSee('Rp8.000.000')
             ->assertDontSee('Rp12.000.000');
     }
