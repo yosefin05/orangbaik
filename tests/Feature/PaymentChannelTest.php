@@ -1614,6 +1614,55 @@ class PaymentChannelTest extends TestCase
     }
 
 
+    public function test_admin_detail_does_not_treat_a_missing_transfer_file_as_submitted(): void
+    {
+        Storage::fake('private');
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)->firstOrFail();
+        $service = new ManualTransferService();
+
+        $withoutProof = $service->createTransaction($this->createDonasi(), $manualChannel);
+        $this->actingAs($admin)
+            ->get(route('admin.donasi.show', $withoutProof->donasi_id))
+            ->assertOk()
+            ->assertSee('Donatur belum mengunggah bukti transfer.')
+            ->assertDontSee('Menunggu verifikasi Anda.')
+            ->assertDontSee('Terima Pembayaran');
+
+        $missingFile = $service->createTransaction($this->createDonasi(), $manualChannel);
+        $missingFile->update(['bukti_transfer' => 'bukti-transfer/missing-proof.jpg']);
+
+        $this->get(route('admin.donasi.show', $missingFile->donasi_id))
+            ->assertOk()
+            ->assertSee('file fisiknya tidak ditemukan')
+            ->assertDontSee('Menunggu verifikasi Anda.')
+            ->assertDontSee('Terima Pembayaran');
+    }
+
+    public function test_admin_detail_labels_heic_as_an_image_instead_of_a_pdf(): void
+    {
+        Storage::fake('private');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)->firstOrFail();
+        $payment = (new ManualTransferService())->createTransaction($this->createDonasi(), $manualChannel);
+
+        $path = 'bukti-transfer/admin-proof.heic';
+        Storage::disk('private')->put($path, 'test-heic-content');
+        $payment->update(['bukti_transfer' => $path]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.donasi.show', $payment->donasi_id))
+            ->assertOk()
+            ->assertSee('Bukti transfer gambar HEIC')
+            ->assertSee('Buka file asli')
+            ->assertDontSee('Lihat atau unduh bukti transfer PDF');
+    }
+
     public function test_bsi_manual_proof_upload_accepts_common_bank_receipt_formats_without_imagick(): void
     {
         Storage::fake('private');
