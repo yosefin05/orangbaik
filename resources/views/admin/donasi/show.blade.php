@@ -379,8 +379,9 @@
                 </div>
             </form>
         </dialog>
+    @endif
 
-        @if ($canExpire)
+    @if ($canExpire)
             <dialog id="dialogExpire" class="donasi-dialog">
                 <form action="{{ route('admin.donasi.expire-manual', $donasi->id) }}" method="POST" data-once>
                     @csrf
@@ -450,5 +451,4 @@
                 @endif
             });
         </script>
-    @endif
 @endsection
