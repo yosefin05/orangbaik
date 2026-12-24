@@ -227,8 +227,16 @@ class Campaign extends Model
 
     public function isTimeActive(): bool
     {
-        return now()->greaterThanOrEqualTo($this->tanggal_mulai)
-            && ($this->tanggal_berakhir === null || now()->lessThanOrEqualTo($this->tanggal_berakhir));
+        $now = now();
+        $start = $this->tanggal_mulai
+            ? \Carbon\Carbon::parse($this->tanggal_mulai)->startOfDay()
+            : null;
+        $end = $this->tanggal_berakhir
+            ? \Carbon\Carbon::parse($this->tanggal_berakhir)->endOfDay()
+            : null;
+
+        return (!$start || $now->greaterThanOrEqualTo($start))
+            && (!$end || $now->lessThanOrEqualTo($end));
     }
 
     public function updateActiveStatus(): void
@@ -458,7 +466,8 @@ class Campaign extends Model
             return 'Menunggu Persetujuan Admin';
         }
 
-        if ($this->tanggal_berakhir && $this->tanggal_berakhir->isPast()) {
+        if ($this->tanggal_berakhir
+            && now()->gt(\Carbon\Carbon::parse($this->tanggal_berakhir)->endOfDay())) {
             return 'Kedaluwarsa';
         }
 
