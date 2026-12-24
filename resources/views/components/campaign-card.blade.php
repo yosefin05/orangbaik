@@ -32,27 +32,9 @@
     // SISA WAKTU CAMPAIGN
     // ========================================
 
-    $end = $campaign->tanggal_berakhir
-        ? \Carbon\Carbon::parse($campaign->tanggal_berakhir)
-        : null;
-
-    $diff = $end
-        ? (int) now()->diffInDays($end, false)
-        : null;
-
-    $labelHari = match (true) {
-        $diff === null => null,
-        $diff < 0 => 'Selesai',
-        $diff === 0 => 'Hari terakhir',
-        default => $diff . ' Hari',
-    };
-
-    $badgeClass = match (true) {
-        $diff === null => '',
-        $diff < 0 => 'is-done',
-        $diff <= 3 => 'is-urgent',
-        default => '',
-    };
+    $timeStatus = $campaign->getTimeStatus();
+    $labelHari = $timeStatus['label'];
+    $badgeClass = $timeStatus['ended'] ? 'is-done' : $timeStatus['class'];
 
     // ========================================
     // PENGGALANG DANA
@@ -86,7 +68,7 @@ default = card vertikal, list = card horizontal (.is-list) --}}
         <img src="{{ asset('storage/' . $campaign->thumbnail) }}" alt="{{ $campaign->judul }}" loading="lazy">
 
         <span class="campaign-badge {{ $badgeClass }}">
-            @if ($diff === null)
+            @if ($timeStatus['unlimited'])
                 <i class="bi bi-infinity" title="Tanpa batas" aria-label="Tanpa batas"></i>
             @else
                 <i class="bi bi-clock"></i>
