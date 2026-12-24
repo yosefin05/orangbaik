@@ -221,6 +221,22 @@ class KonfirmasiBuktiTransferTest extends TestCase
             ->assertRedirect($instruksi);
     }
 
+    public function test_empty_file_is_rejected_and_whatsapp_fallback_is_offered(): void
+    {
+        $p = $this->payment(null);
+        $instruksi = route('donasi.bayar.instruksi', ['pembayaran' => $p->id, 'token' => $p->payment_token]);
+
+        $this->from($instruksi)
+            ->upload($p, ['token' => $p->payment_token], UploadedFile::fake()->create('bukti.jpg', 0))
+            ->assertRedirect($instruksi)->assertSessionHasErrors('bukti_transfer');
+        $this->assertNull($p->fresh()->bukti_transfer);
+
+        $this->get($instruksi)->assertOk()
+            ->assertSee('Kirim lewat WhatsApp admin')
+            ->assertSee('https://wa.me/628998031318?text=', false)
+            ->assertSee(rawurlencode($p->order_id), false);
+    }
+
     public function test_confirmation_gives_way_once_payment_is_no_longer_pending(): void
     {
         $p = $this->payment(null);

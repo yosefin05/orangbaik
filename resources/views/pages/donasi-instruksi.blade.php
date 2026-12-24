@@ -281,6 +281,9 @@
                                         <i class="bi bi-send-fill"></i>
                                         {{ $pembayaran->bukti_transfer ? 'Upload Ulang Bukti Transfer' : 'Kirim Bukti Transfer' }}
                                     </button>
+                                    <p class="upload-hint">Tidak bisa upload?
+                                        <a href="https://wa.me/628998031318?text={{ rawurlencode('Halo tim OrangBaik, saya tidak bisa upload bukti transfer. Nomor donasi: ' . $pembayaran->order_id . '. Bukti transfernya saya lampirkan di chat ini.') }}" target="_blank" rel="noopener noreferrer">Kirim lewat WhatsApp admin</a>
+                                    </p>
                                 </form>
                             @elseif ($pembayaran->transaction_status === 'settlement')
                                 <div class="alert alert--success alert--flush">
@@ -541,6 +544,29 @@
                 errorEl.hidden = false;
             };
 
+            // Sebagian HP "berhasil" membaca file tetapi isinya 0 byte, jadi panjang data
+            // ikut diperiksa dan dicoba sekali lagi lewat FileReader.
+            const readWithReader = (file) => new Promise((resolve, rejectRead) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => rejectRead(reader.error);
+                reader.readAsArrayBuffer(file);
+            });
+
+            const readFile = async (file) => {
+                if (file.arrayBuffer) {
+                    try {
+                        const data = await file.arrayBuffer();
+                        if (data.byteLength > 0) return data;
+                    } catch (error) {
+                        // Lanjut ke FileReader.
+                    }
+                }
+                const data = await readWithReader(file);
+                if (!data.byteLength) throw new Error('empty-file');
+                return data;
+            };
+
             input.addEventListener('change', async () => {
                 const current = ++selection;
                 const file = input.files?.[0];
@@ -549,11 +575,10 @@
                 textEl.textContent = file ? file.name : emptyText;
                 if (!file) return;
                 if (file.size > 10 * 1024 * 1024) return reject('Ukuran file maksimal 10MB.');
-                if (!file.arrayBuffer) return;
 
                 button.disabled = true;
                 try {
-                    const data = await file.arrayBuffer();
+                    const data = await readFile(file);
                     if (current !== selection) return;
                     try {
                         const transfer = new DataTransfer();
@@ -564,7 +589,7 @@
                     }
                 } catch (error) {
                     if (current !== selection) return;
-                    reject('File tidak dapat dibaca. Simpan dulu bukti transfer ke galeri HP (misalnya dengan screenshot), lalu pilih ulang.');
+                    reject('File kosong atau tidak dapat dibaca. Screenshot ulang bukti transfernya, lalu pilih dari Galeri. Kalau masih gagal, kirim lewat WhatsApp admin di bawah.');
                 }
                 button.disabled = false;
             });
