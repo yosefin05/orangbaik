@@ -1310,7 +1310,35 @@
 }
 
 
-/* Tombol share berita memakai gaya tombol share campaign. */
+/* Tombol share berita menggunakan aturan yang sama dengan detail campaign. */
+.btn-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--bg-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-icon-action:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+}
+
+.btn-icon-action:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
 .content-title-share-row {
     display: flex;
     align-items: center;
@@ -1327,33 +1355,7 @@
 }
 
 .content-title-share-row .btn-icon-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    background: var(--bg-soft);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.content-title-share-row .btn-icon-action:hover {
-    background: var(--primary-light);
-    color: var(--primary);
-    border-color: var(--primary-light);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-soft);
-}
-
-.content-title-share-row .btn-icon-action:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 3px;
 }
 
 @media (max-width: 480px) {
