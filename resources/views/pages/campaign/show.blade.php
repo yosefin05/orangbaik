@@ -58,10 +58,15 @@
     <main class="campaign-detail-page">
 
         @if (session('success'))
-            <div class="alert-success">{{ session('success') }}</div>
+            <div class="alert-success" role="status" aria-live="polite">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="alert-error">{{ session('error') }}</div>
+            <div class="alert-error" role="alert" aria-live="assertive">{{ session('error') }}</div>
+        @endif
+        @if ($errors->has('short_alias'))
+            <div class="alert-error" role="alert" aria-live="assertive">
+                {{ $errors->first('short_alias') }}
+            </div>
         @endif
 
         <div class="container detail-container">
