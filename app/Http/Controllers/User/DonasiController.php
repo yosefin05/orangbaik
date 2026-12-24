@@ -477,7 +477,15 @@ return response()->json(array_merge([
         $upload = $request->file('bukti_transfer');
         try {
             $this->manualTransferService->saveBuktiTransfer($pembayaran, $upload);
-            return back()->with('success', 'Bukti transfer berhasil diunggah. Tim OrangBaik akan memverifikasi dalam 1x24 jam.');
+            // Token hanya diteruskan untuk donasi tamu; donasi akun diverifikasi lewat login.
+            $guestToken = $donasi->user_id === null ? $request->input('token', $request->query('token')) : null;
+
+            return redirect()
+                ->route('donasi.bayar.konfirmasi', array_filter([
+                    'pembayaran' => $pembayaran->id,
+                    'token' => $pembayaran->isValidGuestToken($guestToken) ? $guestToken : null,
+                ]))
+                ->with('success', 'Bukti transfer berhasil diunggah. Tim OrangBaik akan memverifikasi dalam 1x24 jam.');
         } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
@@ -487,6 +495,44 @@ return response()->json(array_merge([
             ]);
             return back()->with('error', 'Gagal menyimpan bukti transfer. Silakan coba lagi. Jika masalah berlanjut, hubungi tim OrangBaik.');
         }
+    }
+
+    /**
+     * Halaman konfirmasi setelah bukti transfer terkirim (hanya baca).
+     * Aturan akses sama dengan halaman instruksi.
+     */
+    public function konfirmasiBukti(Request $request, Pembayaran $pembayaran)
+    {
+        $pembayaran->load(['donasi.campaign', 'paymentChannel.gateway']);
+        $donasi = $pembayaran->donasi;
+        abort_unless($donasi, 404);
+
+        $token = $request->query('token');
+        $isAdmin = (bool) auth()->user()?->isAdmin();
+        $allowed = $isAdmin || ($donasi->user_id !== null
+            ? auth()->check() && (int) auth()->id() === (int) $donasi->user_id
+            : $pembayaran->isValidGuestToken(is_string($token) ? $token : null));
+        abort_unless($allowed, 403);
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('private');
+        $proofPath = $pembayaran->bukti_transfer;
+
+        // Hanya berlaku selama transfer manual masih menunggu verifikasi. Selain itu,
+        // halaman instruksi yang menampilkan status sebenarnya.
+        if (!$pembayaran->isPending() || !$pembayaran->isManualTransfer() || !$proofPath || !$disk->exists($proofPath)) {
+            return redirect()->route('donasi.bayar.instruksi', array_filter([
+                'pembayaran' => $pembayaran->id,
+                'token' => $token,
+            ]));
+        }
+
+        // Waktu file disimpan = waktu pengiriman bukti (tanpa kolom database baru).
+        $uploadedAt = \Illuminate\Support\Carbon::createFromTimestamp($disk->lastModified($proofPath))
+            ->timezone('Asia/Jakarta');
+
+        return response()
+            ->view('pages.donasi-konfirmasi', compact('pembayaran', 'donasi', 'uploadedAt', 'token'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     /**
