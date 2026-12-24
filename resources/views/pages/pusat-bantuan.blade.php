@@ -178,7 +178,7 @@
                         program.</p>
                     <div class="tc-faq-help">
                         <p>Masih ada pertanyaan lain?</p>
-                        <a href="https://wa.me/6281385002300" class="tc-faq-help-link">
+                        <a href="https://wa.me/628998031318" class="tc-faq-help-link">
                             Hubungi tim kami <i class="bi bi-arrow-up-right"></i>
                         </a>
                     </div>
