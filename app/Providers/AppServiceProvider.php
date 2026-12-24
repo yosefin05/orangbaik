@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         // Didaftarkan di sini, bukan di bootstrap/app.php: file itu milik www di server
         // sehingga user deploy tidak bisa menimpanya.
         $this->app[\Illuminate\Contracts\Http\Kernel::class]->appendMiddlewareToGroup('web', TrackPublicTraffic::class);
+        $this->app[\Illuminate\Contracts\Http\Kernel::class]->appendMiddlewareToGroup('web', \App\Http\Middleware\LiveNavigation::class);
 
         View::composer('layouts.admin', AdminNotificationComposer::class);
 
