@@ -15,6 +15,8 @@
 
 <body>
 
+    <x-flash />
+
     @include('components.header')
     <main class="campaign-create-page">
         <section class="campaign-create-section">

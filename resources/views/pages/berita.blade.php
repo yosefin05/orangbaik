@@ -24,6 +24,8 @@
 
 <body>
 
+    <x-flash />
+
     @php
         $urlTambahBerita = null;
 

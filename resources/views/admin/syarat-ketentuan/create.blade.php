@@ -20,15 +20,6 @@
             </a>
         </div>
 
-        @if ($errors->any())
-            <div class="alert alert-error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         <form action="{{ route('admin.syarat-ketentuan.store') }}" method="POST">
             @csrf

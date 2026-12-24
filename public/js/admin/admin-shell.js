@@ -59,6 +59,7 @@
         var close = function () { t.classList.add('is-leaving'); window.setTimeout(function () { t.remove(); }, 200); };
         var btn = t.querySelector('[data-toast-close]');
         if (btn) btn.addEventListener('click', close);
+        if (t.hasAttribute('data-persist')) return;
         // Peringatan bertahan lebih lama; pause saat hover/fokus agar bisa dibaca.
         var ms = t.classList.contains('is-warning') ? 10000 : 6000, timer = window.setTimeout(close, ms);
         t.addEventListener('mouseenter', function () { window.clearTimeout(timer); });

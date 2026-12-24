@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="{{ asset('css/campaign-update.css') }}">
 </head>
 <body>
+
+    <x-flash />
     @include('components.header')
 
     <main class="campaign-update-page">

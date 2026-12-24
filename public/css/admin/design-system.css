@@ -312,6 +312,10 @@ body.admin-body .content-area .pagination-wrapper { display: flex; flex-wrap: wr
 .ds-toast.is-success { border-left-color: #16a34a; } .ds-toast.is-success > i { color: #16a34a; }
 .ds-toast.is-warning { border-left-color: var(--secondary); } .ds-toast.is-warning > i { color: #d97706; }
 .ds-toast.is-info > i { color: var(--primary); }
+.ds-toast.is-error { border-left-color: var(--danger); background: #fef2f2; } .ds-toast.is-error > i { color: var(--danger); }
+.ds-toasts { max-height: calc(100dvh - 90px); overflow-y: auto; }
+.ds-toast-body { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.ds-toast-body ul { margin: 4px 0 0; padding-left: 18px; }
 .ds-toast-close { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); width: 28px; height: 28px; border-radius: 8px; }
 .ds-toast-close:hover { background: var(--bg-soft); }
 .ds-toast.is-leaving { opacity: 0; transform: translateY(-6px); transition: .2s; }

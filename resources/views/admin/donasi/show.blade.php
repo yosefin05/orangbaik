@@ -37,15 +37,6 @@
         </header>
 
         {{-- ALERT --}}
-        @if (session('success'))
-            <div class="alert alert-success"><i class="bi bi-check-circle"></i> {{ session('success') }}</div>
-        @endif
-        @if (session('warning'))
-            <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ session('warning') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="alert alert-danger"><i class="bi bi-x-circle"></i> {{ session('error') }}</div>
-        @endif
 
         @if ($canVerify)
             <div class="alert alert-warning">

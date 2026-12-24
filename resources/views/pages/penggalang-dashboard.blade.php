@@ -14,6 +14,8 @@
 </head>
 <body class="pd-body">
 
+    <x-flash />
+
 @include('components.header')
 
 @php

@@ -4,3 +4,4 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="{{ asset('manifest.json') }}">
 <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/icon-192.png') }}">
+<script src="{{ asset('js/keep-position.js') }}?v={{ filemtime(public_path('js/keep-position.js')) }}" defer></script>

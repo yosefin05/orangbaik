@@ -282,36 +282,33 @@
                 {{-- ====================================================== --}}
                 {{-- FLASH MESSAGES (Success/Error) --}}
                 {{-- ====================================================== --}}
-                {{-- success/warning/info tampil sebagai toast (auto-dismiss); error tetap inline agar tidak terlewat --}}
+                {{-- Semua notifikasi tampil di kanan atas. Error bertahan sampai ditutup. --}}
                 <div class="ds-toasts" id="dsToasts" role="region" aria-label="Notifikasi" aria-live="polite">
-                    @foreach (['success' => 'bi-check-circle-fill', 'warning' => 'bi-exclamation-circle-fill', 'info' => 'bi-info-circle-fill'] as $type => $icon)
+                    @foreach (['success' => 'bi-check-circle-fill', 'warning' => 'bi-exclamation-circle-fill', 'info' => 'bi-info-circle-fill', 'error' => 'bi-x-circle-fill'] as $type => $icon)
                         @if (session($type))
-                            <div class="ds-toast is-{{ $type }}" data-toast role="{{ $type === 'warning' ? 'alert' : 'status' }}">
+                            <div class="ds-toast is-{{ $type }}" data-toast @if($type === 'error') data-persist @endif role="{{ in_array($type, ['error', 'warning']) ? 'alert' : 'status' }}">
                                 <i class="bi {{ $icon }}"></i>
                                 <p>{{ session($type) }}</p>
                                 <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
                             </div>
                         @endif
                     @endforeach
+
+                    @if ($errors->any())
+                        <div class="ds-toast is-error" data-toast data-persist role="alert">
+                            <i class="bi bi-x-circle-fill"></i>
+                            <div class="ds-toast-body">
+                                <strong>Periksa kembali isian berikut:</strong>
+                                <ul>
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                        </div>
+                    @endif
                 </div>
-
-                @if (session('error'))
-                    <div class="alert alert-danger" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
 
                 {{-- ====================================================== --}}
                 {{-- PAGE CONTENT --}}
@@ -346,6 +343,8 @@
     </dialog>
 
     @stack('scripts')
+
+    <script src="{{ asset('js/keep-position.js') }}?v={{ filemtime(public_path('js/keep-position.js')) }}" defer></script>
 
     <script src="{{ asset('js/admin/admin-shell.js') }}?v={{ filemtime(public_path('js/admin/admin-shell.js')) }}" defer></script>
 

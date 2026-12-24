@@ -55,6 +55,8 @@
 
 <body>
 
+    <x-flash :only="['warning', 'info']" />
+
     @php
         // Hanya untuk tampilan: icon kategori, statistik donasi (status SETTLEMENT), testimoni
         $iconKategori = fn($nama) => 'assets/' . match (strtolower($nama)) {

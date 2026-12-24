@@ -42,6 +42,8 @@
 
 <body>
 
+    <x-flash :only="['warning', 'info']" />
+
     @include('components.header')
 
     {{-- Header mobile: transparan di atas hero; setelah scroll jadi solid

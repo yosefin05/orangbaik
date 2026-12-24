@@ -12,6 +12,8 @@
 </head>
 
 <body>
+
+    <x-flash />
     @include('components.header')
 
     @php
