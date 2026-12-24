@@ -2458,15 +2458,19 @@ body.filter-open .floating-wa-container {
 .active-chip:focus-visible, .active-clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 @media (max-width: 768px) {
-    .donasi-filter-section > .container {
-        overflow-x: auto;
-        overflow-y: visible;
-        scrollbar-width: none;
+    /* Sisakan ruang untuk chip di samping tanpa membuat halaman melebar.
+       Panel filter tetap bebas tampil sebagai bottom sheet. */
+    .donasi-filter-section > .container:has(.active-filters) .donasi-filter-form {
+        flex: 0 0 58%;
     }
 
-    .donasi-filter-section > .container::-webkit-scrollbar { display: none; }
-    .donasi-filter-form { flex: 0 0 auto; }
-    .active-filters { flex: 0 0 260px; max-width: 65vw; }
+    .donasi-filter-section > .container:not(:has(.active-filters)) .donasi-filter-form {
+        flex: 1 1 100%;
+    }
+
+    .filter-bar { width: 100%; }
+    .filter-item { flex: 1 1 0; }
+    .active-filters { flex: 1 1 0; max-width: none; }
 }
 
 /* =========================================================
