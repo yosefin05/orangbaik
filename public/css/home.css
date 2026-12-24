@@ -2959,3 +2959,27 @@ body.filter-open .floating-wa-container {
         width: auto;
     }
 }
+
+/* Campaign Aktif (Home): kembali ke daftar satu kolom, bukan slider.
+   Kartu tetap horizontal: thumbnail di kiri, informasi di kanan. */
+.main #kategori-favorit .list-campaign {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-1) 0 var(--space-2);
+    overflow: visible;
+    scroll-snap-type: none;
+}
+
+.main #kategori-favorit .list-campaign > .campaign-card.is-list {
+    display: flex;
+    flex: initial;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    scroll-snap-align: none;
+}
