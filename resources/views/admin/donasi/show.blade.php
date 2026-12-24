@@ -249,13 +249,15 @@
                                 $proofExtension = strtolower(pathinfo($p->bukti_transfer, PATHINFO_EXTENSION));
                             @endphp
 
-                            @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp', 'avif'], true))
+                            @if (str_starts_with((string) ($proofMimeType ?? ''), 'image/')
+                                && !in_array(strtolower((string) $proofMimeType), ['image/heic', 'image/heif'], true))
                                 <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer"
                                    class="donasi-proof" aria-label="Buka bukti transfer ukuran asli">
                                     <img src="{{ $proofUrl }}" alt="Bukti Transfer" loading="eager" decoding="async">
                                 </a>
                                 <p class="donasi-proof-hint">Pratinjau menampilkan seluruh gambar tanpa memotongnya. Klik gambar untuk membuka file asli.</p>
-                            @elseif (in_array($proofExtension, ['heic', 'heif'], true))
+                            @elseif (in_array($proofExtension, ['heic', 'heif'], true)
+                                || in_array(strtolower((string) ($proofMimeType ?? '')), ['image/heic', 'image/heif'], true))
                                 <div class="donasi-proof-file">
                                     <i class="bi bi-file-earmark-image"></i>
                                     <div>
