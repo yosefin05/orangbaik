@@ -433,37 +433,49 @@ return response()->json(array_merge([
                     }
 
                     $realPath = $file->getRealPath();
-                    $data = $realPath !== false ? file_get_contents($realPath) : false;
-                    if (!is_string($data) || $data === '') {
+                    if ($realPath === false || !is_file($realPath) || filesize($realPath) <= 0) {
                         $fail('File bukti transfer kosong atau tidak dapat dibaca. Silakan pilih ulang file.');
                         return;
                     }
 
+                    // Periksa tipe konten sebenarnya, bukan hanya nama ekstensi.
+                    // Hindari pemeriksaan trailer byte yang terlalu kaku: beberapa aplikasi
+                    // bank/galeri menambahkan metadata setelah data JPEG/PDF yang tetap valid.
+                    $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($realPath) ?: '';
                     $valid = false;
-                    if ($extension === 'pdf') {
-                        $valid = str_starts_with($data, '%PDF-')
-                            && str_contains(substr($data, -2048), '%%EOF');
-                        if (!$valid) {
-                            $fail('File PDF tidak utuh atau rusak. Silakan unduh ulang bukti transfer dari aplikasi bank.');
+
+                    if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                        $imageInfo = @getimagesize($realPath);
+                        $expected = [
+                            'jpg' => ['image/jpeg', IMAGETYPE_JPEG],
+                            'jpeg' => ['image/jpeg', IMAGETYPE_JPEG],
+                            'png' => ['image/png', IMAGETYPE_PNG],
+                            'webp' => ['image/webp', IMAGETYPE_WEBP],
+                        ][$extension];
+
+                        $valid = is_array($imageInfo)
+                            && ($imageInfo['mime'] ?? null) === $expected[0]
+                            && ($imageInfo[2] ?? null) === $expected[1]
+                            && in_array($mime, [$expected[0], 'application/octet-stream'], true);
+                    } elseif (in_array($extension, ['heic', 'heif', 'avif'], true)) {
+                        $data = file_get_contents($realPath);
+                        $valid = is_string($data)
+                            && self::hasSupportedIsoBmffSignature($data, $extension)
+                            && in_array($mime, [
+                                'image/heic', 'image/heif', 'image/avif',
+                                'application/octet-stream', 'application/mp4',
+                            ], true);
+                    } elseif ($extension === 'pdf') {
+                        $handle = fopen($realPath, 'rb');
+                        $header = $handle !== false ? fread($handle, 5) : false;
+                        if (is_resource($handle)) {
+                            fclose($handle);
                         }
-                        return;
+                        $valid = $header === '%PDF-' && in_array($mime, ['application/pdf', 'application/octet-stream'], true);
                     }
 
-                    $valid = match ($extension) {
-                        'jpg', 'jpeg' => str_starts_with($data, "\xFF\xD8\xFF")
-                            && str_contains(substr($data, -2048), "\xFF\xD9"),
-                        'png' => str_starts_with($data, "\x89PNG\r\n\x1A\n")
-                            && str_contains($data, "IEND\xAE\x42\x60\x82"),
-                        'webp' => str_starts_with($data, 'RIFF')
-                            && substr($data, 8, 4) === 'WEBP'
-                            && strlen($data) >= 16
-                            && unpack('Vsize', substr($data, 4, 4))['size'] === strlen($data) - 8,
-                        'heic', 'heif', 'avif' => self::hasSupportedIsoBmffSignature($data, $extension),
-                        default => false,
-                    };
-
                     if (!$valid) {
-                        $fail('File gambar tidak utuh atau rusak, atau isi file tidak sesuai dengan formatnya. Silakan ekspor ulang bukti transfer dari aplikasi bank.');
+                        $fail('Format file tidak sesuai atau file tidak dapat dibaca. Gunakan JPG, PNG, WEBP, HEIC, HEIF, AVIF, atau PDF yang valid.');
                     }
                 },
             ],
