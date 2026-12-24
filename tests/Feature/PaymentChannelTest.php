@@ -1672,15 +1672,45 @@ class PaymentChannelTest extends TestCase
             ->where('channel_code', 'BSI - NM')
             ->firstOrFail();
 
+        // Buat konten gambar yang benar-benar sesuai ekstensi. Fake image Laravel
+        // tidak menjamin encoding mengikuti ekstensi nama file.
+        $makeImageUpload = static function (string $extension): UploadedFile {
+            $image = imagecreatetruecolor(20, 20);
+            ob_start();
+
+            if ($extension === 'jpg') {
+                imagejpeg($image);
+            } elseif ($extension === 'png') {
+                imagepng($image);
+            } elseif ($extension === 'webp' && function_exists('imagewebp')) {
+                imagewebp($image);
+            } else {
+                imagedestroy($image);
+                ob_end_clean();
+                throw new RuntimeException('Image encoder is unavailable for ' . $extension);
+            }
+
+            $contents = ob_get_clean();
+            imagedestroy($image);
+
+            return UploadedFile::fake()->createWithContent('receipt.' . $extension, $contents);
+        };
+
         $uploads = [
-            UploadedFile::fake()->image('receipt.jpg'),
-            UploadedFile::fake()->image('receipt.png'),
-            UploadedFile::fake()->createWithContent('receipt.webp', 'RIFF' . pack('V', 12) . 'WEBPVP8 ' . '0000'),
+            $makeImageUpload('jpg'),
+            $makeImageUpload('png'),
+        ];
+
+        if (function_exists('imagewebp')) {
+            $uploads[] = $makeImageUpload('webp');
+        }
+
+        $uploads = array_merge($uploads, [
             UploadedFile::fake()->createWithContent('receipt.heic', pack('N', 24) . 'ftypheic' . pack('N', 0) . 'mif1'),
             UploadedFile::fake()->createWithContent('receipt.heif', pack('N', 24) . 'ftypmif1' . pack('N', 0) . 'heic'),
             UploadedFile::fake()->createWithContent('receipt.avif', pack('N', 24) . 'ftypavif' . pack('N', 0) . 'mif1'),
             UploadedFile::fake()->createWithContent('receipt.pdf', "%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF"),
-        ];
+        ]);
 
         foreach ($uploads as $upload) {
             $donasi = $this->createDonasi();
