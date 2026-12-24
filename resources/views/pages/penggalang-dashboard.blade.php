@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard-shell.css') }}?v={{ filemtime(public_path('css/dashboard-shell.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/penggalang-dashboard.css') }}?v={{ filemtime(public_path('css/penggalang-dashboard.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-history-topbar.css') }}?v=1">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="pd-body">
@@ -17,6 +18,8 @@
     <x-flash />
 
 @include('components.header')
+
+@include('components.mobile-history-topbar', ['title' => 'Dashboard Penggalang Dana', 'fallback' => route('profile.user')])
 
 @php
     $rupiah = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
