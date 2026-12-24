@@ -163,7 +163,7 @@ class Campaign_Fundraiser extends Model
 
     public function donorCountSettlement(): int
     {
-        return Campaign::countUniqueSettlementDonors(
+        return Campaign::countSettlementDonationActions(
             $this->donasis()->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'))->get()
         );
     }
