@@ -13,9 +13,8 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pusat-bantuan.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/mobile-detail-topbar.css') }}">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('css/mobile-history-topbar.css') }}?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 </head>
 
@@ -23,7 +22,7 @@
 
     @include('components.header')
 
-    @include('components.mobile-detail-topbar', ['title' => 'Pusat Bantuan', 'fallback' => route('home')])
+    @include('components.mobile-history-topbar', ['title' => 'Pusat Bantuan', 'fallback' => route('home')])
 
     @php
         $contacts = [
