@@ -65,7 +65,7 @@ class HomeController extends Controller
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
                 $query->whereNull('tanggal_berakhir')
-                    ->orWhere('tanggal_berakhir', '>=', $now);
+                    ->orWhereDate('tanggal_berakhir', '>=', $now->toDateString());
             })
             ->where(function ($query) {
                 $query->where('campaign_type', 'regular')
