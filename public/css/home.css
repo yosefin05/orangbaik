@@ -2427,7 +2427,7 @@ body.filter-open .floating-wa-container {
     }
 
     .main .donasi-campaign-section .campaign-grid > .campaign-card {
-        flex: 0 0 calc((100% - (3 * var(--space-4))) / 4);
+        flex: 0 0 calc((100% - (2 * var(--space-4))) / 3);
         min-width: 0;
         scroll-snap-align: start;
     }
@@ -2711,7 +2711,6 @@ body.filter-open .floating-wa-container {
 
 /* HOME: horizontal rails for every campaign collection, not only sustainable. */
 @media (min-width: 601px) {
-    .main .section-new .new-grid,
     .main #kategori-favorit .list-campaign {
         display: flex;
         flex-wrap: nowrap;
@@ -2729,15 +2728,8 @@ body.filter-open .floating-wa-container {
         -webkit-overflow-scrolling: touch;
     }
 
-    .main .section-new .new-grid::-webkit-scrollbar,
     .main #kategori-favorit .list-campaign::-webkit-scrollbar {
         display: none;
-    }
-
-    .main .section-new .new-grid > .new-item {
-        flex: 0 0 calc((100% - var(--space-4)) / 2);
-        min-width: 0;
-        scroll-snap-align: start;
     }
 
     .main #kategori-favorit .list-campaign > .campaign-card.is-list {
@@ -2749,10 +2741,6 @@ body.filter-open .floating-wa-container {
 }
 
 @media (min-width: 1024px) {
-    .main .section-new .new-grid > .new-item {
-        flex-basis: calc((100% - (3 * var(--space-4))) / 4);
-    }
-
     .main #kategori-favorit .list-campaign > .campaign-card.is-list {
         flex-basis: min(560px, 48%);
     }
@@ -2858,7 +2846,7 @@ body.filter-open .floating-wa-container {
     }
 }
 
-/* Laptop kecil: pertahankan empat kartu per tampilan seperti rail desktop. */
+/* Laptop: tampilkan tiga kartu agar masih ada ruang untuk menggeser rail. */
 @media (min-width: 901px) {
     .main .donasi-campaign-section .campaign-grid {
         gap: var(--space-4);
