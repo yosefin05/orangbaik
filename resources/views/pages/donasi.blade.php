@@ -354,7 +354,7 @@
                                 “{{ \Illuminate\Support\Str::limit($kataKunci, 30) }}” <i class="bi bi-x-lg" aria-hidden="true"></i>
                             </a>
                         @endif
-                        <a class="active-clear" href="{{ route('donasi') }}">Hapus semua</a>
+                        <a class="active-clear" href="{{ route('donasi') }}">Hapus Filter</a>
                     </div>
                 @endif
 
