@@ -57,17 +57,34 @@
 
     <main class="campaign-detail-page">
 
-        @if (session('success'))
-            <div class="alert-success" role="status" aria-live="polite">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="alert-error" role="alert" aria-live="assertive">{{ session('error') }}</div>
-        @endif
-        @if ($errors->has('short_alias'))
-            <div class="alert-error" role="alert" aria-live="assertive">
-                {{ $errors->first('short_alias') }}
-            </div>
-        @endif
+        <div class="ds-toasts" id="dsToasts" role="region" aria-label="Notifikasi" aria-live="polite">
+            @if (session('success'))
+                <div class="ds-toast is-success" data-toast role="status">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <p>{{ session('success') }}</p>
+                    <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="ds-toast is-error" data-toast data-persist role="alert">
+                    <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                    <p>{{ session('error') }}</p>
+                    <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+            @if ($errors->has('short_alias'))
+                <div class="ds-toast is-error" data-toast data-persist role="alert">
+                    <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                    <div class="ds-toast-body">
+                        <strong>Periksa kembali isian berikut:</strong>
+                        <ul>
+                            <li>{{ $errors->first('short_alias') }}</li>
+                        </ul>
+                    </div>
+                    <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+        </div>
 
         <div class="container detail-container">
             <div class="detail-layout">
