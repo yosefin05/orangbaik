@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pusat-bantuan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-detail-topbar.css') }}">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -22,21 +23,23 @@
 
     @include('components.header')
 
+    @include('components.mobile-detail-topbar', ['title' => 'Pusat Bantuan', 'fallback' => route('home')])
+
     @php
         $contacts = [
             [
                 'title' => 'Hubungi Hotline orangbaik.id',
                 'desc' => 'Respons cepat untuk pertanyaan, saran, atau kendalamu.',
-                'url' => 'https://wa.me/6281385002300',
+                'url' => 'https://wa.me/628998031318',
                 'icon' => 'bi bi-whatsapp',
-                'label' => '+62 813-8500-2300',
+                'label' => '0899-8031-318',
             ],
             [
                 'title' => 'Hubungi kami via email',
                 'desc' => 'Cocok untuk pertanyaan yang butuh penjelasan lebih detail.',
-                'url' => 'mailto:info@dompetalquran.or.id',
+                'url' => 'mailto:orangbaikofficialdotid@gmail.com',
                 'icon' => 'bi bi-envelope-fill',
-                'label' => 'info@dompetalquran.or.id',
+                'label' => 'orangbaikofficialdotid@gmail.com',
             ],
         ];
     @endphp
