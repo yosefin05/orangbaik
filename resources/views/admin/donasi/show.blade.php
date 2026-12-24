@@ -414,8 +414,8 @@
             </dialog>
         @endif
 
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
+        <script data-live-script>
+            (function () {
                 document.querySelectorAll('[data-dialog-open]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var dlg = document.getElementById(btn.dataset.dialogOpen);
@@ -449,6 +449,6 @@
                 @if ($errors->has('expiration_reason'))
                     document.getElementById('dialogExpire')?.showModal();
                 @endif
-            });
+            })();
         </script>
 @endsection

@@ -382,7 +382,7 @@
     </section>
 
     @push('scripts')
-        <script>
+        <script data-live-script>
             (function () {
                 var tabs = document.querySelectorAll('[data-dx-tab]');
                 tabs.forEach(function (t) {

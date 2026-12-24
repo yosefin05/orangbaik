@@ -45,7 +45,7 @@
     {{-- HEADER UTAMA --}}
     @include('components.header')
 
-    <main class="berita-page page-wrapper">
+    <main class="berita-page page-wrapper" data-live>
 
         <section class="berita-section">
             <div class="container">

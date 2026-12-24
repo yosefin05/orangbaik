@@ -5,6 +5,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\Penggalang_Dana;
 use App\Models\Penggalang_Dana_Dokumen;
+use App\Support\FilterInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,13 +16,13 @@ class PenggalangDanaController extends Controller
         $query = Penggalang_Dana::with('user');
 
         // Filter kategori (organisasi, yayasan_lembaga, komunitas, individu)
-        if ($request->filled('jenis_penggalang')) {
-            $query->where('jenis_penggalang', $request->jenis_penggalang);
+        if ($values = FilterInput::values($request, 'jenis_penggalang')) {
+            $query->whereIn('jenis_penggalang', $values);
         }
 
         // Filter status verifikasi (pending, approved, rejected)
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($values = FilterInput::values($request, 'status')) {
+            $query->whereIn('status', $values);
         }
 
         // Pencarian nama, email, nomor

@@ -54,30 +54,63 @@
     init();
 
 
-    // ---------------------------------------------------------------- toast
-    document.querySelectorAll('[data-toast]').forEach(function (t) {
-        var close = function () { t.classList.add('is-leaving'); window.setTimeout(function () { t.remove(); }, 200); };
-        var btn = t.querySelector('[data-toast-close]');
-        if (btn) btn.addEventListener('click', close);
-        if (t.hasAttribute('data-persist')) return;
-        // Peringatan bertahan lebih lama; pause saat hover/fokus agar bisa dibaca.
-        var ms = t.classList.contains('is-warning') ? 10000 : 6000, timer = window.setTimeout(close, ms);
-        t.addEventListener('mouseenter', function () { window.clearTimeout(timer); });
-        t.addEventListener('focusin', function () { window.clearTimeout(timer); });
-    });
+    // ---------------------------------------------------------------- per konten (diulang setelah live.js mengganti isi halaman)
+    function initContent() {
+        // ---------------------------------------------------------------- toast
+        document.querySelectorAll('[data-toast]').forEach(function (t) {
+            var close = function () { t.classList.add('is-leaving'); window.setTimeout(function () { t.remove(); }, 200); };
+            var btn = t.querySelector('[data-toast-close]');
+            if (btn) btn.addEventListener('click', close);
+            if (t.hasAttribute('data-persist')) return;
+            // Peringatan bertahan lebih lama; pause saat hover/fokus agar bisa dibaca.
+            var ms = t.classList.contains('is-warning') ? 10000 : 6000, timer = window.setTimeout(close, ms);
+            t.addEventListener('mouseenter', function () { window.clearTimeout(timer); });
+            t.addEventListener('focusin', function () { window.clearTimeout(timer); });
+        });
+
+        // Handler inline `return confirm('...')` dikonversi ke data-confirm; bila gagal diparse, dibiarkan apa adanya.
+        if (document.getElementById('dsConfirm') && typeof HTMLDialogElement === 'function') {
+            document.querySelectorAll('[onsubmit*="confirm("], [onclick*="confirm("]').forEach(function (el) {
+                ['onsubmit', 'onclick'].forEach(function (attr) {
+                    var v = el.getAttribute(attr); var m = v && RE.exec(v);
+                    if (m) { el.dataset.confirm = unescapeJs(m[2]); el.removeAttribute(attr); }
+                });
+            });
+        }
+
+        // Tandai tabel dengan kolom "Aksi" agar tombolnya tetap terlihat saat tabel digeser.
+        document.querySelectorAll('.data-table').forEach(function (table) {
+            var last = table.querySelector('thead th:last-child');
+            if (last && /^(Aksi|Kelola Status)$/.test(last.textContent.trim())) table.classList.add('has-actions');
+        });
+
+        // Tombol "Kembali" dipindah ke kiri atas konten agar mudah ditemukan. Elemen dan href-nya tetap sama.
+        var content = document.querySelector('.content-area');
+        if (content) {
+            var backs = Array.prototype.filter.call(content.querySelectorAll('a'), function (a) { return /^Kembali\b/.test(a.textContent.trim()); });
+            if (backs.length) {
+                var bar = document.createElement('div');
+                bar.className = 'ds-backbar';
+                backs.forEach(function (a) {
+                    if (!a.querySelector('i')) a.insertAdjacentHTML('afterbegin', '<i class="bi bi-arrow-left" aria-hidden="true"></i>');
+                    a.className = 'ds-back';
+                    a.removeAttribute('style');
+                    bar.appendChild(a);
+                });
+                content.insertBefore(bar, content.firstChild);
+            }
+        }
+    }
+
+    var RE = /^\s*return\s+confirm\((['"])((?:\\.|(?!\1).)*)\1\)\s*;?\s*$/;
+    function unescapeJs(s) { return s.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, ' '); }
+    initContent();
+    document.addEventListener('ob:swap', initContent);
 
     // ---------------------------------------------------------------- konfirmasi (menggantikan confirm() bawaan browser)
     // Handler inline `return confirm('...')` yang sudah ada dikonversi ke data-confirm; bila gagal diparse, dibiarkan apa adanya.
     var dialog = document.getElementById('dsConfirm');
-    var RE = /^\s*return\s+confirm\((['"])((?:\\.|(?!\1).)*)\1\)\s*;?\s*$/;
-    function unescapeJs(s) { return s.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, ' '); }
     if (dialog && typeof dialog.showModal === 'function') {
-        document.querySelectorAll('[onsubmit*="confirm("], [onclick*="confirm("]').forEach(function (el) {
-            ['onsubmit', 'onclick'].forEach(function (attr) {
-                var v = el.getAttribute(attr); var m = v && RE.exec(v);
-                if (m) { el.dataset.confirm = unescapeJs(m[2]); el.removeAttribute(attr); }
-            });
-        });
         var pending = null;
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('button[data-confirm], a[data-confirm], input[data-confirm]');
@@ -121,29 +154,6 @@
         if (e.key === 'Escape') document.querySelectorAll('.modal.is-open').forEach(function (m) { setModal(m, false); });
     });
 
-    // Tandai tabel dengan kolom "Aksi" agar tombolnya tetap terlihat saat tabel digeser.
-    document.querySelectorAll('.data-table').forEach(function (table) {
-        var last = table.querySelector('thead th:last-child');
-        if (last && /^(Aksi|Kelola Status)$/.test(last.textContent.trim())) table.classList.add('has-actions');
-    });
-
-    // Tombol "Kembali" dipindah ke kiri atas konten agar mudah ditemukan. Elemen dan href-nya tetap sama.
-    var content = document.querySelector('.content-area');
-    if (content) {
-        var backs = Array.prototype.filter.call(content.querySelectorAll('a'), function (a) { return /^Kembali\b/.test(a.textContent.trim()); });
-        if (backs.length) {
-            var bar = document.createElement('div');
-            bar.className = 'ds-backbar';
-            backs.forEach(function (a) {
-                if (!a.querySelector('i')) a.insertAdjacentHTML('afterbegin', '<i class="bi bi-arrow-left" aria-hidden="true"></i>');
-                a.className = 'ds-back';
-                a.removeAttribute('style');
-                bar.appendChild(a);
-            });
-            content.insertBefore(bar, content.firstChild);
-        }
-    }
-
     // Dropdown profil: tetap hover (CSS), tambah klik/keyboard untuk sentuh & aksesibilitas.
     var user = document.querySelector('.topbar-user');
     var userBtn = document.querySelector('.topbar-user-button');
@@ -164,7 +174,8 @@
     document.addEventListener('submit', function (e) {
         if (e.defaultPrevented) return;
         var form = e.target;
-        if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined) return;
+        // Form dialog (Batal/Lanjutkan) dipakai berulang tanpa reload, jangan dikunci.
+        if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined || form.method === 'dialog') return;
         if (form.dataset.submitting === '1') { e.preventDefault(); return; }
         form.dataset.submitting = '1';
         var btn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');

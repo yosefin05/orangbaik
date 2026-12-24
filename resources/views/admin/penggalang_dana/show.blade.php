@@ -375,10 +375,10 @@
             </form>
         </div>
     </div>
-    <script>
-        const modal = document.getElementById("rejectModal");
-        const lainnya = document.getElementById("lainnya");
-        const lainnyaText = document.getElementById("lainnyaText");
+    <script data-live-script>
+        var modal = document.getElementById("rejectModal");
+        var lainnya = document.getElementById("lainnya");
+        var lainnyaText = document.getElementById("lainnyaText");
 
         function openRejectModal() {
             modal.classList.add("show");

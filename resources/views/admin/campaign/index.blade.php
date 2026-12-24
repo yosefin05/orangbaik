@@ -66,37 +66,12 @@
         </div>
     </div>
 
-    <form action="{{ route('admin.campaign.index') }}" method="GET" class="campaign-filter">
-        <div>
-            <label for="campaign-search">Cari campaign / penggalang</label>
-            <input id="campaign-search" type="search" name="search" value="{{ request('search') }}" placeholder="Masukkan judul atau nama penggalang">
-        </div>
-        <div>
-            <label for="campaign-status">Status campaign</label>
-            <select id="campaign-status" name="status">
-                <option value="">Semua status</option>
-                <option value="active" @selected(request('status') === 'active')>Aktif</option>
-                <option value="pending" @selected(request('status') === 'pending')>Menunggu Persetujuan Admin</option>
-                <option value="expired" @selected(request('status') === 'expired')>Kedaluwarsa</option>
-                <option value="rejected" @selected(request('status') === 'rejected')>Ditolak</option>
-                <option value="upcoming" @selected(request('status') === 'upcoming')>Akan Datang</option>
-                <option value="inactive" @selected(request('status') === 'inactive')>Tidak Aktif</option>
-            </select>
-        </div>
-        <div>
-            <label for="campaign-type">Tipe campaign</label>
-            <select id="campaign-type" name="type">
-                <option value="">Semua tipe</option>
-                <option value="regular" @selected(request('type') === 'regular')>Regular</option>
-                <option value="emergency" @selected(request('type') === 'emergency')>Darurat</option>
-                <option value="sustainable" @selected(request('type') === 'sustainable')>Berkelanjutan</option>
-            </select>
-        </div>
-        <div style="display:flex;gap:8px">
-            <button type="submit" class="btn-primary"><i class="bi bi-search"></i> Filter</button>
-            <a href="{{ route('admin.campaign.index') }}" class="action-link link-blue" style="align-self:center">Reset</a>
-        </div>
-    </form>
+    <x-admin.filter :action="route('admin.campaign.index')" search-label="Cari Campaign / Penggalang" search-placeholder="Judul atau nama penggalang">
+        <x-admin.filter-check name="status" label="Status Campaign" all="Semua status"
+            :options="['active' => 'Aktif', 'pending' => 'Menunggu Persetujuan Admin', 'expired' => 'Kedaluwarsa', 'rejected' => 'Ditolak', 'upcoming' => 'Akan Datang', 'inactive' => 'Tidak Aktif']" />
+        <x-admin.filter-check name="type" label="Tipe Campaign" all="Semua tipe"
+            :options="['regular' => 'Regular', 'emergency' => 'Darurat', 'sustainable' => 'Berkelanjutan']" />
+    </x-admin.filter>
 
     <div class="table-wrapper">
         <table class="data-table campaign-admin-table">

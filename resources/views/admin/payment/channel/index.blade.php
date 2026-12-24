@@ -133,8 +133,8 @@
 @endpush
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
+<script data-live-script>
+(() => {
     const form = document.getElementById('manualAccountForm');
     const deleted = document.getElementById('deletedIdsContainer');
     form?.querySelectorAll('[data-remove]').forEach((button) => {
@@ -151,6 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card?.remove();
         });
     });
-});
+})();
 </script>
 @endpush

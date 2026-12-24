@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Models\User;
 use App\Models\PaymentChannel;
 use App\Services\ManualTransferService;
+use App\Support\FilterInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -328,32 +329,27 @@ class DonasiController extends Controller
      */
     private function applyDonationFilters($query, Request $request): void
     {
-        // Parameter berbentuk array (mis. search[]=x) diabaikan agar tidak memicu HTTP 500.
-        foreach (['campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to', 'search'] as $key) {
+        // search dan tanggal hanya satu nilai; bentuk array diabaikan agar tidak memicu HTTP 500.
+        foreach (['date_from', 'date_to', 'search'] as $key) {
             if (is_array($request->query($key))) {
                 $request->query->remove($key);
             }
         }
 
-        if ($request->filled('campaign_id')) {
-            $query->where('campaign_id', $request->input('campaign_id'));
+        if ($campaignIds = FilterInput::values($request, 'campaign_id')) {
+            $query->whereIn('campaign_id', $campaignIds);
         }
 
-        if ($request->filled('status')) {
-            $statusFilter = $request->input('status');
-            $query->whereHas('pembayaran', function ($q) use ($statusFilter) {
-                if (in_array($statusFilter, ['expired', 'expire'], true)) {
-                    $q->whereIn('transaction_status', ['expired', 'expire']);
-                } else {
-                    $q->where('transaction_status', $statusFilter);
-                }
-            });
+        // Nilai status yang tidak dikenal diabaikan.
+        if ($statuses = array_intersect(FilterInput::values($request, 'status'), ['pending', 'settlement', 'failed', 'expired', 'expire'])) {
+            if (array_intersect($statuses, ['expired', 'expire'])) {
+                array_push($statuses, 'expired', 'expire');
+            }
+            $query->whereHas('pembayaran', fn ($q) => $q->whereIn('transaction_status', array_unique($statuses)));
         }
 
-        if ($request->filled('payment_channel_id')) {
-            $query->whereHas('pembayaran', function ($q) use ($request) {
-                $q->where('payment_channel_id', $request->input('payment_channel_id'));
-            });
+        if ($channelIds = FilterInput::values($request, 'payment_channel_id')) {
+            $query->whereHas('pembayaran', fn ($q) => $q->whereIn('payment_channel_id', $channelIds));
         }
 
         if ($request->filled('date_from')) {

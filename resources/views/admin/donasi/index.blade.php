@@ -96,69 +96,22 @@
         </div>
 
         {{-- Filter Bar --}}
-        <form action="{{ route('admin.donasi.index') }}" method="GET" class="filter-bar">
-            <div class="filter-field">
-                <label>Cari Donatur</label>
-                <input type="text" name="search" placeholder="Nama / Email / No HP" value="{{ request('search') }}">
-            </div>
-
-            <div class="filter-field">
-                <label>Campaign</label>
-                <select name="campaign_id">
-                    <option value="">Semua Campaign</option>
-                    @foreach($campaigns as $campaign)
-                        <option value="{{ $campaign->id }}" {{ request('campaign_id') == $campaign->id ? 'selected' : '' }}>
-                            {{ Str::limit($campaign->judul, 40) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label>Status</label>
-                <select name="status">
-                    <option value="">Semua Status</option>
-                    @foreach($statuses as $status)
-                        <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                            {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa', default => ucfirst($status) } }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label>Payment Channel</label>
-                <select name="payment_channel_id">
-                    <option value="">Semua Payment Channel</option>
-                    @foreach($paymentChannels as $paymentChannel)
-                        <option value="{{ $paymentChannel->id }}" {{ request('payment_channel_id') == $paymentChannel->id ? 'selected' : '' }}>
-                            {{ $paymentChannel->name }}{{ $paymentChannel->gateway ? ' · ' . $paymentChannel->gateway->name : '' }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label>Dari Tanggal</label>
-                <input type="date" name="date_from" value="{{ request('date_from') }}">
-            </div>
-
-            <div class="filter-field">
-                <label>Sampai Tanggal</label>
-                <input type="date" name="date_to" value="{{ request('date_to') }}">
-            </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="btn-primary">
-                    <i class="bi bi-search"></i>
-                    <span>Filter</span>
-                </button>
-                <a href="{{ route('admin.donasi.index') }}" class="action-link link-blue">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Reset
-                </a>
-            </div>
-        </form>
+        <x-admin.filter :action="route('admin.donasi.index')" search-label="Cari Donatur" search-placeholder="Nama / Email / No HP">
+            <x-admin.filter-check name="campaign_id" label="Campaign" all="Semua campaign" searchable
+                :options="$campaigns->mapWithKeys(fn ($c) => [$c->id => Str::limit($c->judul, 60)])->all()" />
+            <x-admin.filter-check name="status" label="Status" all="Semua status"
+                :options="['pending' => 'Menunggu Pembayaran', 'settlement' => 'Berhasil', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa']" />
+            <x-admin.filter-check name="payment_channel_id" label="Payment Channel" all="Semua channel" searchable
+                :options="$paymentChannels->mapWithKeys(fn ($p) => [$p->id => $p->name . ($p->gateway ? ' · ' . $p->gateway->name : '')])->all()" />
+            <label class="ob-filter-field">
+                <span class="ob-filter-label">Dari Tanggal</span>
+                <input type="date" name="date_from" value="{{ is_string(request('date_from')) ? request('date_from') : '' }}">
+            </label>
+            <label class="ob-filter-field">
+                <span class="ob-filter-label">Sampai Tanggal</span>
+                <input type="date" name="date_to" value="{{ is_string(request('date_to')) ? request('date_to') : '' }}">
+            </label>
+        </x-admin.filter>
 
         <div class="table-wrapper">
 

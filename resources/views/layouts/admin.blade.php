@@ -277,7 +277,7 @@
             {{-- ======================================================== --}}
             {{-- CONTENT AREA --}}
             {{-- ======================================================== --}}
-            <main class="content-area">
+            <main class="content-area" data-live>
 
                 {{-- ====================================================== --}}
                 {{-- FLASH MESSAGES (Success/Error) --}}
@@ -343,6 +343,8 @@
     </dialog>
 
     @stack('scripts')
+
+    <script src="{{ asset('js/live.js') }}?v={{ filemtime(public_path('js/live.js')) }}" defer></script>
 
     <script src="{{ asset('js/keep-position.js') }}?v={{ filemtime(public_path('js/keep-position.js')) }}" defer></script>
 

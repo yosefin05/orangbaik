@@ -75,7 +75,7 @@
             : null,
     ])
 
-    <main class="main donasi-page">
+    <main class="main donasi-page" data-live>
 
         {{-- ==========================================
             1. FILTER DONASI
@@ -725,7 +725,7 @@
     @include('components.footer')
 
     <script src="{{ asset('js/header.js') }}"></script>
-    <script src="{{ asset('js/donasi.js') }}"></script>
+    <script src="{{ asset('js/donasi.js') }}?v={{ filemtime(public_path('js/donasi.js')) }}"></script>
 
 </body>
 </html>
