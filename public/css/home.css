@@ -2395,19 +2395,78 @@ body.filter-open .floating-wa-container {
     }
 }
 
-/* Filter aktif (halaman donasi): satu baris ringkas di bawah tombol filter */
-.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
-.active-filters-label { color: var(--muted); font-size: var(--fs-xxs); }
-.active-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 30px; max-width: 100%; padding: 2px var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--bg); color: var(--primary); font-size: var(--fs-xxs); font-weight: var(--fw-semibold); text-decoration: none; overflow-wrap: anywhere; }
+/* Filter aktif berada sejajar dengan tombol filter, bukan di baris bawah. */
+.donasi-filter-section > .container {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.donasi-filter-form {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.active-filters {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.active-filters::-webkit-scrollbar { display: none; }
+.active-filters-label { flex: 0 0 auto; color: var(--muted); font-size: var(--fs-xxs); }
+.active-chip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 30px;
+    max-width: 220px;
+    padding: 2px var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--bg);
+    color: var(--primary);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+}
 .active-chip i { color: var(--muted); font-size: 10px; }
 .active-chip:hover { border-color: var(--primary); }
-.active-clear { margin-left: var(--space-1); color: var(--danger); font-size: var(--fs-xxs); font-weight: var(--fw-semibold); text-decoration: underline; text-underline-offset: 3px; }
+.active-clear {
+    position: sticky;
+    right: 0;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 5px var(--space-2);
+    background: var(--bg-soft);
+    color: var(--danger);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.active-clear:hover { text-decoration: underline; text-underline-offset: 3px; }
 .active-chip:focus-visible, .active-clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-/* HP: chip digeser dalam satu baris agar tidak menumpuk */
-@media (max-width: 600px) {
-    .active-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .active-filters > * { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 768px) {
+    .donasi-filter-section > .container {
+        overflow-x: auto;
+        overflow-y: visible;
+        scrollbar-width: none;
+    }
+
+    .donasi-filter-section > .container::-webkit-scrollbar { display: none; }
+    .donasi-filter-form { flex: 0 0 auto; }
+    .active-filters { flex: 0 0 260px; max-width: 65vw; }
 }
 
 /* =========================================================
