@@ -13,11 +13,14 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/syarat-ketentuan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-detail-topbar.css') }}">
 </head>
 
 <body>
 
     @include('components.header')
+
+    @include('components.mobile-detail-topbar', ['title' => 'Syarat & Ketentuan', 'fallback' => route('home')])
 
     <main class="tc-page">
 
@@ -98,7 +101,7 @@
 
                     <div class="tc-faq-help">
                         <p>Masih ada pertanyaan lain?</p>
-                        <a href="https://wa.me/6281385002300" class="tc-faq-help-link">
+                        <a href="https://wa.me/628998031318" class="tc-faq-help-link">
                             Hubungi tim kami <i class="bi bi-arrow-up-right"></i>
                         </a>
                     </div>
