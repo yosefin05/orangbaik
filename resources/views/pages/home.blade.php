@@ -296,7 +296,7 @@
         </section>
 
         {{-- CAMPAIGN LAINNYA --}}
-        <section class="section section-band section-tone tone-primary donasi-campaign-section is-campaign-static">
+        <section class="section section-band section-tone tone-primary donasi-campaign-section is-campaign-slider">
             <div class="container">
                 <h2 class="section-title">Campaign Lainnya</h2>
 
