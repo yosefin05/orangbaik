@@ -2527,12 +2527,8 @@ body.filter-open .floating-wa-container {
     }
 }
 
-/* Pengguna mouse tidak bisa menggeser dengan jari: tampilkan scrollbar tipis. */
-@media (hover: hover) and (pointer: fine) {
-    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
-        scrollbar-width: thin;
-    }
-}
+/* Scrollbar disembunyikan di semua perangkat; area tetap bisa digeser
+   dengan swipe, trackpad, atau scroll horizontal. */
 
 /* "Yuk, Lihat yang Baru": dua kartu statis di HP, bukan slider. */
 @media (max-width: 600px) {
