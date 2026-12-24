@@ -284,11 +284,11 @@
                         </li>
                         <li>
                             <i class="bi bi-telephone-fill"></i>
-                            +62 813-8500-2300
+                            0899-8031-318
                         </li>
                         <li>
                             <i class="bi bi-envelope-fill"></i>
-                            info@dompetalquran.or.id
+                            orangbaikofficialdotid@gmail.com
                         </li>
                     </ul>
 
