@@ -150,3 +150,6 @@
 .confirm-actions { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
 .confirm-actions .cta-main { margin-top: 0; }
 .confirm-actions .btn-outline { flex: none; }
+
+.alert[hidden] { display: none; }
+#bukti-error { margin-top: var(--space-3); }

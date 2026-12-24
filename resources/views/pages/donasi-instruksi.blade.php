@@ -276,6 +276,7 @@
                                         <small class="upload-hint">JPG, PNG, WEBP, HEIC, HEIF, AVIF, PDF &middot; maks. 10MB</small>
                                         <input id="bukti-input" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf" required>
                                     </label>
+                                    <p class="alert alert--danger alert--flush" id="bukti-error" role="alert" hidden></p>
                                     <button type="submit" class="btn-upload">
                                         <i class="bi bi-send-fill"></i>
                                         {{ $pembayaran->bukti_transfer ? 'Upload Ulang Bukti Transfer' : 'Kirim Bukti Transfer' }}
@@ -522,13 +523,52 @@
             window.addEventListener('scroll', onScroll, { passive: true });
         })();
 
-        // Preview nama file yang dipilih di file-drop
-        document.getElementById('bukti-input')?.addEventListener('change', function() {
-            const textEl = this.closest('.file-drop')?.querySelector('.file-drop-text');
-            if (textEl && this.files?.[0]) {
-                textEl.textContent = this.files[0].name;
-            }
-        });
+        // Baca file ke memori saat dipilih, supaya file yang tidak bisa dibaca (mis. dari
+        // penyimpanan cloud di Android) ketahuan di sini, bukan saat form sedang dikirim.
+        (function () {
+            const input = document.getElementById('bukti-input');
+            if (!input) return;
+            const textEl = input.closest('.file-drop').querySelector('.file-drop-text');
+            const errorEl = document.getElementById('bukti-error');
+            const button = input.form.querySelector('.btn-upload');
+            const emptyText = textEl.textContent;
+            let selection = 0;
+
+            const reject = (message) => {
+                input.value = '';
+                textEl.textContent = emptyText;
+                errorEl.textContent = message;
+                errorEl.hidden = false;
+            };
+
+            input.addEventListener('change', async () => {
+                const current = ++selection;
+                const file = input.files?.[0];
+                errorEl.hidden = true;
+                button.disabled = false;
+                textEl.textContent = file ? file.name : emptyText;
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) return reject('Ukuran file maksimal 10MB.');
+                if (!file.arrayBuffer) return;
+
+                button.disabled = true;
+                try {
+                    const data = await file.arrayBuffer();
+                    if (current !== selection) return;
+                    try {
+                        const transfer = new DataTransfer();
+                        transfer.items.add(new File([data], file.name, { type: file.type, lastModified: file.lastModified }));
+                        input.files = transfer.files;
+                    } catch (unsupported) {
+                        // Browser lama: kirim file asli.
+                    }
+                } catch (error) {
+                    if (current !== selection) return;
+                    reject('File tidak dapat dibaca. Simpan dulu bukti transfer ke galeri HP (misalnya dengan screenshot), lalu pilih ulang.');
+                }
+                button.disabled = false;
+            });
+        })();
     </script>
 
 </body>
