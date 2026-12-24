@@ -2382,7 +2382,7 @@ body.filter-open .floating-wa-container {
    Shared by landing page and donation page.
 ========================================================= */
 @media (min-width: 601px) and (max-width: 900px) {
-    .main .donasi-campaign-section .campaign-grid {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
         display: flex;
         flex-wrap: nowrap;
         grid-template-columns: none;
@@ -2396,11 +2396,11 @@ body.filter-open .floating-wa-container {
         -webkit-overflow-scrolling: touch;
     }
 
-    .main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid::-webkit-scrollbar {
         display: none;
     }
 
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         flex: 0 0 calc((100% - var(--space-3)) / 2);
         min-width: 0;
         scroll-snap-align: start;
@@ -2408,7 +2408,7 @@ body.filter-open .floating-wa-container {
 }
 
 @media (min-width: 901px) and (max-width: 1023px) {
-    .main .donasi-campaign-section .campaign-grid {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
         display: flex;
         flex-wrap: nowrap;
         grid-template-columns: none;
@@ -2422,11 +2422,11 @@ body.filter-open .floating-wa-container {
         -webkit-overflow-scrolling: touch;
     }
 
-    .main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid::-webkit-scrollbar {
         display: none;
     }
 
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         flex: 0 0 calc((100% - (2 * var(--space-4))) / 3);
         min-width: 0;
         scroll-snap-align: start;
@@ -2441,7 +2441,7 @@ body.filter-open .floating-wa-container {
 @media (min-width: 1024px) {
     /* Darurat, Pemberdayaan, and Campaign Lainnya: exactly four
        complete cards are visible; additional cards scroll horizontally. */
-    .main .donasi-campaign-section .campaign-grid {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: calc((100% - (3 * var(--space-4)) - (2 * var(--space-1))) / 4);
@@ -2459,11 +2459,11 @@ body.filter-open .floating-wa-container {
         scrollbar-width: none;
     }
 
-    .main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid::-webkit-scrollbar {
         display: none;
     }
 
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         width: auto;
         min-width: 0;
         scroll-snap-align: start;
@@ -2749,7 +2749,7 @@ body.filter-open .floating-wa-container {
 /* Pastikan semua section campaign pada beranda memakai rail di tablet,
    termasuk ketika stylesheet grid umum dimuat lebih dahulu. */
 @media (min-width: 601px) and (max-width: 1023px) {
-    .main .donasi-campaign-section .campaign-grid {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
         display: flex;
         flex-wrap: nowrap;
         grid-template-columns: none;
@@ -2763,7 +2763,7 @@ body.filter-open .floating-wa-container {
         -webkit-overflow-scrolling: touch;
     }
 
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         flex: 0 0 calc((100% - var(--space-4)) / 2);
         min-width: 0;
         scroll-snap-align: start;
@@ -2803,7 +2803,7 @@ body.filter-open .floating-wa-container {
    pada halaman Home dan Donasi. Hanya perilaku rail yang
    diseragamkan; struktur dan tampilan kartu tetap dipertahankan.
 ========================================================= */
-.main .donasi-campaign-section .campaign-grid {
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid {
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
@@ -2818,18 +2818,18 @@ body.filter-open .floating-wa-container {
     -webkit-overflow-scrolling: touch;
 }
 
-.main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid::-webkit-scrollbar {
     display: none;
 }
 
-.main .donasi-campaign-section .campaign-grid > .campaign-card {
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
     min-width: 0;
     scroll-snap-align: start;
 }
 
 /* HP: kartu tetap compact dan kartu berikutnya terlihat sebagai petunjuk. */
 @media (max-width: 600px) {
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         flex: 0 0 min(64vw, 240px);
         height: auto;
     }
@@ -2837,23 +2837,23 @@ body.filter-open .floating-wa-container {
 
 /* Tablet: dua kartu terlihat sekaligus. */
 @media (min-width: 601px) and (max-width: 900px) {
-    .main .donasi-campaign-section .campaign-grid {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
         gap: var(--space-3);
     }
 
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         flex: 0 0 calc((100% - var(--space-3)) / 2);
     }
 }
 
 /* Laptop: tampilkan tiga kartu agar masih ada ruang untuk menggeser rail. */
 @media (min-width: 901px) {
-    .main .donasi-campaign-section .campaign-grid {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
         gap: var(--space-4);
         padding: var(--space-1) var(--space-1) var(--space-3);
     }
 
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
         flex: 0 0 calc((100% - (3 * var(--space-4))) / 4);
         width: auto;
     }
