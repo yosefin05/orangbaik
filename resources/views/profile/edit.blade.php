@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ubah-profile.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/mobile-history-topbar.css') }}?v=1">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -17,6 +18,8 @@
 <body>
 
     @include('components.header')
+
+    @include('components.mobile-history-topbar', ['title' => 'Ubah Profil', 'fallback' => route('profile.user')])
 
     @php
         $user = auth()->user();
