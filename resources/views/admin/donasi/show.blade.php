@@ -19,8 +19,10 @@
             default                               => ['badge-gray',   'Belum ada data', 'bi-dash-circle'],
         };
 
-        $showProof = $p && ($p->isManualTransfer() || $p->bukti_transfer);
-        $canVerify = $showProof && $p->isPending();
+        // Path di database belum cukup: pastikan file fisiknya benar-benar ada.
+        $hasProof = $p && filled($p->bukti_transfer) && ($proofFileExists ?? false);
+        $showProof = $p && ($p->isManualTransfer() || filled($p->bukti_transfer));
+        $canVerify = $hasProof && $p->isManualTransfer() && $p->isPending();
         $canExpire = $p && $p->isManualTransfer() && $p->isPending();
         $paymentFollowUpExpired = $p?->isPending() && !$p->isFollowUpAvailable();
         $nominal   = 'Rp ' . number_format($donasi->nominal, 0, ',', '.');
@@ -234,20 +236,50 @@
                 <div class="detail-section">
                     <h3><i class="bi bi-receipt"></i> Bukti Transfer</h3>
 
-                    @if ($p->bukti_transfer)
-                        @php
-                            $proofUrl = route('donasi.bayar.bukti_transfer', $p->id);
-                            $proofExtension = strtolower(pathinfo($p->bukti_transfer, PATHINFO_EXTENSION));
-                        @endphp
-                        @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp'], true))
-                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer" class="donasi-proof">
-                                <img src="{{ $proofUrl }}" alt="Bukti Transfer">
-                            </a>
-                            <p class="donasi-proof-hint">Klik gambar untuk melihat ukuran penuh.</p>
+                    @if (filled($p->bukti_transfer))
+                        @if (!($proofFileExists ?? false))
+                            <div class="alert alert-warning mb-0">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Path bukti tercatat, tetapi file fisiknya tidak ditemukan di penyimpanan.
+                                Jangan verifikasi pembayaran ini sebelum file berhasil dipulihkan dan diperiksa.
+                            </div>
                         @else
-                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
-                                <i class="bi bi-file-earmark-pdf"></i> Lihat atau unduh bukti transfer PDF
-                            </a>
+                            @php
+                                $proofUrl = route('donasi.bayar.bukti_transfer', $p->id);
+                                $proofExtension = strtolower(pathinfo($p->bukti_transfer, PATHINFO_EXTENSION));
+                            @endphp
+
+                            @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp', 'avif'], true))
+                                <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer"
+                                   class="donasi-proof" aria-label="Buka bukti transfer ukuran asli">
+                                    <img src="{{ $proofUrl }}" alt="Bukti Transfer" loading="eager" decoding="async">
+                                </a>
+                                <p class="donasi-proof-hint">Pratinjau menampilkan seluruh gambar tanpa memotongnya. Klik gambar untuk membuka file asli.</p>
+                            @elseif (in_array($proofExtension, ['heic', 'heif'], true))
+                                <div class="donasi-proof-file">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                    <div>
+                                        <strong>Bukti transfer gambar {{ strtoupper($proofExtension) }}</strong>
+                                        <p>File tersimpan, tetapi pratinjau format ini bergantung pada dukungan browser/perangkat.</p>
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">Buka file asli</a>
+                                    </div>
+                                </div>
+                            @elseif ($proofExtension === 'pdf')
+                                <div class="donasi-proof-file">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    <div>
+                                        <strong>Bukti transfer PDF</strong>
+                                        <p>Buka dokumen asli untuk memeriksa seluruh halaman.</p>
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">Lihat atau unduh PDF</a>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="alert alert-warning mb-0">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    Ekstensi file bukti tidak dikenali. Jangan verifikasi sebelum file diperiksa secara manual.
+                                    <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">Coba buka file asli</a>
+                                </div>
+                            @endif
                         @endif
                     @else
                         <div class="alert alert-info mb-0">
