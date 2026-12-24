@@ -436,7 +436,7 @@ class CampaignController extends Controller
         // 2. HITUNG TOTAL TERKUMPUL & DONATUR
         // ============================================================
         $totalTerkumpul = $campaign->donasi->sum('nominal');
-        $totalDonatur = Campaign::countUniqueSettlementDonors($campaign->donasi);
+        $totalDonatur = Campaign::countSettlementDonationActions($campaign->donasi);
 
         // Tambahkan ke object campaign
         $campaign->terkumpul = $totalTerkumpul;
@@ -450,7 +450,7 @@ class CampaignController extends Controller
 
                 return [
                     'name' => $fundraiser->user?->name ?: 'Fundraiser',
-                    'donor_count' => Campaign::countUniqueSettlementDonors($settledDonations),
+                    'donor_count' => Campaign::countSettlementDonationActions($settledDonations),
                     'total_amount' => (int) $settledDonations->sum('nominal'),
                 ];
             })
