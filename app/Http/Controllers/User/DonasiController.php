@@ -453,7 +453,19 @@ return response()->json(array_merge([
                             'webp' => ['image/webp', IMAGETYPE_WEBP],
                         ][$extension];
 
-                        $valid = is_array($imageInfo)
+                        // getimagesize() hanya membaca header dan dapat menerima gambar
+                        // yang terpotong. Decode penuh agar file rusak/truncated ditolak.
+                        $imageBytes = file_get_contents($realPath);
+                        $decodedImage = is_string($imageBytes)
+                            ? @imagecreatefromstring($imageBytes)
+                            : false;
+                        $isFullyDecodable = $decodedImage !== false;
+                        if ($isFullyDecodable) {
+                            imagedestroy($decodedImage);
+                        }
+
+                        $valid = $isFullyDecodable
+                            && is_array($imageInfo)
                             && ($imageInfo['mime'] ?? null) === $expected[0]
                             && ($imageInfo[2] ?? null) === $expected[1]
                             && in_array($mime, [$expected[0], 'application/octet-stream'], true);
