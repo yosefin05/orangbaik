@@ -332,7 +332,7 @@ class Campaign extends Model
      */
     public function getDonaturCount(): int
     {
-        return self::countUniqueSettlementDonors($this->donasi()
+        return self::countSettlementDonationActions($this->donasi()
             ->whereHas('pembayaran', fn($q) => $q->where('transaction_status', 'settlement'))
             ->get());
     }
