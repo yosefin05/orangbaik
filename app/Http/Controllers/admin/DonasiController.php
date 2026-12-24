@@ -133,15 +133,26 @@ class DonasiController extends Controller
     {
         $donasi = Donasi::with(['campaign', 'package', 'pekurban', 'user', 'pembayaran.paymentChannel.gateway'])->findOrFail($id);
 
-        // Jangan menganggap path database saja sebagai bukti yang berhasil tersimpan.
-        // File harus benar-benar tersedia di private storage atau legacy public storage.
+        // Deteksi bukti pada disk privat (utama) atau public (file legacy).
+        // Gunakan MIME fisik file, bukan ekstensi nama, agar format gambar dengan
+        // ekstensi nonstandar tetap dapat ditampilkan sebagai preview di dashboard.
         $proofPath = $donasi->pembayaran?->bukti_transfer;
-        $proofFileExists = filled($proofPath) && (
-            Storage::disk('private')->exists($proofPath)
-            || Storage::disk('public')->exists($proofPath)
-        );
+        $proofDisk = null;
+        $proofMimeType = null;
 
-        return view('admin.donasi.show', compact('donasi', 'proofFileExists'));
+        if (filled($proofPath)) {
+            foreach (['private', 'public'] as $disk) {
+                if (Storage::disk($disk)->exists($proofPath)) {
+                    $proofDisk = $disk;
+                    $proofMimeType = Storage::disk($disk)->mimeType($proofPath);
+                    break;
+                }
+            }
+        }
+
+        $proofFileExists = $proofDisk !== null;
+
+        return view('admin.donasi.show', compact('donasi', 'proofFileExists', 'proofMimeType'));
     }
 
     /**
