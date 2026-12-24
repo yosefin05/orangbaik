@@ -47,10 +47,6 @@ class PenggalangDashboardController extends Controller
         // Total Donatur (HANYA SETTLEMENT)
         $totalDonatur = Donasi::whereIn('campaign_id', $campaignIds)
             ->whereHas('pembayaran', fn($q) => $q->where('transaction_status', 'settlement'))
-            ->get()
-            ->pluck('donor_identity_key')
-            ->filter()
-            ->unique()
             ->count();
 
         // Total Fundraiser di campaign-campaign penggalang ini
@@ -76,7 +72,7 @@ class PenggalangDashboardController extends Controller
 
             return [$campaign->id => [
                 'terkumpul' => $terkumpul,
-                'donatur' => Campaign::countUniqueSettlementDonors($settled),
+                'donatur' => Campaign::countSettlementDonationActions($settled),
                 'progress' => $target > 0 ? min(100, ($terkumpul / $target) * 100) : 0,
                 'status' => $campaign->getStatusText(),
             ]];
