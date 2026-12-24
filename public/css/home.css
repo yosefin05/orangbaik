@@ -2376,6 +2376,64 @@ body.filter-open .floating-wa-container {
 }
 
 /* =========================================================
+   TABLET CAMPAIGN RAILS (601px–1023px)
+   Keep the existing card width from the grid at each breakpoint,
+   but let the three campaign categories scroll horizontally.
+   Shared by landing page and donation page.
+========================================================= */
+@media (min-width: 601px) and (max-width: 900px) {
+    .main .donasi-campaign-section .campaign-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        grid-template-columns: none;
+        gap: var(--space-3);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--space-1);
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+        flex: 0 0 calc((100% - var(--space-3)) / 2);
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1023px) {
+    .main .donasi-campaign-section .campaign-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        grid-template-columns: none;
+        gap: var(--space-4);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--space-1);
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .main .donasi-campaign-section .campaign-grid > .campaign-card {
+        flex: 0 0 calc((100% - (3 * var(--space-4))) / 4);
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+}
+
+/* =========================================================
    DESKTOP CAMPAIGN RAILS (>= 1024px)
    Presentation-only overrides. Tablet and mobile keep the
    existing responsive behavior above.
