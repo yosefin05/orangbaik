@@ -336,6 +336,15 @@ class Campaign extends Model
         })->count();
     }
 
+    /**
+     * Hitung jumlah aksi donasi yang berhasil, bukan jumlah identitas donatur unik.
+     * Satu orang yang menyelesaikan tiga transaksi dihitung sebagai tiga aksi.
+     */
+    public static function countSettlementDonationActions($donations): int
+    {
+        return $donations->count();
+    }
+
     public function getProgressPercentage(): float
     {
         if ($this->target_donasi <= 0) {
@@ -356,18 +365,84 @@ class Campaign extends Model
 
     public function getRemainingDays(): int
     {
-        $now = now();
-        $end = $this->tanggal_berakhir;
-
-        if ($end === null) {
+        if ($this->tanggal_berakhir === null) {
             return PHP_INT_MAX;
         }
 
-        if ($now->gt($end)) {
-            return 0;
+        $end = \Carbon\Carbon::parse($this->tanggal_berakhir)->endOfDay();
+        $remainingSeconds = now()->diffInSeconds($end, false);
+
+        return $remainingSeconds <= 0
+            ? 0
+            : (int) ceil($remainingSeconds / 86400);
+    }
+
+    /**
+     * Satu sumber status waktu untuk kartu campaign dan halaman detail.
+     * Batas akhir tanggal dihitung sampai 23:59:59; sisa < 24 jam
+     * selalu ditampilkan sebagai "Segera Berakhir".
+     */
+    public function getTimeStatus(): array
+    {
+        $now = now();
+        $start = $this->tanggal_mulai
+            ? \Carbon\Carbon::parse($this->tanggal_mulai)->startOfDay()
+            : null;
+
+        if ($start && $now->lt($start)) {
+            $days = max(1, (int) ceil($now->diffInSeconds($start, false) / 86400));
+
+            return [
+                'label' => "Mulai dalam {$days} hari",
+                'class' => 'is-upcoming',
+                'remaining_days' => $days,
+                'unlimited' => false,
+                'ended' => false,
+            ];
         }
 
-        return (int) $now->diffInDays($end);
+        if ($this->tanggal_berakhir === null) {
+            return [
+                'label' => 'Tanpa batas waktu',
+                'class' => 'is-ongoing',
+                'remaining_days' => null,
+                'unlimited' => true,
+                'ended' => false,
+            ];
+        }
+
+        $end = \Carbon\Carbon::parse($this->tanggal_berakhir)->endOfDay();
+        $remainingSeconds = $now->diffInSeconds($end, false);
+
+        if ($remainingSeconds <= 0) {
+            return [
+                'label' => 'Campaign berakhir',
+                'class' => 'is-ended',
+                'remaining_days' => 0,
+                'unlimited' => false,
+                'ended' => true,
+            ];
+        }
+
+        if ($remainingSeconds < 86400) {
+            return [
+                'label' => 'Segera Berakhir',
+                'class' => 'is-urgent',
+                'remaining_days' => 0,
+                'unlimited' => false,
+                'ended' => false,
+            ];
+        }
+
+        $days = (int) ceil($remainingSeconds / 86400);
+
+        return [
+            'label' => "{$days} Hari lagi",
+            'class' => $days <= 3 ? 'is-urgent' : 'is-ongoing',
+            'remaining_days' => $days,
+            'unlimited' => false,
+            'ended' => false,
+        ];
     }
 
     public function getStatusText(): string
