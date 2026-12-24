@@ -455,7 +455,7 @@
         {{-- ==========================================
             3. CAMPAIGN DARURAT
         =========================================== --}}
-        <section class="section section-band section-tone tone-danger donasi-campaign-section">
+        <section class="section section-band section-tone tone-danger donasi-campaign-section is-campaign-slider">
             <div class="container">
 
                 <h2 class="section-title">
@@ -585,7 +585,7 @@
         {{-- ==========================================
             5. PEMBERDAYAAN BERKELANJUTAN
         =========================================== --}}
-        <section class="section section-band section-tone tone-success donasi-campaign-section">
+        <section class="section section-band section-tone tone-success donasi-campaign-section is-campaign-slider">
             <div class="container">
 
                 <h2 class="section-title">
