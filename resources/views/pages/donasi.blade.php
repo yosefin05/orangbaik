@@ -60,7 +60,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}?v={{ filemtime(public_path('css/header-footer.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 </head>
 
@@ -247,16 +247,8 @@
 
                         </div>
 
-                        {{-- ---------- FILTER (checklist) ----------
-                             Mobile : tombol + bottom sheet.
-                             Desktop: tombol disembunyikan, pilihan tampil
-                                      langsung sebagai chip (lihat .is-inline). --}}
-                        <div class="filter-item is-inline" data-filter-item data-filter-inline>
-
-                            <span class="filter-inline-label">
-                                <i class="bi bi-funnel"></i>
-                                Filter
-                            </span>
+                        {{-- ---------- FILTER (checklist) ---------- --}}
+                        <div class="filter-item" data-filter-item>
 
                             <button
                                 type="button"
@@ -322,18 +314,6 @@
 
                         </div>
 
-                        {{-- Hapus semua filter --}}
-                        @if ($adaFilter)
-                            <a
-                                href="{{ route('donasi') }}"
-                                class="filter-reset"
-                                aria-label="Hapus semua filter"
-                            >
-                                <i class="bi bi-x-lg"></i>
-                                <span>Hapus semua</span>
-                            </a>
-                        @endif
-
                     </div>
 
                     {{-- penangkap klik di luar panel --}}
@@ -353,6 +333,7 @@
                         $kataKunci = request('q', request('search'));
                     @endphp
                     <div class="active-filters" aria-label="Filter aktif">
+                        <span class="active-filters-label">Dipilih:</span>
                         @foreach ($kategoriTerpilih as $item)
                             <a class="active-chip" href="{{ $chipQuery(['kategori' => array_values(array_diff($kategoriSlugs, [(string) ($item->slug ?: $item->id)]))]) }}" aria-label="Lepas kategori {{ $item->nama_kategori }}">
                                 {{ $item->nama_kategori }} <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -363,11 +344,17 @@
                                 {{ $jenisOptions[$value][0] }} <i class="bi bi-x-lg" aria-hidden="true"></i>
                             </a>
                         @endforeach
+                        @foreach ($filters->whereIn('id', $selectedFilterIds) as $filter)
+                            <a class="active-chip" href="{{ $chipQuery(['filter_ids' => array_values(array_diff($selectedFilterIds, [$filter->id]))]) }}" aria-label="Lepas filter {{ $filter->nama_filter }}">
+                                {{ $filter->nama_filter }} <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
                         @if (is_string($kataKunci) && $kataKunci !== '')
                             <a class="active-chip" href="{{ $chipQuery(['q' => null, 'search' => null]) }}" aria-label="Lepas pencarian">
                                 “{{ \Illuminate\Support\Str::limit($kataKunci, 30) }}” <i class="bi bi-x-lg" aria-hidden="true"></i>
                             </a>
                         @endif
+                        <a class="active-clear" href="{{ route('donasi') }}">Hapus semua</a>
                     </div>
                 @endif
 
@@ -384,18 +371,7 @@
         =========================================== --}}
         @if ($kategoriValues->isNotEmpty())
 
-            <section class="donasi-kategori-bar {{ $kategoriAktif ? '' : 'is-multi' }}">
-                <div class="container">
-                    <div class="donasi-kategori-title">
-                        <h1>{{ $kategoriTerpilih->isNotEmpty() ? $kategoriTerpilih->pluck('nama_kategori')->join(', ') : 'Kategori tidak ditemukan' }}</h1>
-
-                        <a href="{{ route('donasi') }}">
-                            <i class="bi bi-grid"></i>
-                            Semua kategori
-                        </a>
-                    </div>
-                </div>
-            </section>
+            <h1 class="sr-only">{{ $kategoriTerpilih->isNotEmpty() ? 'Donasi ' . $kategoriTerpilih->pluck('nama_kategori')->join(', ') : 'Kategori tidak ditemukan' }}</h1>
 
         @else
 
@@ -455,6 +431,7 @@
         {{-- ==========================================
             3. CAMPAIGN DARURAT
         =========================================== --}}
+        @if (! $adaFilter || $darurat->isNotEmpty())
         <section class="section section-band section-tone tone-danger donasi-campaign-section is-campaign-slider">
             <div class="container">
 
@@ -498,12 +475,14 @@
 
             </div>
         </section>
+        @endif
 
 
         {{-- ==========================================
             4. CAMPAIGN TERBARU
             Di mobile: hanya thumbnail (judul disembunyikan secara visual)
         =========================================== --}}
+        @if (! $adaFilter || $campaignTerbaru->isNotEmpty())
         <section class="section section-new section-tone tone-secondary">
             <div class="container">
 
@@ -580,11 +559,13 @@
 
             </div>
         </section>
+        @endif
 
 
         {{-- ==========================================
             5. PEMBERDAYAAN BERKELANJUTAN
         =========================================== --}}
+        @if (! $adaFilter || $pemberdayaan->isNotEmpty())
         <section class="section section-band section-tone tone-success donasi-campaign-section is-campaign-slider">
             <div class="container">
 
@@ -628,12 +609,14 @@
 
             </div>
         </section>
+        @endif
 
 
         {{-- ==========================================
             6. CAMPAIGN LAINNYA
             Model list (sama seperti "Pilih Kategori Favoritmu" di landing)
         =========================================== --}}
+        @if (! $adaFilter || $campaigns->isNotEmpty())
         <section class="section section-tone tone-primary donasi-campaign-section is-campaign-slider" id="campaign-lainnya">
             <div class="container">
 
@@ -679,8 +662,10 @@
 
             </div>
         </section>
+        @endif
 
 
+        @if (! $adaFilter || $campaignAktif->isNotEmpty())
         <section class="section section-tone tone-primary donasi-campaign-section">
             <div class="container">
                 <h2 class="section-title">Campaign Aktif</h2>
@@ -701,6 +686,22 @@
                 @endif
             </div>
         </section>
+        @endif
+
+        @if ($adaFilter && $darurat->isEmpty() && $campaignTerbaru->isEmpty() && $pemberdayaan->isEmpty() && $campaigns->isEmpty() && $campaignAktif->isEmpty())
+            <section class="section">
+                <div class="container">
+                    <div class="empty-state">
+                        <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                        <h2 class="empty-state-title">Belum ada campaign yang cocok</h2>
+                        <p class="empty-state-text">Coba kurangi atau ganti pilihan filter.</p>
+                        <div class="empty-state-action">
+                            <a href="{{ route('donasi') }}" class="btn btn-primary btn-sm">Lihat semua campaign</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
 
     </main>
 
@@ -726,27 +727,5 @@
     <script src="{{ asset('js/header.js') }}"></script>
     <script src="{{ asset('js/donasi.js') }}"></script>
 
-    {{-- Desktop: chip filter langsung diterapkan saat dicentang.
-         Di mobile (bottom sheet) tetap memakai tombol "Terapkan". --}}
-    <script>
-        (function () {
-            var form = document.getElementById('filterForm');
-            if (!form) return;
-
-            var desktop = window.matchMedia('(min-width: 769px)');
-
-            form.querySelectorAll('[data-filter-inline] input[type="checkbox"]').forEach(function (input) {
-                input.addEventListener('change', function () {
-                    if (!desktop.matches) return;
-
-                    if (form.requestSubmit) {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
-                });
-            });
-        })();
-    </script>
 </body>
 </html>

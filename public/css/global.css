@@ -1078,3 +1078,6 @@ body:not(.admin-body) > .site-footer {
 .ob-flash-item.is-success { border-left-color: var(--success); }
 .ob-flash-item.is-error { border-left-color: var(--danger); }
 .ob-flash-item.is-warning { border-left-color: var(--warning); }
+
+/* Hanya untuk pembaca layar */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

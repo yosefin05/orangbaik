@@ -587,10 +587,12 @@
     white-space: nowrap;
 }
 /* Wrapper mode kategori: susun back, judul, dan ikon dalam satu baris */
-.mobile-header-inner.is-category {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
+@media (max-width: 768px) {
+    .mobile-header-inner.is-category {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+    }
 }
 
 /* ============================================================
