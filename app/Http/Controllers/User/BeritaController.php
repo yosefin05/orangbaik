@@ -13,7 +13,7 @@ class BeritaController extends Controller
         $beritas = Berita::with(['user'])
             ->where('status', 'published')
             ->latest()
-            ->paginate(12);
+            ->paginate(24);
 
         $myDrafts = auth()->check()
             ? Berita::where('user_id', auth()->id())->where('status', 'draft')->latest()->get()

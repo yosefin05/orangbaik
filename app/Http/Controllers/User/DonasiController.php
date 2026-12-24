@@ -53,7 +53,7 @@ class DonasiController extends Controller
             ->filter(fn($d) => $d->pembayaran && $d->pembayaran->transaction_status === 'settlement')
             ->sum('nominal');
 
-        $jumlahDonatur = Campaign::countUniqueSettlementDonors($campaign->donasi
+        $jumlahDonatur = Campaign::countSettlementDonationActions($campaign->donasi
             ->filter(fn($d) => $d->pembayaran && $d->pembayaran->transaction_status === 'settlement'));
 
         // Ikat referral aktif ke form donasi agar atribusi tidak hanya bergantung
@@ -416,20 +416,78 @@ return response()->json(array_merge([
 
         $request->validate([
             'bukti_transfer' => [
-                // Stop at the first failure so a PHP-level upload error is not
-                // misreported as a corrupt image by the integrity callback.
                 'bail',
                 'required',
                 'file',
-                'mimes:jpg,jpeg,png,webp',
-                'max:5120',
+                'max:10240',
                 function (string $attribute, mixed $file, \Closure $fail): void {
-                    if (
-                        $file instanceof \Illuminate\Http\UploadedFile
-                        && $file->isValid()
-                        && !self::isCompleteImage($file)
-                    ) {
-                        $fail('File gambar tidak utuh atau rusak. Silakan pilih ulang foto bukti transfer.');
+                    if (!$file instanceof \Illuminate\Http\UploadedFile || !$file->isValid()) {
+                        return;
+                    }
+
+                    $extension = strtolower($file->getClientOriginalExtension());
+                    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'avif', 'pdf'];
+                    if (!in_array($extension, $allowedExtensions, true)) {
+                        $fail('Format file belum didukung. Gunakan JPG, PNG, WEBP, HEIC, HEIF, AVIF, atau PDF.');
+                        return;
+                    }
+
+                    $realPath = $file->getRealPath();
+                    if ($realPath === false || !is_file($realPath) || filesize($realPath) <= 0) {
+                        $fail('File bukti transfer kosong atau tidak dapat dibaca. Silakan pilih ulang file.');
+                        return;
+                    }
+
+                    // Periksa tipe konten sebenarnya, bukan hanya nama ekstensi.
+                    // Hindari pemeriksaan trailer byte yang terlalu kaku: beberapa aplikasi
+                    // bank/galeri menambahkan metadata setelah data JPEG/PDF yang tetap valid.
+                    $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($realPath) ?: '';
+                    $valid = false;
+
+                    if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                        $imageInfo = @getimagesize($realPath);
+                        $expected = [
+                            'jpg' => ['image/jpeg', IMAGETYPE_JPEG],
+                            'jpeg' => ['image/jpeg', IMAGETYPE_JPEG],
+                            'png' => ['image/png', IMAGETYPE_PNG],
+                            'webp' => ['image/webp', IMAGETYPE_WEBP],
+                        ][$extension];
+
+                        // getimagesize() hanya membaca header dan dapat menerima gambar
+                        // yang terpotong. Decode penuh agar file rusak/truncated ditolak.
+                        $imageBytes = file_get_contents($realPath);
+                        $decodedImage = is_string($imageBytes)
+                            ? @imagecreatefromstring($imageBytes)
+                            : false;
+                        $isFullyDecodable = $decodedImage !== false;
+                        if ($isFullyDecodable) {
+                            imagedestroy($decodedImage);
+                        }
+
+                        $valid = $isFullyDecodable
+                            && is_array($imageInfo)
+                            && ($imageInfo['mime'] ?? null) === $expected[0]
+                            && ($imageInfo[2] ?? null) === $expected[1]
+                            && in_array($mime, [$expected[0], 'application/octet-stream'], true);
+                    } elseif (in_array($extension, ['heic', 'heif', 'avif'], true)) {
+                        $data = file_get_contents($realPath);
+                        $valid = is_string($data)
+                            && self::hasSupportedIsoBmffSignature($data, $extension)
+                            && in_array($mime, [
+                                'image/heic', 'image/heif', 'image/avif',
+                                'application/octet-stream', 'application/mp4',
+                            ], true);
+                    } elseif ($extension === 'pdf') {
+                        $handle = fopen($realPath, 'rb');
+                        $header = $handle !== false ? fread($handle, 5) : false;
+                        if (is_resource($handle)) {
+                            fclose($handle);
+                        }
+                        $valid = $header === '%PDF-' && in_array($mime, ['application/pdf', 'application/octet-stream'], true);
+                    }
+
+                    if (!$valid) {
+                        $fail('Format file tidak sesuai atau file tidak dapat dibaca. Gunakan JPG, PNG, WEBP, HEIC, HEIF, AVIF, atau PDF yang valid.');
                     }
                 },
             ],
@@ -437,54 +495,102 @@ return response()->json(array_merge([
             'bukti_transfer.required' => 'Pilih file bukti transfer terlebih dahulu.',
             'bukti_transfer.file'     => 'File bukti transfer tidak berhasil diterima server. Periksa koneksi dan coba unggah kembali.',
             'bukti_transfer.uploaded' => 'Unggahan terputus atau melebihi batas upload server. Silakan coba file yang lebih kecil atau hubungi admin.',
-            'bukti_transfer.mimes'    => 'File harus berupa gambar (JPG, PNG, WEBP).',
-            'bukti_transfer.max'      => 'Ukuran file maksimal 5MB.',
+            'bukti_transfer.max'      => 'Ukuran file maksimal 10MB.',
         ]);
 
+        $upload = $request->file('bukti_transfer');
         try {
-            $this->manualTransferService->saveBuktiTransfer($pembayaran, $request->file('bukti_transfer'));
+            $this->manualTransferService->saveBuktiTransfer($pembayaran, $upload);
+            // Token hanya diteruskan untuk donasi tamu; donasi akun diverifikasi lewat login.
+            $guestToken = $donasi->user_id === null ? $request->input('token', $request->query('token')) : null;
 
-            return back()->with('success', 'Bukti transfer berhasil diunggah. Tim OrangBaik akan memverifikasi dalam 1x24 jam.');
-
+            return redirect()
+                ->route('donasi.bayar.konfirmasi', array_filter([
+                    'pembayaran' => $pembayaran->id,
+                    'token' => $pembayaran->isValidGuestToken($guestToken) ? $guestToken : null,
+                ]))
+                ->with('success', 'Bukti transfer berhasil diunggah. Tim OrangBaik akan memverifikasi dalam 1x24 jam.');
         } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
-
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Upload bukti transfer gagal', [
                 'pembayaran_id' => $pembayaran->id,
                 'exception_class' => get_class($e),
             ]);
-
-            return back()->with('error', 'Gagal mengunggah bukti transfer. Silakan coba lagi.');
+            return back()->with('error', 'Gagal menyimpan bukti transfer. Silakan coba lagi. Jika masalah berlanjut, hubungi tim OrangBaik.');
         }
     }
 
     /**
-     * Cek penanda akhir file untuk menolak gambar yang terpotong.
+     * Halaman konfirmasi setelah bukti transfer terkirim (hanya baca).
+     * Aturan akses sama dengan halaman instruksi.
      */
-    private static function isCompleteImage(\Illuminate\Http\UploadedFile $file): bool
+    public function konfirmasiBukti(Request $request, Pembayaran $pembayaran)
     {
-        if (!$file->isValid()) {
-            return false;
+        $pembayaran->load(['donasi.campaign', 'paymentChannel.gateway']);
+        $donasi = $pembayaran->donasi;
+        abort_unless($donasi, 404);
+
+        $token = $request->query('token');
+        $isAdmin = (bool) auth()->user()?->isAdmin();
+        $allowed = $isAdmin || ($donasi->user_id !== null
+            ? auth()->check() && (int) auth()->id() === (int) $donasi->user_id
+            : $pembayaran->isValidGuestToken(is_string($token) ? $token : null));
+        abort_unless($allowed, 403);
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('private');
+        $proofPath = $pembayaran->bukti_transfer;
+
+        // Hanya berlaku selama transfer manual masih menunggu verifikasi. Selain itu,
+        // halaman instruksi yang menampilkan status sebenarnya.
+        if (!$pembayaran->isPending() || !$pembayaran->isManualTransfer() || !$proofPath || !$disk->exists($proofPath)) {
+            return redirect()->route('donasi.bayar.instruksi', array_filter([
+                'pembayaran' => $pembayaran->id,
+                'token' => $token,
+            ]));
         }
 
-        $realPath = $file->getRealPath();
-        if ($realPath === false) {
-            return false;
-        }
+        // Waktu file disimpan = waktu pengiriman bukti (tanpa kolom database baru).
+        $uploadedAt = \Illuminate\Support\Carbon::createFromTimestamp($disk->lastModified($proofPath))
+            ->timezone('Asia/Jakarta');
 
-        $data = file_get_contents($realPath);
-        if (!is_string($data) || $data === '') {
-            return false;
-        }
-
-        return match (true) {
-            str_starts_with($data, "\x89PNG") => str_contains($data, "IEND\xAE\x42\x60\x82"),
-            str_starts_with($data, "\xFF\xD8") => str_contains($data, "\xFF\xD9"),
-            str_starts_with($data, 'RIFF') => strlen($data) >= 12 && strlen($data) >= unpack('V', substr($data, 4, 4))[1] + 8,
-            default => false,
-        };
+        return response()
+            ->view('pages.donasi-konfirmasi', compact('pembayaran', 'donasi', 'uploadedAt', 'token'))
+            ->header('Cache-Control', 'private, no-store');
     }
+
+    /**
+     * Validasi signature kontainer HEIC/HEIF/AVIF tanpa bergantung pada Imagick.
+     * File asli tetap disimpan privat agar tidak perlu konversi yang bisa gagal di server.
+     */
+    private static function hasSupportedIsoBmffSignature(string $data, string $extension): bool
+    {
+        if (strlen($data) < 16 || substr($data, 4, 4) !== 'ftyp') {
+            return false;
+        }
+
+        $brands = match ($extension) {
+            'heic' => ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'],
+            'heif' => ['mif1', 'msf1', 'heic', 'heix', 'hevc', 'hevx'],
+            'avif' => ['avif', 'avis'],
+            default => [],
+        };
+
+        $majorBrand = substr($data, 8, 4);
+        if (in_array($majorBrand, $brands, true)) {
+            return true;
+        }
+
+        $compatibleBrands = substr($data, 16, min(64, strlen($data) - 16));
+        foreach ($brands as $brand) {
+            if (str_contains($compatibleBrands, $brand)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Endpoint aman untuk melihat file bukti transfer.
      * Hanya Admin, Pemilik donasi (user_id), atau Guest dengan payment_token valid yang dapat mengakses.

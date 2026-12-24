@@ -3380,3 +3380,73 @@ body {
     .content-title-share-row { gap: var(--space-2); }
     .content-title-share-row h1 { font-size: var(--fs-md); }
 }
+
+
+/* Toast notification — shared visual language with the admin panel. */
+.ds-toasts {
+    position: fixed;
+    top: 76px;
+    right: 20px;
+    z-index: 10050;
+    display: grid;
+    gap: 10px;
+    width: min(380px, calc(100vw - 28px));
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    pointer-events: none;
+}
+.ds-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .08);
+    animation: ds-in .2s ease;
+}
+.ds-toast > i { flex: 0 0 auto; margin-top: 2px; }
+.ds-toast p {
+    flex: 1;
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+}
+.ds-toast.is-success { border-left-color: #16a34a; }
+.ds-toast.is-success > i { color: #16a34a; }
+.ds-toast.is-error { border-left-color: var(--danger); background: #fef2f2; }
+.ds-toast.is-error > i { color: var(--danger); }
+.ds-toast-body {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.ds-toast-body ul { margin: 4px 0 0; padding-left: 18px; }
+.ds-toast-close {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+.ds-toast-close:hover { background: var(--bg-soft); }
+.ds-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: .2s;
+}
+@keyframes ds-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 860px) {
+    .ds-toasts { top: 68px; right: 14px; }
+}

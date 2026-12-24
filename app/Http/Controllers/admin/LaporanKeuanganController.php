@@ -53,7 +53,7 @@ class LaporanKeuanganController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.laporan-keuangan.index')
+        return redirect($this->returnTo(request(), route('admin.laporan-keuangan.index')))
             ->with('success', 'Laporan keuangan berhasil ditambahkan.');
     }
 
@@ -101,7 +101,7 @@ class LaporanKeuanganController extends Controller
             Storage::disk('public')->delete($oldFile);
         }
 
-        return redirect()->route('admin.laporan-keuangan.index')
+        return redirect($this->returnTo(request(), route('admin.laporan-keuangan.index')))
             ->with('success', 'Laporan keuangan berhasil diperbarui.');
     }
 
@@ -113,7 +113,7 @@ class LaporanKeuanganController extends Controller
 
         $laporan_keuangan->delete();
 
-        return redirect()->route('admin.laporan-keuangan.index')
+        return redirect($this->returnTo(request(), route('admin.laporan-keuangan.index')))
             ->with('success', 'Laporan keuangan berhasil dihapus.');
     }
 

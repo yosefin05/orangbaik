@@ -468,3 +468,10 @@
         font-size: var(--fs-sm);
     }
 }
+
+/* Ruang untuk tombol kembali mengambang (mobile) agar tidak menutupi judul */
+@media (max-width: 768px) {
+    .tc-page {
+        padding-top: var(--space-16);
+    }
+}

@@ -70,8 +70,7 @@
     <div class="footer-bottom">
         <div class="container footer-bottom-inner"
             style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-            <p style="margin:0;">Copyright © {{ date('Y') }} orangbaik.id (Yayasan Dompet Al-Qur'an Indonesia). All
-                Rights Reserved.</p>
+            <p style="margin:0;">Copyright © {{ date('Y') }} orangbaik.id. All Rights Reserved.</p>
         </div>
     </div>
 </footer>

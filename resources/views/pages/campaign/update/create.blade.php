@@ -12,6 +12,8 @@
 </head>
 <body class="bg-light">
 
+    <x-flash />
+
     @include('components.header')
 
     <main class="campaign-update-page">

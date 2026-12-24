@@ -1,4 +1,5 @@
-document.addEventListener('DOMContentLoaded', function () {
+// Dipanggil ulang lewat 'ob:swap' setelah live.js mengganti isi halaman.
+function initDonasiFilter() {
 
     const section = document.getElementById('donasiFilter');
     const form = document.getElementById('filterForm');
@@ -139,4 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
         toggleEmptyInputs(false);
     });
 
-});
+}
+
+document.addEventListener('DOMContentLoaded', initDonasiFilter);
+document.addEventListener('ob:swap', initDonasiFilter);

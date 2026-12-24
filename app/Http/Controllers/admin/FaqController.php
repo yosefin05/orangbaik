@@ -31,8 +31,7 @@ class FaqController extends Controller
 
         Faq::create($data);
 
-        return redirect()
-            ->route('admin.faq.index')
+        return redirect($this->returnTo(request(), route('admin.faq.index')))
             ->with('success', 'FAQ berhasil ditambahkan.');
     }
 
@@ -48,8 +47,7 @@ class FaqController extends Controller
 
         $faq->update($data);
 
-        return redirect()
-            ->route('admin.faq.index')
+        return redirect($this->returnTo(request(), route('admin.faq.index')))
             ->with('success', 'FAQ berhasil diperbarui.');
     }
 
@@ -57,8 +55,7 @@ class FaqController extends Controller
     {
         $faq->delete();
 
-        return redirect()
-            ->route('admin.faq.index')
+        return redirect($this->returnTo(request(), route('admin.faq.index')))
             ->with('success', 'FAQ berhasil dihapus.');
     }
 

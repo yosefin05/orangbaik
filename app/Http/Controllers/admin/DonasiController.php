@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Models\User;
 use App\Models\PaymentChannel;
 use App\Services\ManualTransferService;
+use App\Support\FilterInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -114,7 +115,7 @@ class DonasiController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('success', 'Donasi berhasil ditambahkan!');
 
         } catch (\Exception $e) {
@@ -131,7 +132,16 @@ class DonasiController extends Controller
     public function show($id)
     {
         $donasi = Donasi::with(['campaign', 'package', 'pekurban', 'user', 'pembayaran.paymentChannel.gateway'])->findOrFail($id);
-        return view('admin.donasi.show', compact('donasi'));
+
+        // Jangan menganggap path database saja sebagai bukti yang berhasil tersimpan.
+        // File harus benar-benar tersedia di private storage atau legacy public storage.
+        $proofPath = $donasi->pembayaran?->bukti_transfer;
+        $proofFileExists = filled($proofPath) && (
+            Storage::disk('private')->exists($proofPath)
+            || Storage::disk('public')->exists($proofPath)
+        );
+
+        return view('admin.donasi.show', compact('donasi', 'proofFileExists'));
     }
 
     /**
@@ -259,7 +269,7 @@ class DonasiController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('success', 'Donasi berhasil diupdate!');
 
         } catch (\Exception $e) {
@@ -286,7 +296,7 @@ class DonasiController extends Controller
         $status = strtolower((string) ($pembayaran?->transaction_status ?? ''));
 
         if (!in_array($status, ['failed', 'expired', 'expire'], true)) {
-            return redirect()->route('admin.donasi.index')
+            return redirect($this->returnTo(request(), route('admin.donasi.index')))
                 ->with('error', 'Donasi hanya dapat dihapus jika statusnya Gagal atau Kedaluwarsa. Donasi pending dan berhasil harus tetap tersimpan.');
         }
 
@@ -309,7 +319,7 @@ class DonasiController extends Controller
             }
         }
 
-        return redirect()->route('admin.donasi.index')
+        return redirect($this->returnTo(request(), route('admin.donasi.index')))
             ->with('success', 'Donasi gagal/kedaluwarsa berhasil dihapus.');
     }
 
@@ -319,25 +329,27 @@ class DonasiController extends Controller
      */
     private function applyDonationFilters($query, Request $request): void
     {
-        if ($request->filled('campaign_id')) {
-            $query->where('campaign_id', $request->input('campaign_id'));
+        // search dan tanggal hanya satu nilai; bentuk array diabaikan agar tidak memicu HTTP 500.
+        foreach (['date_from', 'date_to', 'search'] as $key) {
+            if (is_array($request->query($key))) {
+                $request->query->remove($key);
+            }
         }
 
-        if ($request->filled('status')) {
-            $statusFilter = $request->input('status');
-            $query->whereHas('pembayaran', function ($q) use ($statusFilter) {
-                if (in_array($statusFilter, ['expired', 'expire'], true)) {
-                    $q->whereIn('transaction_status', ['expired', 'expire']);
-                } else {
-                    $q->where('transaction_status', $statusFilter);
-                }
-            });
+        if ($campaignIds = FilterInput::values($request, 'campaign_id')) {
+            $query->whereIn('campaign_id', $campaignIds);
         }
 
-        if ($request->filled('payment_channel_id')) {
-            $query->whereHas('pembayaran', function ($q) use ($request) {
-                $q->where('payment_channel_id', $request->input('payment_channel_id'));
-            });
+        // Nilai status yang tidak dikenal diabaikan.
+        if ($statuses = array_intersect(FilterInput::values($request, 'status'), ['pending', 'settlement', 'failed', 'expired', 'expire'])) {
+            if (array_intersect($statuses, ['expired', 'expire'])) {
+                array_push($statuses, 'expired', 'expire');
+            }
+            $query->whereHas('pembayaran', fn ($q) => $q->whereIn('transaction_status', array_unique($statuses)));
+        }
+
+        if ($channelIds = FilterInput::values($request, 'payment_channel_id')) {
+            $query->whereHas('pembayaran', fn ($q) => $q->whereIn('payment_channel_id', $channelIds));
         }
 
         if ($request->filled('date_from')) {

@@ -8,7 +8,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('css/donasi-instruksi.css') }}?v={{ filemtime(public_path('css/donasi-instruksi.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -113,6 +113,12 @@
                         <span class="hero-order">{{ $pembayaran->order_id }}</span>
                     </div>
 
+                    <ol class="pay-progress" aria-label="Tahapan donasi">
+                        <li class="is-done"><span><i class="bi bi-check-lg" aria-hidden="true"></i></span>Donasi dibuat</li>
+                        <li class="{{ $statusKey === 'settlement' ? 'is-done' : ($statusKey === 'pending' ? 'is-now' : 'is-bad') }}"><span>2</span>Pembayaran</li>
+                        <li class="{{ $statusKey === 'settlement' ? 'is-done' : '' }}"><span>3</span>Terverifikasi</li>
+                    </ol>
+
                     <p class="hero-hint" id="payment-live-note" aria-live="polite">{{ $statusNote }}</p>
                     @if ($paymentExpiresAt && $statusKey === 'pending')
                         <p class="payment-deadline"><i class="bi bi-hourglass-split"></i> Bayar sebelum {{ $paymentExpiresAt->translatedFormat('d M Y, H:i') }}</p>
@@ -154,7 +160,8 @@
                 <div class="pay-content">
 
                     {{-- METODE + REKENING --}}
-                    <section class="pay-block">
+                    <section class="pay-block pay-destination">
+                        <h2 class="block-title"><i class="bi bi-send"></i> Tujuan Pembayaran</h2>
                         <div class="method-line">
                             <span class="method-icon"><i class="bi {{ $methodIcon }}"></i></span>
                             <div class="method-text">
@@ -216,9 +223,15 @@
                                 <li>Pindai QR di atas dan periksa nominal donasi.</li>
                                 <li>Selesaikan pembayaran, lalu tunggu konfirmasi otomatis.</li>
                             @else
-                                <li>Buka halaman pembayaran melalui tombol di atas.</li>
-                                <li>Pilih metode pembayaran yang tersedia.</li>
-                                <li>Selesaikan pembayaran sesuai instruksi pada halaman tersebut.</li>
+                                @if ($flipPaymentUrl)
+                                    <li>Buka halaman pembayaran melalui tombol di atas.</li>
+                                    <li>Pilih metode pembayaran yang tersedia.</li>
+                                    <li>Selesaikan pembayaran sesuai instruksi pada halaman tersebut.</li>
+                                @else
+                                    <li>Lanjutkan pembayaran dengan metode <strong>{{ $namaMetode }}</strong> sesuai instruksi penyedia.</li>
+                                    <li>Pastikan nominal yang dibayar sama persis dengan total di atas.</li>
+                                    <li>Status di halaman ini diperbarui setelah pembayaran terkonfirmasi.</li>
+                                @endif
                             @endif
                         </ol>
                     </details>
@@ -233,9 +246,19 @@
                                     <span class="upload-existing-label">
                                         <i class="bi bi-check-circle-fill"></i> Bukti transfer sudah diunggah
                                     </span>
-                                    <a href="{{ route('donasi.bayar.bukti_transfer', ['pembayaran' => $pembayaran->id, 'token' => request()->query('token')]) }}" target="_blank" rel="noopener noreferrer">
-                                        <img src="{{ route('donasi.bayar.bukti_transfer', ['pembayaran' => $pembayaran->id, 'token' => request()->query('token')]) }}" alt="Bukti Transfer" class="upload-preview">
-                                    </a>
+                                    @php
+                                        $proofUrl = route('donasi.bayar.bukti_transfer', ['pembayaran' => $pembayaran->id, 'token' => request()->query('token')]);
+                                        $proofExtension = strtolower(pathinfo($pembayaran->bukti_transfer, PATHINFO_EXTENSION));
+                                    @endphp
+                                    @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp'], true))
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
+                                            <img src="{{ $proofUrl }}" alt="Bukti Transfer" class="upload-preview">
+                                        </a>
+                                    @else
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">
+                                            <i class="bi bi-file-earmark-pdf"></i> Lihat atau unduh bukti transfer
+                                        </a>
+                                    @endif
                                     @if ($pembayaran->transaction_status === 'pending')
                                         <p class="upload-hint">Ingin mengganti? Pilih file baru di bawah.</p>
                                     @endif
@@ -249,10 +272,11 @@
                                     <input type="hidden" name="token" value="{{ request()->query('token') }}">
                                     <label class="file-drop" for="bukti-input">
                                         <i class="bi bi-image"></i>
-                                        <span class="file-drop-text">Pilih foto bukti transfer</span>
-                                        <small class="upload-hint">JPG, PNG, WEBP &middot; maks. 5MB</small>
-                                        <input id="bukti-input" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/jpg,image/webp" required>
+                                        <span class="file-drop-text">Pilih file bukti transfer</span>
+                                        <small class="upload-hint">JPG, PNG, WEBP, HEIC, HEIF, AVIF, PDF &middot; maks. 10MB</small>
+                                        <input id="bukti-input" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf" required>
                                     </label>
+                                    <p class="alert alert--danger alert--flush" id="bukti-error" role="alert" hidden></p>
                                     <button type="submit" class="btn-upload">
                                         <i class="bi bi-send-fill"></i>
                                         {{ $pembayaran->bukti_transfer ? 'Upload Ulang Bukti Transfer' : 'Kirim Bukti Transfer' }}
@@ -271,8 +295,15 @@
 
                 <section class="pay-summary">
                     <span class="summary-eyebrow"><i class="bi bi-heart"></i> Ringkasan donasi</span>
+                    @if ($donasi->campaign?->thumbnail)
+                        <img class="summary-image" src="{{ asset('storage/' . $donasi->campaign->thumbnail) }}" alt="">
+                    @endif
                     <strong>{{ $donasi->campaign->judul ?? 'Campaign' }}</strong>
-                    <span>Nomor donasi: {{ $pembayaran->order_id }}</span>
+                    <dl class="summary-rows">
+                        <div><dt>Nomor donasi</dt><dd>{{ $pembayaran->order_id }}</dd></div>
+                        <div><dt>Metode</dt><dd>{{ $namaMetode }}</dd></div>
+                        <div><dt>Total</dt><dd class="summary-total">Rp {{ $nominalFormatted }}</dd></div>
+                    </dl>
                     <p>Terima kasih sudah ikut menyisihkan kebaikan untuk campaign ini.</p>
                 </section>
 
@@ -492,13 +523,52 @@
             window.addEventListener('scroll', onScroll, { passive: true });
         })();
 
-        // Preview nama file yang dipilih di file-drop
-        document.getElementById('bukti-input')?.addEventListener('change', function() {
-            const textEl = this.closest('.file-drop')?.querySelector('.file-drop-text');
-            if (textEl && this.files?.[0]) {
-                textEl.textContent = this.files[0].name;
-            }
-        });
+        // Baca file ke memori saat dipilih, supaya file yang tidak bisa dibaca (mis. dari
+        // penyimpanan cloud di Android) ketahuan di sini, bukan saat form sedang dikirim.
+        (function () {
+            const input = document.getElementById('bukti-input');
+            if (!input) return;
+            const textEl = input.closest('.file-drop').querySelector('.file-drop-text');
+            const errorEl = document.getElementById('bukti-error');
+            const button = input.form.querySelector('.btn-upload');
+            const emptyText = textEl.textContent;
+            let selection = 0;
+
+            const reject = (message) => {
+                input.value = '';
+                textEl.textContent = emptyText;
+                errorEl.textContent = message;
+                errorEl.hidden = false;
+            };
+
+            input.addEventListener('change', async () => {
+                const current = ++selection;
+                const file = input.files?.[0];
+                errorEl.hidden = true;
+                button.disabled = false;
+                textEl.textContent = file ? file.name : emptyText;
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) return reject('Ukuran file maksimal 10MB.');
+                if (!file.arrayBuffer) return;
+
+                button.disabled = true;
+                try {
+                    const data = await file.arrayBuffer();
+                    if (current !== selection) return;
+                    try {
+                        const transfer = new DataTransfer();
+                        transfer.items.add(new File([data], file.name, { type: file.type, lastModified: file.lastModified }));
+                        input.files = transfer.files;
+                    } catch (unsupported) {
+                        // Browser lama: kirim file asli.
+                    }
+                } catch (error) {
+                    if (current !== selection) return;
+                    reject('File tidak dapat dibaca. Simpan dulu bukti transfer ke galeri HP (misalnya dengan screenshot), lalu pilih ulang.');
+                }
+                button.disabled = false;
+            });
+        })();
     </script>
 
 </body>

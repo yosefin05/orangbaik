@@ -9,13 +9,14 @@
                 <h2>Tambah Data Legalitas</h2>
                 <p class="card-subtitle">Unggah dokumen izin atau legalitas baru untuk ditampilkan pada halaman Tentang Kami.</p>
             </div>
-            <a href="{{ route('admin.legalitas.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.legalitas.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>
 
         <form action="{{ route('admin.legalitas.store') }}" method="POST" enctype="multipart/form-data" class="admin-form">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-group">
                 <label for="judul">Judul Legalitas <span class="text-danger">*</span></label>

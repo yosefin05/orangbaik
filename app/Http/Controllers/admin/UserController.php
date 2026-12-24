@@ -34,8 +34,7 @@ class UserController extends Controller
 
         $user->update($validated);
 
-        return redirect()
-            ->route('admin.users.index')
+        return redirect($this->returnTo(request(), route('admin.users.index')))
             ->with('success', 'User berhasil diperbarui');
     }
 
@@ -45,7 +44,7 @@ class UserController extends Controller
     public function verifyEmail(Request $request, User $user)
     {
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route('admin.users.index')
+            return redirect($this->returnTo(request(), route('admin.users.index')))
                 ->with('info', 'Email user tersebut sudah terverifikasi.');
         }
 
@@ -57,11 +56,11 @@ class UserController extends Controller
                 'admin_id' => $request->user()->getKey(),
             ]);
 
-            return redirect()->route('admin.users.index')
+            return redirect($this->returnTo(request(), route('admin.users.index')))
                 ->with('success', 'Email ' . $user->email . ' berhasil diverifikasi oleh admin.');
         }
 
-        return redirect()->route('admin.users.index')
+        return redirect($this->returnTo(request(), route('admin.users.index')))
             ->with('error', 'Status verifikasi email gagal diperbarui. Silakan coba kembali.');
     }
 
@@ -69,8 +68,7 @@ class UserController extends Controller
     {
         $user->delete();
 
-        return redirect()
-            ->route('admin.users.index')
+        return redirect($this->returnTo(request(), route('admin.users.index')))
             ->with('success', 'User berhasil dihapus');
     }
 }

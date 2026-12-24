@@ -19,8 +19,10 @@
             default                               => ['badge-gray',   'Belum ada data', 'bi-dash-circle'],
         };
 
-        $showProof = $p && ($p->isManualTransfer() || $p->bukti_transfer);
-        $canVerify = $showProof && $p->isPending();
+        // Path di database belum cukup: pastikan file fisiknya benar-benar ada.
+        $hasProof = $p && filled($p->bukti_transfer) && ($proofFileExists ?? false);
+        $showProof = $p && ($p->isManualTransfer() || filled($p->bukti_transfer));
+        $canVerify = $hasProof && $p->isManualTransfer() && $p->isPending();
         $canExpire = $p && $p->isManualTransfer() && $p->isPending();
         $paymentFollowUpExpired = $p?->isPending() && !$p->isFollowUpAvailable();
         $nominal   = 'Rp ' . number_format($donasi->nominal, 0, ',', '.');
@@ -37,15 +39,6 @@
         </header>
 
         {{-- ALERT --}}
-        @if (session('success'))
-            <div class="alert alert-success"><i class="bi bi-check-circle"></i> {{ session('success') }}</div>
-        @endif
-        @if (session('warning'))
-            <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ session('warning') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="alert alert-danger"><i class="bi bi-x-circle"></i> {{ session('error') }}</div>
-        @endif
 
         @if ($canVerify)
             <div class="alert alert-warning">
@@ -243,12 +236,51 @@
                 <div class="detail-section">
                     <h3><i class="bi bi-receipt"></i> Bukti Transfer</h3>
 
-                    @if ($p->bukti_transfer)
-                        <a href="{{ route('donasi.bayar.bukti_transfer', $p->id) }}"
-                           target="_blank" rel="noopener noreferrer" class="donasi-proof">
-                            <img src="{{ route('donasi.bayar.bukti_transfer', $p->id) }}" alt="Bukti Transfer">
-                        </a>
-                        <p class="donasi-proof-hint">Klik gambar untuk melihat ukuran penuh.</p>
+                    @if (filled($p->bukti_transfer))
+                        @if (!($proofFileExists ?? false))
+                            <div class="alert alert-warning mb-0">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Path bukti tercatat, tetapi file fisiknya tidak ditemukan di penyimpanan.
+                                Jangan verifikasi pembayaran ini sebelum file berhasil dipulihkan dan diperiksa.
+                            </div>
+                        @else
+                            @php
+                                $proofUrl = route('donasi.bayar.bukti_transfer', $p->id);
+                                $proofExtension = strtolower(pathinfo($p->bukti_transfer, PATHINFO_EXTENSION));
+                            @endphp
+
+                            @if (in_array($proofExtension, ['jpg', 'jpeg', 'png', 'webp', 'avif'], true))
+                                <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer"
+                                   class="donasi-proof" aria-label="Buka bukti transfer ukuran asli">
+                                    <img src="{{ $proofUrl }}" alt="Bukti Transfer" loading="eager" decoding="async">
+                                </a>
+                                <p class="donasi-proof-hint">Pratinjau menampilkan seluruh gambar tanpa memotongnya. Klik gambar untuk membuka file asli.</p>
+                            @elseif (in_array($proofExtension, ['heic', 'heif'], true))
+                                <div class="donasi-proof-file">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                    <div>
+                                        <strong>Bukti transfer gambar {{ strtoupper($proofExtension) }}</strong>
+                                        <p>File tersimpan, tetapi pratinjau format ini bergantung pada dukungan browser/perangkat.</p>
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">Buka file asli</a>
+                                    </div>
+                                </div>
+                            @elseif ($proofExtension === 'pdf')
+                                <div class="donasi-proof-file">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    <div>
+                                        <strong>Bukti transfer PDF</strong>
+                                        <p>Buka dokumen asli untuk memeriksa seluruh halaman.</p>
+                                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">Lihat atau unduh PDF</a>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="alert alert-warning mb-0">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    Ekstensi file bukti tidak dikenali. Jangan verifikasi sebelum file diperiksa secara manual.
+                                    <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer">Coba buka file asli</a>
+                                </div>
+                            @endif
+                        @endif
                     @else
                         <div class="alert alert-info mb-0">
                             <i class="bi bi-info-circle"></i> Donatur belum mengunggah bukti transfer.
@@ -287,7 +319,7 @@
                             <i class="bi bi-receipt"></i> E-Kwitansi
                         </a>
                     @endif
-                    <a href="{{ route('admin.donasi.index') }}" class="btn-secondary">
+                    <a href="{{ \App\Support\ReturnUrl::back(route('admin.donasi.index')) }}" class="btn-secondary">
                         <i class="bi bi-arrow-left"></i> Kembali
                     </a>
                 </div>
@@ -301,6 +333,7 @@
         <dialog id="dialogApprove" class="donasi-dialog">
             <form action="{{ route('admin.donasi.approve-manual', $donasi->id) }}" method="POST" data-once>
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
                 <div class="donasi-dialog-body">
                     <div class="donasi-dialog-icon is-success"><i class="bi bi-check-circle-fill"></i></div>
@@ -322,6 +355,7 @@
         <dialog id="dialogReject" class="donasi-dialog">
             <form action="{{ route('admin.donasi.reject-manual', $donasi->id) }}" method="POST" data-once>
                 @csrf
+                @include('admin.partials.return-to')
                 @method('PATCH')
                 <div class="donasi-dialog-body">
                     <div class="donasi-dialog-icon is-danger"><i class="bi bi-x-circle-fill"></i></div>
@@ -345,11 +379,13 @@
                 </div>
             </form>
         </dialog>
+    @endif
 
-        @if ($canExpire)
+    @if ($canExpire)
             <dialog id="dialogExpire" class="donasi-dialog">
                 <form action="{{ route('admin.donasi.expire-manual', $donasi->id) }}" method="POST" data-once>
                     @csrf
+                    @include('admin.partials.return-to')
                     @method('PATCH')
                     <div class="donasi-dialog-body">
                         <div class="donasi-dialog-icon is-danger"><i class="bi bi-calendar-x"></i></div>
@@ -378,8 +414,8 @@
             </dialog>
         @endif
 
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
+        <script data-live-script>
+            (function () {
                 document.querySelectorAll('[data-dialog-open]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var dlg = document.getElementById(btn.dataset.dialogOpen);
@@ -413,7 +449,6 @@
                 @if ($errors->has('expiration_reason'))
                     document.getElementById('dialogExpire')?.showModal();
                 @endif
-            });
+            })();
         </script>
-    @endif
 @endsection

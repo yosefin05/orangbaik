@@ -1069,3 +1069,15 @@ body:not(.admin-body) > .site-footer {
         font-size: var(--fs-xxs);
     }
 }
+
+/* ---------- NOTIFIKASI HALAMAN PUBLIK ---------- */
+.ob-flash { position: fixed; top: var(--space-4); right: var(--space-4); left: var(--space-4); z-index: 2000; display: grid; gap: var(--space-2); max-width: 420px; margin-left: auto; pointer-events: none; }
+.ob-flash-item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow); color: var(--text); font-size: var(--fs-xs); pointer-events: auto; }
+.ob-flash-item p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.ob-flash-item button { border: 0; background: none; color: var(--muted); font-size: var(--fs-md); line-height: 1; cursor: pointer; }
+.ob-flash-item.is-success { border-left-color: var(--success); }
+.ob-flash-item.is-error { border-left-color: var(--danger); }
+.ob-flash-item.is-warning { border-left-color: var(--warning); }
+
+/* Hanya untuk pembaca layar */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -13,6 +13,8 @@
 </head>
 
 <body>
+
+    <x-flash />
     @php
         // Data dikirim dari controller: $formattedDonations, $totalDonasi, $totalNominal, $totalSelesai
         $donations = $formattedDonations ?? [];

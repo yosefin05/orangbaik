@@ -25,7 +25,8 @@
         </div>
         <div>
             <p class="donasi-stat-label">Total Terkumpul (Settlement)</p>
-            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>\n            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
+            <h3 class="donasi-stat-value text-gold">Rp {{ number_format($totalTerkumpul ?? 0, 0, ',', '.') }}</h3>
+            <small class="text-muted">Hanya pembayaran yang sudah settlement</small>
         </div>
     </div>
 
@@ -95,73 +96,26 @@
         </div>
 
         {{-- Filter Bar --}}
-        <form action="{{ route('admin.donasi.index') }}" method="GET" class="filter-bar">
-            <div class="filter-field">
-                <label>Cari Donatur</label>
-                <input type="text" name="search" placeholder="Nama / Email / No HP" value="{{ request('search') }}">
-            </div>
-
-            <div class="filter-field">
-                <label>Campaign</label>
-                <select name="campaign_id">
-                    <option value="">Semua Campaign</option>
-                    @foreach($campaigns as $campaign)
-                        <option value="{{ $campaign->id }}" {{ request('campaign_id') == $campaign->id ? 'selected' : '' }}>
-                            {{ Str::limit($campaign->judul, 40) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label>Status</label>
-                <select name="status">
-                    <option value="">Semua Status</option>
-                    @foreach($statuses as $status)
-                        <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                            {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa', default => ucfirst($status) } }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label>Payment Channel</label>
-                <select name="payment_channel_id">
-                    <option value="">Semua Payment Channel</option>
-                    @foreach($paymentChannels as $paymentChannel)
-                        <option value="{{ $paymentChannel->id }}" {{ request('payment_channel_id') == $paymentChannel->id ? 'selected' : '' }}>
-                            {{ $paymentChannel->name }}{{ $paymentChannel->gateway ? ' · ' . $paymentChannel->gateway->name : '' }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label>Dari Tanggal</label>
-                <input type="date" name="date_from" value="{{ request('date_from') }}">
-            </div>
-
-            <div class="filter-field">
-                <label>Sampai Tanggal</label>
-                <input type="date" name="date_to" value="{{ request('date_to') }}">
-            </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="btn-primary">
-                    <i class="bi bi-search"></i>
-                    <span>Filter</span>
-                </button>
-                <a href="{{ route('admin.donasi.index') }}" class="action-link link-blue">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Reset
-                </a>
-            </div>
-        </form>
+        <x-admin.filter :action="route('admin.donasi.index')" search-label="Cari Donatur" search-placeholder="Nama / Email / No HP">
+            <x-admin.filter-check name="campaign_id" label="Campaign" all="Semua campaign" searchable
+                :options="$campaigns->mapWithKeys(fn ($c) => [$c->id => Str::limit($c->judul, 60)])->all()" />
+            <x-admin.filter-check name="status" label="Status" all="Semua status"
+                :options="['pending' => 'Menunggu Pembayaran', 'settlement' => 'Berhasil', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa']" />
+            <x-admin.filter-check name="payment_channel_id" label="Payment Channel" all="Semua channel" searchable
+                :options="$paymentChannels->mapWithKeys(fn ($p) => [$p->id => $p->name . ($p->gateway ? ' · ' . $p->gateway->name : '')])->all()" />
+            <label class="ob-filter-field">
+                <span class="ob-filter-label">Dari Tanggal</span>
+                <input type="date" name="date_from" value="{{ is_string(request('date_from')) ? request('date_from') : '' }}">
+            </label>
+            <label class="ob-filter-field">
+                <span class="ob-filter-label">Sampai Tanggal</span>
+                <input type="date" name="date_to" value="{{ is_string(request('date_to')) ? request('date_to') : '' }}">
+            </label>
+        </x-admin.filter>
 
         <div class="table-wrapper">
 
-            <table class="data-table">
+            <table class="data-table donasi-table">
 
                 <thead>
                     <tr>
@@ -270,7 +224,7 @@
                             <td class="text-center">
                                 <div class="action-group">
 
-                                    <a href="{{ route('admin.donasi.show', $item->id) }}" class="action-link link-blue"
+                                    <a href="{{ \App\Support\ReturnUrl::with(route('admin.donasi.show', $item->id)) }}" class="action-link link-blue"
                                         title="Lihat detail donasi & bukti transfer">
                                         <i class="bi bi-eye"></i>
                                         Detail
@@ -295,6 +249,7 @@
                                               onsubmit="return confirm('Hapus donasi gagal/kedaluwarsa ini secara permanen? Data pembayaran terkait juga akan dihapus. Tindakan ini tidak dapat dibatalkan.');"
                                               style="display:inline;">
                                             @csrf
+                                            @include('admin.partials.return-to')
                                             @method('DELETE')
                                             <button type="submit" class="action-link" style="border:0;background:transparent;color:#dc3545;cursor:pointer;"
                                                     title="Hapus donasi gagal/kedaluwarsa">
@@ -318,7 +273,7 @@
                             <td colspan="9" class="empty-state text-center py-5">
                                 <div class="empty-state-content">
                                     <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
-                                    <p class="mt-2 text-muted fw-semibold">Belum ada data donasi yang ditemukan.</p>
+                                    <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>
                                 </div>
                             </td>
                         </tr>

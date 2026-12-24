@@ -3,6 +3,7 @@
 @section('page-title', 'Rekening Transfer Manual')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 <div class="manual-accounts">
     <a href="{{ route('admin.payment.gateway.index') }}" class="manual-back"><i class="bi bi-arrow-left"></i> Kembali ke Pengaturan Pembayaran</a>
 
@@ -15,17 +16,12 @@
         <a href="{{ route('admin.payment.channel.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah rekening</a>
     </header>
 
-    @if (session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
-    @if (session('warning')) <div class="alert alert-warning">{{ session('warning') }}</div> @endif
-    @if (session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif
-    @if ($errors->any())
-        <div class="alert alert-danger"><strong>Periksa kembali data rekening.</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-    @endif
 
     <div class="manual-notice"><i class="bi bi-info-circle"></i><span>Halaman ini hanya untuk rekening transfer manual. Midtrans dan Flip menggunakan kredensial serta metode pembayaran yang diatur melalui akun masing-masing provider.</span></div>
 
     <form action="{{ route('admin.payment.channel.batch') }}" method="POST" id="manualAccountForm">
         @csrf
+        @include('admin.partials.return-to')
         <div id="deletedIdsContainer"></div>
         <div class="manual-account-list">
             @forelse ($channels as $index => $channel)
@@ -137,8 +133,8 @@
 @endpush
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
+<script data-live-script>
+(() => {
     const form = document.getElementById('manualAccountForm');
     const deleted = document.getElementById('deletedIdsContainer');
     form?.querySelectorAll('[data-remove]').forEach((button) => {
@@ -155,6 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card?.remove();
         });
     });
-});
+})();
 </script>
 @endpush

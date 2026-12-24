@@ -336,6 +336,22 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
+
+/* Toast flash messages — timing and interaction match the admin panel. */
+document.querySelectorAll('[data-toast]').forEach(function (toast) {
+    const close = function () {
+        toast.classList.add('is-leaving');
+        window.setTimeout(function () { toast.remove(); }, 200);
+    };
+    const closeButton = toast.querySelector('[data-toast-close]');
+    if (closeButton) closeButton.addEventListener('click', close);
+    if (toast.hasAttribute('data-persist')) return;
+
+    const timer = window.setTimeout(close, toast.classList.contains('is-warning') ? 10000 : 6000);
+    toast.addEventListener('mouseenter', function () { window.clearTimeout(timer); });
+    toast.addEventListener('focusin', function () { window.clearTimeout(timer); });
+});
+
 /* ============================================================
    8. TOAST NOTIFICATION
 ============================================================ */

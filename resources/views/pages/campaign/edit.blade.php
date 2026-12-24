@@ -15,6 +15,8 @@
 
 <body>
 
+    <x-flash />
+
     @include('components.header')
 
     <main class="campaign-create-page">
@@ -35,6 +37,9 @@
                     class="campaign-create-layout" id="campaignCreateForm" novalidate>
                     @csrf
                     @method('PUT')
+                    @if (old('return_to', request()->query('return_to')) === '/penggalang/dashboard')
+                        <input type="hidden" name="return_to" value="/penggalang/dashboard">
+                    @endif
 
                     {{-- LEFT FORM --}}
                     <div class="campaign-create-main">

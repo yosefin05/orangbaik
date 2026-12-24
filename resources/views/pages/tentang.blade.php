@@ -59,9 +59,15 @@
             </div>
 
             <div class="about-hero-image">
-                <img
-                    src="{{ asset('assets/about-person.png') }}"
-                    alt="Relawan orangbaik.id">
+                @if (file_exists(public_path('assets/about-person.png')))
+                    <img
+                        src="{{ asset('assets/about-person.png') }}"
+                        alt="Relawan orangbaik.id">
+                @else
+                    <img
+                        src="{{ asset('assets/fundraiser.png') }}"
+                        alt="Ilustrasi penggalangan dana orangbaik.id">
+                @endif
 
                 <span class="about-hero-badge">
                     <i class="bi bi-patch-check-fill"></i>

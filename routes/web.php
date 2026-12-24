@@ -143,6 +143,7 @@ Route::match(['get', 'post'], '/campaign/{slug}/donasi', function (Request $requ
 });
 Route::get('/donasi/instruksi/{pembayaran}', [DonasiController::class, 'instruksi'])->name('donasi.bayar.instruksi');
 Route::post('/donasi/instruksi/{pembayaran}/upload-bukti', [DonasiController::class, 'uploadBukti'])->name('donasi.bayar.upload_bukti');
+Route::get('/donasi/instruksi/{pembayaran}/konfirmasi', [DonasiController::class, 'konfirmasiBukti'])->name('donasi.bayar.konfirmasi');
 Route::get('/donasi/instruksi/{pembayaran}/bukti-transfer', [DonasiController::class, 'viewBuktiTransfer'])->name('donasi.bayar.bukti_transfer');
 Route::get('/donasi/status/{status}', [DonasiController::class, 'status'])->name('donasi.status');
 Route::get('/donasi/pembayaran/{pembayaran}/status', [DonasiController::class, 'paymentStatus'])->name('donasi.payment.status');
@@ -277,6 +278,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/fundraiser/{fundraiser}/alias', [FundraiserController::class, 'updateShortAlias'])->name('fundraiser.alias.update');
 
 });
+
+// First-party analytics beacon (hanya donate_button_click; event pembayaran dicatat server-side)
+Route::post('/analytics/event', [\App\Http\Controllers\AnalyticsEventController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('analytics.event');
 
 require __DIR__ . '/admin.php';
 

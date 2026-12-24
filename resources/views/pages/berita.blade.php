@@ -18,11 +18,13 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/berita.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/berita.css') }}?v={{ filemtime(public_path('css/berita.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
 <body>
+
+    <x-flash />
 
     @php
         $urlTambahBerita = null;
@@ -43,7 +45,7 @@
     {{-- HEADER UTAMA --}}
     @include('components.header')
 
-    <main class="berita-page page-wrapper">
+    <main class="berita-page page-wrapper" data-live>
 
         <section class="berita-section">
             <div class="container">
@@ -212,7 +214,7 @@
                 @elseif (is_object($beritas) && method_exists($beritas, 'links'))
 
                     <div class="berita-pagination-fallback">
-                        {{ $beritas->links() }}
+                        {{ $beritas->onEachSide(1)->links('vendor.pagination.orangbaik') }}
                     </div>
 
                 @endif

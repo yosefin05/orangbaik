@@ -42,6 +42,8 @@
 
 <body>
 
+    <x-flash :only="['warning', 'info']" />
+
     @include('components.header')
 
     {{-- Header mobile: transparan di atas hero; setelah scroll jadi solid
@@ -55,12 +57,34 @@
 
     <main class="campaign-detail-page">
 
-        @if (session('success'))
-            <div class="alert-success">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="alert-error">{{ session('error') }}</div>
-        @endif
+        <div class="ds-toasts" id="dsToasts" role="region" aria-label="Notifikasi" aria-live="polite">
+            @if (session('success'))
+                <div class="ds-toast is-success" data-toast role="status">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <p>{{ session('success') }}</p>
+                    <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="ds-toast is-error" data-toast data-persist role="alert">
+                    <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                    <p>{{ session('error') }}</p>
+                    <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+            @if ($errors->has('short_alias'))
+                <div class="ds-toast is-error" data-toast data-persist role="alert">
+                    <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                    <div class="ds-toast-body">
+                        <strong>Periksa kembali isian berikut:</strong>
+                        <ul>
+                            <li>{{ $errors->first('short_alias') }}</li>
+                        </ul>
+                    </div>
+                    <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+        </div>
 
         <div class="container detail-container">
             <div class="detail-layout">
@@ -70,26 +94,9 @@
                 {{-- ========================================================== --}}
                 <div class="detail-main">
                     @php
-                        $hariIni = \Carbon\Carbon::today();
-                        $mulai = \Carbon\Carbon::parse($campaign->tanggal_mulai)->startOfDay();
-                        $akhir = $campaign->tanggal_berakhir
-                            ? \Carbon\Carbon::parse($campaign->tanggal_berakhir)->endOfDay()
-                            : null;
-
-                        if ($hariIni->lt($mulai)) {
-                            $statusHari = 'Mulai dalam ' . $hariIni->diffInDays($mulai) . ' hari';
-                            $statusHariClass = 'is-upcoming';
-                        } elseif ($akhir === null) {
-                            $statusHari = 'Tanpa batas waktu';
-                            $statusHariClass = 'is-ongoing';
-                        } elseif ($hariIni->gt($akhir)) {
-                            $statusHari = 'Campaign berakhir';
-                            $statusHariClass = 'is-ended';
-                        } else {
-                            $sisaHari = (int) $hariIni->diffInDays($akhir);
-                            $statusHari = $sisaHari == 0 ? 'Hari terakhir' : $sisaHari . ' Hari lagi';
-                            $statusHariClass = $sisaHari <= 3 ? 'is-urgent' : 'is-ongoing';
-                        }
+                        $statusWaktu = $campaign->getTimeStatus();
+                        $statusHari = $statusWaktu['label'];
+                        $statusHariClass = $statusWaktu['class'];
                     @endphp
 
                     <div class="hero-wrapper">
@@ -343,7 +350,12 @@
                             <img src="{{ asset('storage/' . ($campaign->penggalangDana->foto_profil ?? 'assets/logo-icon.png')) }}"
                                 alt="{{ $campaign->penggalangDana->nama_penggalang }}">
                             <div>
-                                <h4>{{ $campaign->penggalangDana->nama_penggalang ?? 'orangbaik.id' }}</h4>
+                                <h4>
+                                    {{ $campaign->penggalangDana->nama_penggalang ?? 'orangbaik.id' }}
+                                    @if ($campaign->penggalangDana && $campaign->penggalangDana->verified && $campaign->penggalangDana->isEntity())
+                                        <i class="bi bi-patch-check-fill" style="color: #2563eb;" title="Penggalang dana terverifikasi" aria-label="Penggalang dana terverifikasi"></i>
+                                    @endif
+                                </h4>
                             </div>
                         </a>
                     </div>
@@ -412,7 +424,7 @@
                                         <span class="campaign-fundraiser-impact-avatar" aria-hidden="true">{{ strtoupper(substr($stat['name'], 0, 1)) }}</span>
                                         <div class="campaign-fundraiser-impact-person">
                                             <strong class="campaign-fundraiser-impact-name">{{ $stat['name'] }}</strong>
-                                            <span>{{ number_format($stat['donor_count'], 0, ',', '.') }} orang berhasil diajak</span>
+                                            <span>{{ number_format($stat['donor_count'], 0, ',', '.') }} aksi donasi berhasil</span>
                                         </div>
                                         <div class="campaign-fundraiser-impact-total">
                                             <strong>Rp{{ number_format($stat['total_amount'], 0, ',', '.') }}</strong>
@@ -724,6 +736,11 @@
             }
         };
     </script>
+
+    <script src="{{ asset('js/analytics-beacon.js') }}" defer
+        data-campaign="{{ $campaign->getRouteSlug() }}"
+        data-token="{{ csrf_token() }}"
+        data-endpoint="{{ route('analytics.event') }}"></script>
 
     <script src="{{ asset('js/campaign-show.js') }}" defer></script>  
 

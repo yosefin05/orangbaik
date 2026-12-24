@@ -1,14 +1,12 @@
 @php
-    // Kategori yang sedang dipilih (dari ?kategori=...).
-    // Cocokkan ke slug ATAU id; jika tidak ditemukan dianggap tidak ada kategori.
-    $kategoriDipilih = (string) request('kategori');
+    // Kategori yang dipilih (dari ?kategori= atau ?kategori[]=), cocok slug ATAU id.
+    $kategoriTerpilih = $kategori->filter(
+        fn ($item) => $kategoriValues->contains((string) $item->slug)
+            || $kategoriValues->contains((string) $item->id)
+    )->values();
 
-    $kategoriAktif = $kategoriDipilih !== ''
-        ? $kategori->first(
-            fn ($item) => (string) $item->slug === $kategoriDipilih
-                || (string) $item->id === $kategoriDipilih
-        )
-        : null;
+    // Mode "satu kategori" (judul di header mobile) hanya bila tepat satu dipilih.
+    $kategoriAktif = $kategoriTerpilih->count() === 1 ? $kategoriTerpilih->first() : null;
 
     // Ikon kategori (dipakai grid kategori & panel filter)
     $kategoriIcons = [
@@ -20,21 +18,22 @@
     ];
 
     // Status filter aktif (untuk tombol & badge di bar filter)
-    $jenisAktif = in_array(request('jenis'), ['individu', 'organisasi'], true)
-        ? request('jenis')
-        : null;
+    $jumlahKategori = $kategoriTerpilih->count();
+    $jumlahJenis = count($selectedJenis);
+    $jumlahFilter = count($selectedFilterIds);
 
-    $jumlahFilter = count($selectedFilterIds ?? []);
-
-    $adaFilter = $kategoriAktif
-        || $jenisAktif
+    $adaFilter = $kategoriValues->isNotEmpty()
+        || $jumlahJenis > 0
         || $jumlahFilter > 0
-        || request()->filled('penggalang_id');
+        || request()->filled('penggalang_id')
+        || request()->filled('q')
+        || request()->filled('search');
 
     $jenisOptions = [
-        '' => ['Semua jenis', 'bi-people'],
         'individu' => ['Individu', 'bi-person'],
         'organisasi' => ['Organisasi', 'bi-building'],
+        'yayasan_lembaga' => ['Yayasan/Lembaga', 'bi-bank'],
+        'komunitas' => ['Komunitas', 'bi-people'],
     ];
 @endphp
 
@@ -61,7 +60,7 @@
 
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}?v={{ filemtime(public_path('css/header-footer.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 </head>
 
@@ -76,7 +75,7 @@
             : null,
     ])
 
-    <main class="main donasi-page">
+    <main class="main donasi-page" data-live>
 
         {{-- ==========================================
             1. FILTER DONASI
@@ -102,6 +101,12 @@
                         <input type="hidden" name="penggalang_id" value="{{ request('penggalang_id') }}">
                     @endif
 
+                    {{-- pertahankan kata kunci pencarian saat filter diterapkan --}}
+                    @php $kataKunci = request('q', request('search')); @endphp
+                    @if (is_string($kataKunci) && $kataKunci !== '')
+                        <input type="hidden" name="q" value="{{ $kataKunci }}">
+                    @endif
+
                     <div class="filter-bar">
 
                         {{-- ---------- KATEGORI (pilih satu) ---------- --}}
@@ -109,7 +114,7 @@
 
                             <button
                                 type="button"
-                                class="filter-trigger {{ $kategoriAktif ? 'is-active' : '' }}"
+                                class="filter-trigger {{ $jumlahKategori > 0 ? 'is-active' : '' }}"
                                 data-filter-trigger
                                 aria-haspopup="dialog"
                                 aria-expanded="false"
@@ -119,6 +124,9 @@
                                 <span class="filter-trigger-text">
                                     {{ $kategoriAktif?->nama_kategori ?? 'Kategori' }}
                                 </span>
+                                @if ($jumlahKategori > 1)
+                                    <span class="filter-trigger-count">{{ $jumlahKategori }}</span>
+                                @endif
                                 <i class="bi bi-chevron-down filter-trigger-caret"></i>
                             </button>
 
@@ -141,27 +149,13 @@
 
                                 <div class="filter-panel-body">
 
-                                    <label class="filter-option">
-                                        <input
-                                            type="radio"
-                                            name="kategori"
-                                            value=""
-                                            {{ $kategoriAktif ? '' : 'checked' }}
-                                        >
-                                        <span class="filter-option-main">
-                                            <img class="filter-option-icon" src="{{ asset('assets/lainnya.svg') }}" alt="">
-                                            <span>Semua kategori</span>
-                                        </span>
-                                        <span class="filter-option-mark" aria-hidden="true"></span>
-                                    </label>
-
                                     @foreach ($kategori as $item)
                                         <label class="filter-option">
                                             <input
-                                                type="radio"
-                                                name="kategori"
+                                                type="checkbox"
+                                                name="kategori[]"
                                                 value="{{ $item->slug }}"
-                                                {{ $kategoriAktif && $kategoriAktif->id == $item->id ? 'checked' : '' }}
+                                                {{ $kategoriTerpilih->contains('id', $item->id) ? 'checked' : '' }}
                                             >
                                             <span class="filter-option-main">
                                                 <img
@@ -171,7 +165,7 @@
                                                 >
                                                 <span>{{ $item->nama_kategori }}</span>
                                             </span>
-                                            <span class="filter-option-mark" aria-hidden="true"></span>
+                                            <span class="filter-option-mark is-check" aria-hidden="true"></span>
                                         </label>
                                     @endforeach
 
@@ -190,7 +184,7 @@
 
                             <button
                                 type="button"
-                                class="filter-trigger {{ $jenisAktif ? 'is-active' : '' }}"
+                                class="filter-trigger {{ $jumlahJenis > 0 ? 'is-active' : '' }}"
                                 data-filter-trigger
                                 aria-haspopup="dialog"
                                 aria-expanded="false"
@@ -198,8 +192,11 @@
                             >
                                 <i class="bi bi-people filter-trigger-icon"></i>
                                 <span class="filter-trigger-text">
-                                    {{ $jenisAktif ? ucfirst($jenisAktif) : 'Jenis' }}
+                                    {{ $jumlahJenis === 1 ? $jenisOptions[$selectedJenis[0]][0] : 'Jenis' }}
                                 </span>
+                                @if ($jumlahJenis > 1)
+                                    <span class="filter-trigger-count">{{ $jumlahJenis }}</span>
+                                @endif
                                 <i class="bi bi-chevron-down filter-trigger-caret"></i>
                             </button>
 
@@ -225,10 +222,10 @@
                                     @foreach ($jenisOptions as $value => [$label, $icon])
                                         <label class="filter-option">
                                             <input
-                                                type="radio"
-                                                name="jenis"
+                                                type="checkbox"
+                                                name="jenis[]"
                                                 value="{{ $value }}"
-                                                {{ (string) $jenisAktif === (string) $value ? 'checked' : '' }}
+                                                {{ in_array($value, $selectedJenis, true) ? 'checked' : '' }}
                                             >
                                             <span class="filter-option-main">
                                                 <span class="filter-option-glyph">
@@ -236,7 +233,7 @@
                                                 </span>
                                                 <span>{{ $label }}</span>
                                             </span>
-                                            <span class="filter-option-mark" aria-hidden="true"></span>
+                                            <span class="filter-option-mark is-check" aria-hidden="true"></span>
                                         </label>
                                     @endforeach
 
@@ -250,16 +247,8 @@
 
                         </div>
 
-                        {{-- ---------- FILTER (checklist) ----------
-                             Mobile : tombol + bottom sheet.
-                             Desktop: tombol disembunyikan, pilihan tampil
-                                      langsung sebagai chip (lihat .is-inline). --}}
-                        <div class="filter-item is-inline" data-filter-item data-filter-inline>
-
-                            <span class="filter-inline-label">
-                                <i class="bi bi-funnel"></i>
-                                Filter
-                            </span>
+                        {{-- ---------- FILTER (checklist) ---------- --}}
+                        <div class="filter-item" data-filter-item>
 
                             <button
                                 type="button"
@@ -325,24 +314,49 @@
 
                         </div>
 
-                        {{-- Hapus semua filter --}}
-                        @if ($adaFilter)
-                            <a
-                                href="{{ route('donasi') }}"
-                                class="filter-reset"
-                                aria-label="Hapus semua filter"
-                            >
-                                <i class="bi bi-x-lg"></i>
-                                <span>Hapus semua</span>
-                            </a>
-                        @endif
-
                     </div>
 
                     {{-- penangkap klik di luar panel --}}
                     <div class="filter-backdrop" data-filter-backdrop></div>
 
                 </form>
+
+                {{-- Filter yang sedang aktif; tiap chip dapat dilepas satu per satu --}}
+                @if ($adaFilter)
+                    @php
+                        $chipBase = request()->except(['page', 'kategori', 'jenis', 'jenis_penggalang', 'filter_ids']);
+                        $kategoriSlugs = $kategoriTerpilih->map(fn ($k) => (string) ($k->slug ?: $k->id))->values()->all();
+                        $chipQuery = fn (array $ganti) => route('donasi', array_filter(
+                            array_merge($chipBase, ['kategori' => $kategoriSlugs, 'jenis' => $selectedJenis, 'filter_ids' => $selectedFilterIds], $ganti),
+                            fn ($v) => $v !== null && $v !== [] && $v !== ''
+                        ));
+                        $kataKunci = request('q', request('search'));
+                    @endphp
+                    <div class="active-filters" aria-label="Filter aktif">
+                        <span class="active-filters-label">Dipilih:</span>
+                        @foreach ($kategoriTerpilih as $item)
+                            <a class="active-chip" href="{{ $chipQuery(['kategori' => array_values(array_diff($kategoriSlugs, [(string) ($item->slug ?: $item->id)]))]) }}" aria-label="Lepas kategori {{ $item->nama_kategori }}">
+                                {{ $item->nama_kategori }} <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                        @foreach ($selectedJenis as $value)
+                            <a class="active-chip" href="{{ $chipQuery(['jenis' => array_values(array_diff($selectedJenis, [$value]))]) }}" aria-label="Lepas jenis {{ $jenisOptions[$value][0] }}">
+                                {{ $jenisOptions[$value][0] }} <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                        @foreach ($filters->whereIn('id', $selectedFilterIds) as $filter)
+                            <a class="active-chip" href="{{ $chipQuery(['filter_ids' => array_values(array_diff($selectedFilterIds, [$filter->id]))]) }}" aria-label="Lepas filter {{ $filter->nama_filter }}">
+                                {{ $filter->nama_filter }} <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                        @if (is_string($kataKunci) && $kataKunci !== '')
+                            <a class="active-chip" href="{{ $chipQuery(['q' => null, 'search' => null]) }}" aria-label="Lepas pencarian">
+                                “{{ \Illuminate\Support\Str::limit($kataKunci, 30) }}” <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                        <a class="active-clear" href="{{ route('donasi') }}">Hapus Filter</a>
+                    </div>
+                @endif
 
             </div>
         </section>
@@ -355,20 +369,9 @@
               Desktop menampilkan judul kategori ringkas;
               di mobile nama kategori ada di header.
         =========================================== --}}
-        @if ($kategoriAktif)
+        @if ($kategoriValues->isNotEmpty())
 
-            <section class="donasi-kategori-bar">
-                <div class="container">
-                    <div class="donasi-kategori-title">
-                        <h1>{{ $kategoriAktif->nama_kategori }}</h1>
-
-                        <a href="{{ route('donasi') }}">
-                            <i class="bi bi-grid"></i>
-                            Semua kategori
-                        </a>
-                    </div>
-                </div>
-            </section>
+            <h1 class="sr-only">{{ $kategoriTerpilih->isNotEmpty() ? 'Donasi ' . $kategoriTerpilih->pluck('nama_kategori')->join(', ') : 'Kategori tidak ditemukan' }}</h1>
 
         @else
 
@@ -400,7 +403,8 @@
 
                         @endforeach
 
-                        {{-- Kategori lainnya --}}
+                        {{-- Kategori lainnya (dilewati bila sudah ada di data) --}}
+                        @unless ($kategori->contains(fn ($item) => strcasecmp($item->nama_kategori, 'Lainnya') === 0))
                         <a
                             href="{{ route('donasi') }}"
                             class="category-item"
@@ -414,6 +418,7 @@
 
                             <p>Lainnya</p>
                         </a>
+                        @endunless
 
                     </div>
 
@@ -426,7 +431,8 @@
         {{-- ==========================================
             3. CAMPAIGN DARURAT
         =========================================== --}}
-        <section class="section section-band section-tone tone-danger donasi-campaign-section">
+        @if (! $adaFilter || $darurat->isNotEmpty())
+        <section class="section section-band section-tone tone-danger donasi-campaign-section is-campaign-slider">
             <div class="container">
 
                 <h2 class="section-title">
@@ -469,12 +475,14 @@
 
             </div>
         </section>
+        @endif
 
 
         {{-- ==========================================
             4. CAMPAIGN TERBARU
             Di mobile: hanya thumbnail (judul disembunyikan secara visual)
         =========================================== --}}
+        @if (! $adaFilter || $campaignTerbaru->isNotEmpty())
         <section class="section section-new section-tone tone-secondary">
             <div class="container">
 
@@ -551,12 +559,14 @@
 
             </div>
         </section>
+        @endif
 
 
         {{-- ==========================================
             5. PEMBERDAYAAN BERKELANJUTAN
         =========================================== --}}
-        <section class="section section-band section-tone tone-success donasi-campaign-section">
+        @if (! $adaFilter || $pemberdayaan->isNotEmpty())
+        <section class="section section-band section-tone tone-success donasi-campaign-section is-campaign-slider">
             <div class="container">
 
                 <h2 class="section-title">
@@ -599,13 +609,15 @@
 
             </div>
         </section>
+        @endif
 
 
         {{-- ==========================================
             6. CAMPAIGN LAINNYA
             Model list (sama seperti "Pilih Kategori Favoritmu" di landing)
         =========================================== --}}
-        <section class="section section-tone tone-primary donasi-campaign-section">
+        @if (! $adaFilter || $campaigns->isNotEmpty())
+        <section class="section section-tone tone-primary donasi-campaign-section is-campaign-slider" id="campaign-lainnya">
             <div class="container">
 
                 <h2 class="section-title">
@@ -621,6 +633,8 @@
                         @endforeach
 
                     </div>
+
+                {{ $campaigns->onEachSide(1)->links('vendor.pagination.orangbaik') }}
 
                 @else
 
@@ -648,8 +662,10 @@
 
             </div>
         </section>
+        @endif
 
 
+        @if (! $adaFilter || $campaignAktif->isNotEmpty())
         <section class="section section-tone tone-primary donasi-campaign-section">
             <div class="container">
                 <h2 class="section-title">Campaign Aktif</h2>
@@ -670,6 +686,22 @@
                 @endif
             </div>
         </section>
+        @endif
+
+        @if ($adaFilter && $darurat->isEmpty() && $campaignTerbaru->isEmpty() && $pemberdayaan->isEmpty() && $campaigns->isEmpty() && $campaignAktif->isEmpty())
+            <section class="section">
+                <div class="container">
+                    <div class="empty-state">
+                        <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                        <h2 class="empty-state-title">Belum ada campaign yang cocok</h2>
+                        <p class="empty-state-text">Coba kurangi atau ganti pilihan filter.</p>
+                        <div class="empty-state-action">
+                            <a href="{{ route('donasi') }}" class="btn btn-primary btn-sm">Lihat semua campaign</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
 
     </main>
 
@@ -693,29 +725,7 @@
     @include('components.footer')
 
     <script src="{{ asset('js/header.js') }}"></script>
-    <script src="{{ asset('js/donasi.js') }}"></script>
+    <script src="{{ asset('js/donasi.js') }}?v={{ filemtime(public_path('js/donasi.js')) }}"></script>
 
-    {{-- Desktop: chip filter langsung diterapkan saat dicentang.
-         Di mobile (bottom sheet) tetap memakai tombol "Terapkan". --}}
-    <script>
-        (function () {
-            var form = document.getElementById('filterForm');
-            if (!form) return;
-
-            var desktop = window.matchMedia('(min-width: 769px)');
-
-            form.querySelectorAll('[data-filter-inline] input[type="checkbox"]').forEach(function (input) {
-                input.addEventListener('change', function () {
-                    if (!desktop.matches) return;
-
-                    if (form.requestSubmit) {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
-                });
-            });
-        })();
-    </script>
 </body>
 </html>

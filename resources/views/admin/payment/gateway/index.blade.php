@@ -3,6 +3,7 @@
 @section('page-title', 'Payment Gateway')
 
 @section('content')
+@include('admin.partials.payment-tabs')
 
     {{-- ================================================================ --}}
     {{-- HEADER + BREADCRUMB                                              --}}
@@ -23,37 +24,9 @@
     {{-- ================================================================ --}}
     {{-- ALERT MESSAGES                                                   --}}
     {{-- ================================================================ --}}
-    @if (session('success'))
-        <div class="alert alert-success">
-            <i class="bi bi-check-circle-fill"></i>
-            {{ session('success') }}
-        </div>
-    @endif
 
-    @if (session('warning'))
-        <div class="alert alert-warning">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-            {{ session('warning') }}
-        </div>
-    @endif
 
-    @if (session('error'))
-        <div class="alert alert-danger">
-            <i class="bi bi-x-circle-fill"></i>
-            {{ session('error') }}
-        </div>
-    @endif
 
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <i class="bi bi-x-circle-fill"></i>
-            <ul style="margin: 0; padding-left: 1rem;">
-                @foreach ($errors->all() as $err)
-                    <li>{{ $err }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     {{-- ================================================================ --}}
     {{-- GATEWAY CARDS                                                    --}}
@@ -124,6 +97,7 @@
                         <form action="{{ route('admin.payment.gateway.destroy', $gateway) }}" method="POST"
                             onsubmit="return confirm('Hapus gateway {{ $gateway->name }}?')">
                             @csrf
+                            @include('admin.partials.return-to')
                             @method('DELETE')
                             <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus Gateway">
                                 <i class="bi bi-trash"></i>

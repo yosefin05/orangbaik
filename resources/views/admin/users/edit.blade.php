@@ -21,7 +21,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.users.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.users.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
@@ -33,6 +33,7 @@
         <form action="{{ route('admin.users.update', $user) }}" method="POST" class="form-wrapper">
 
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             {{-- Row 1: Nama & Email --}}

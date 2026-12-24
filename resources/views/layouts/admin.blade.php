@@ -35,6 +35,9 @@
     {{-- ============================================================ --}}
     <link rel="stylesheet" href="{{ asset('css/admin/refinement.css') }}?v={{ filemtime(public_path('css/admin/refinement.css')) }}">
 
+    {{-- DESIGN SYSTEM v2 (evolusi, bukan rebrand) - dimuat terakhir agar konsisten di seluruh halaman admin --}}
+    <link rel="stylesheet" href="{{ asset('css/admin/design-system.css') }}?v={{ filemtime(public_path('css/admin/design-system.css')) }}">
+
     {{-- ============================================================ --}}
     {{-- BOOTSTRAP ICONS --}}
     {{-- ============================================================ --}}
@@ -56,30 +59,32 @@
         {{-- ========================================================== --}}
         {{-- SIDEBAR --}}
         {{-- ========================================================== --}}
-        <aside class="sidebar">
+        <aside class="sidebar" id="adminSidebar">
 
             <a href="{{ route('home') }}" class="sidebar-brand">
                 <h1>OrangBaik<span>.id</span></h1>
                 <p>Admin Panel</p>
             </a>
 
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Navigasi admin">
 
-                {{-- Dashboard --}}
+                {{-- Ringkasan --}}
                 <a href="{{ route('admin.dashboard') }}"
-                    class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                    class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+                    @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                     <i class="bi bi-speedometer2"></i>
                     <span>Dashboard</span>
                 </a>
 
-                {{-- User --}}
                 <a href="{{ route('admin.users.index') }}"
                     class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                     <i class="bi bi-person"></i>
                     <span>User</span>
                 </a>
 
-                {{-- Penggalang Dana --}}
+                {{-- Penggalangan --}}
+                <p class="sidebar-group-label">Penggalangan</p>
+
                 <a href="{{ route('admin.penggalang_dana.index') }}"
                     class="{{ request()->routeIs('admin.penggalang_dana.*') ? 'active' : '' }}">
                     <i class="bi bi-people"></i>
@@ -89,7 +94,6 @@
                     @endif
                 </a>
 
-                {{-- Campaign --}}
                 <a href="{{ route('admin.campaign.index') }}"
                     class="{{ request()->routeIs('admin.campaign.*') ? 'active' : '' }}">
                     <i class="bi bi-megaphone"></i>
@@ -99,31 +103,15 @@
                     @endif
                 </a>
 
-                {{-- Fundraiser --}}
                 <a href="{{ route('admin.fundraiser.index') }}"
                     class="{{ request()->routeIs('admin.fundraiser.*') ? 'active' : '' }}">
                     <i class="bi bi-person-hearts"></i>
                     <span>Fundraiser</span>
                 </a>
 
-                {{-- Berita --}}
-                <a href="{{ route('admin.berita.index') }}"
-                    class="{{ request()->routeIs('admin.berita.*') ? 'active' : '' }}">
-                    <i class="bi bi-newspaper"></i>
-                    <span>Berita</span>
-                </a>
+                {{-- Keuangan --}}
+                <p class="sidebar-group-label">Keuangan</p>
 
-                {{-- Komentar --}}
-                <a href="{{ route('admin.komentar.index') }}"
-                    class="{{ request()->routeIs('admin.komentar.*') ? 'active' : '' }}">
-                    <i class="bi bi-chat-dots"></i>
-                    <span>Komentar</span>
-                    @if(isset($adminNavBadges['komentar']) && $adminNavBadges['komentar'] > 0)
-                        <span class="admin-nav-badge">{{ $adminNavBadges['komentar'] }}</span>
-                    @endif
-                </a>
-
-                {{-- DONASI --}}
                 <a href="{{ route('admin.donasi.index') }}"
                     class="{{ request()->routeIs('admin.donasi.*') ? 'active' : '' }}">
                     <i class="bi bi-wallet2"></i>
@@ -133,55 +121,65 @@
                     @endif
                 </a>
 
-                {{-- PAYMENT --}}
                 <a href="{{ route('admin.payment.gateway.index') }}"
                     class="{{ request()->routeIs('admin.payment.*') ? 'active' : '' }}">
                     <i class="bi bi-credit-card"></i>
                     <span>Payment</span>
                 </a>
 
-                {{-- Filter --}}
-                <a href="{{ route('admin.filter.index') }}"
-                    class="{{ request()->routeIs('admin.filter.*') ? 'active' : '' }}">
-                    <i class="bi bi-funnel"></i>
-                    <span>Filter</span>
-                </a>
-
-                {{-- Testimoni --}}
-                <a href="{{ route('admin.testimoni.index') }}"
-                    class="{{ request()->routeIs('admin.testimoni.*') ? 'active' : '' }}">
-                    <i class="bi bi-chat-heart"></i>
-                    <span>Testimoni</span>
-                </a>
-
-                {{-- Legalitas --}}
-                <a href="{{ route('admin.legalitas.index') }}"
-                    class="{{ request()->routeIs('admin.legalitas.*') ? 'active' : '' }}">
-                    <i class="bi bi-patch-check"></i>
-                    <span>Legalitas</span>
-                </a>
-
-                {{-- Laporan Keuangan --}}
                 <a href="{{ route('admin.laporan-keuangan.index') }}"
                     class="{{ request()->routeIs('admin.laporan-keuangan.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-bar-graph"></i>
                     <span>Laporan Keuangan</span>
                 </a>
 
-                {{-- Syarat & Ketentuan --}}
+                {{-- Konten --}}
+                <p class="sidebar-group-label">Konten</p>
+
+                <a href="{{ route('admin.berita.index') }}"
+                    class="{{ request()->routeIs('admin.berita.*') ? 'active' : '' }}">
+                    <i class="bi bi-newspaper"></i>
+                    <span>Berita</span>
+                </a>
+
+                <a href="{{ route('admin.komentar.index') }}"
+                    class="{{ request()->routeIs('admin.komentar.*') ? 'active' : '' }}">
+                    <i class="bi bi-chat-dots"></i>
+                    <span>Komentar</span>
+                    @if(isset($adminNavBadges['komentar']) && $adminNavBadges['komentar'] > 0)
+                        <span class="admin-nav-badge">{{ $adminNavBadges['komentar'] }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.testimoni.index') }}"
+                    class="{{ request()->routeIs('admin.testimoni.*') ? 'active' : '' }}">
+                    <i class="bi bi-chat-heart"></i>
+                    <span>Testimoni</span>
+                </a>
+
+                <a href="{{ route('admin.filter.index') }}"
+                    class="{{ request()->routeIs('admin.filter.*') ? 'active' : '' }}">
+                    <i class="bi bi-funnel"></i>
+                    <span>Filter</span>
+                </a>
+
+                <a href="{{ route('admin.legalitas.index') }}"
+                    class="{{ request()->routeIs('admin.legalitas.*') ? 'active' : '' }}">
+                    <i class="bi bi-patch-check"></i>
+                    <span>Legalitas</span>
+                </a>
+
                 <a href="{{ route('admin.syarat-ketentuan.index') }}"
                     class="{{ request()->routeIs('admin.syarat-ketentuan.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-text"></i>
                     <span>Syarat & Ketentuan</span>
                 </a>
 
-                {{-- FAQ --}}
                 <a href="{{ route('admin.faq.index') }}"
                     class="{{ request()->routeIs('admin.faq.*') ? 'active' : '' }}">
                     <i class="bi bi-question-circle"></i>
                     <span>FAQ</span>
                 </a>
-
 
             </nav>
 
@@ -194,13 +192,28 @@
         {{-- ========================================================== --}}
         {{-- MAIN CONTENT --}}
         {{-- ========================================================== --}}
+        <div class="sidebar-backdrop" id="adminSidebarBackdrop" hidden></div>
+
         <div class="main-content">
 
             {{-- ======================================================== --}}
             {{-- TOPBAR --}}
             {{-- ======================================================== --}}
             <header class="topbar">
-                <h1>@yield('page-title', 'Dashboard Control Panel')</h1>
+                <div class="topbar-context">
+                    <button type="button" class="topbar-menu-btn" id="adminMenuToggle"
+                        aria-label="Buka menu navigasi" aria-controls="adminSidebar" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="topbar-title">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <a href="{{ route('admin.dashboard') }}">Admin</a>
+                            <i class="bi bi-chevron-right"></i>
+                            <span>@yield('breadcrumb', trim($__env->yieldContent('page-title')) ?: 'Dashboard')</span>
+                        </nav>
+                        <h1>@yield('page-title', 'Dashboard Control Panel')</h1>
+                    </div>
+                </div>
 
                 <div class="topbar-user">
                     <button class="topbar-user-button" type="button">
@@ -264,35 +277,38 @@
             {{-- ======================================================== --}}
             {{-- CONTENT AREA --}}
             {{-- ======================================================== --}}
-            <main class="content-area">
+            <main class="content-area" data-live>
 
                 {{-- ====================================================== --}}
                 {{-- FLASH MESSAGES (Success/Error) --}}
                 {{-- ====================================================== --}}
-                @if (session('success'))
-                    <div class="alert alert-success">
-                        <i class="bi bi-check-circle-fill"></i>
-                        {{ session('success') }}
-                    </div>
-                @endif
+                {{-- Semua notifikasi tampil di kanan atas. Error bertahan sampai ditutup. --}}
+                <div class="ds-toasts" id="dsToasts" role="region" aria-label="Notifikasi" aria-live="polite">
+                    @foreach (['success' => 'bi-check-circle-fill', 'warning' => 'bi-exclamation-circle-fill', 'info' => 'bi-info-circle-fill', 'error' => 'bi-x-circle-fill'] as $type => $icon)
+                        @if (session($type))
+                            <div class="ds-toast is-{{ $type }}" data-toast @if($type === 'error') data-persist @endif role="{{ in_array($type, ['error', 'warning']) ? 'alert' : 'status' }}">
+                                <i class="bi {{ $icon }}"></i>
+                                <p>{{ session($type) }}</p>
+                                <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                            </div>
+                        @endif
+                    @endforeach
 
-                @if (session('error'))
-                    <div class="alert alert-danger">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                    @if ($errors->any())
+                        <div class="ds-toast is-error" data-toast data-persist role="alert">
+                            <i class="bi bi-x-circle-fill"></i>
+                            <div class="ds-toast-body">
+                                <strong>Periksa kembali isian berikut:</strong>
+                                <ul>
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <button type="button" class="ds-toast-close" data-toast-close aria-label="Tutup notifikasi">&times;</button>
+                        </div>
+                    @endif
+                </div>
 
                 {{-- ====================================================== --}}
                 {{-- PAGE CONTENT --}}
@@ -315,7 +331,24 @@
     {{-- ============================================================ --}}
     {{-- SCRIPTS --}}
     {{-- ============================================================ --}}
+    <dialog class="ds-confirm" id="dsConfirm" aria-labelledby="dsConfirmTitle">
+        <form method="dialog" class="ds-confirm-box">
+            <h2 id="dsConfirmTitle">Konfirmasi tindakan</h2>
+            <p id="dsConfirmMsg"></p>
+            <div class="ds-confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Batal</button>
+                <button type="submit" value="ok" class="btn btn-danger" id="dsConfirmOk">Lanjutkan</button>
+            </div>
+        </form>
+    </dialog>
+
     @stack('scripts')
+
+    <script src="{{ asset('js/live.js') }}?v={{ filemtime(public_path('js/live.js')) }}" defer></script>
+
+    <script src="{{ asset('js/keep-position.js') }}?v={{ filemtime(public_path('js/keep-position.js')) }}" defer></script>
+
+    <script src="{{ asset('js/admin/admin-shell.js') }}?v={{ filemtime(public_path('js/admin/admin-shell.js')) }}" defer></script>
 
 </body>
 

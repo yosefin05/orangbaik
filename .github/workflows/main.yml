@@ -79,7 +79,7 @@ jobs:
             REPAIR_SCRIPT="public/$REPAIR_NAME"
             REPAIR_TOKEN="$(php -r 'echo bin2hex(random_bytes(32));')"
             PREVIOUS_COMMIT="$(git rev-parse HEAD)"
-            DEPLOY_CONFLICT_BACKUP=".git/orangbaik-deploy-conflicts/${PREVIOUS_COMMIT}-$(date -u '+%Y%m%dT%H%M%SZ')"
+            DEPLOY_CONFLICT_BACKUP="/tmp/orangbaik-deploy-conflicts-${{ github.sha }}"
             BUILD_SWAPPED=0
             REPAIR_CREATED=0
             LOG_OFFSET=""
@@ -113,6 +113,7 @@ jobs:
                     '2026_12_08_000001_add_hero_featured_to_campaign_table.php',
                     '2026_12_14_000001_add_package_beneficiary_names.php',
                     '2026_12_16_000001_add_draft_status_to_content.php',
+                    '2026_12_21_000001_create_analytics_events_table.php',
                 ];
                 if (!in_array($migration, $allowedMigrations, true)) {
                     http_response_code(400);
@@ -250,52 +251,34 @@ jobs:
             preserve_known_untracked_conflicts() {
               conflict_found=0
 
-              for relative_path in \
-                resources/views/errors/page.blade.php \
-                tests/Feature/ErrorHandlingTest.php; do
-                if git ls-files --error-unmatch "$relative_path" >/dev/null 2>&1; then
-                  continue
-                fi
-                if [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
+              # Preserve only untracked files that are byte-identical to the
+              # incoming main version. Never overwrite unknown staging data.
+              while IFS= read -r relative_path; do
+                [ -n "$relative_path" ] || continue
+                if ! git cat-file -e "origin/main:$relative_path" 2>/dev/null; then
                   continue
                 fi
                 if [ -L "$relative_path" ] || [ ! -f "$relative_path" ]; then
                   echo "Refusing deployment: unexpected untracked file type at $relative_path."
                   return 1
                 fi
-                if ! git cat-file -e "origin/main:$relative_path" 2>/dev/null; then
-                  echo "Refusing deployment: no committed comparison exists for $relative_path."
-                  return 1
-                fi
-
                 expected_hash="$(git show "origin/main:$relative_path" | sha256sum | cut -d ' ' -f 1)"
                 actual_hash="$(sha256sum "$relative_path" | cut -d ' ' -f 1)"
                 if [ "$expected_hash" != "$actual_hash" ]; then
-                  echo "Refusing deployment: untracked staging file differs from origin/main: $relative_path."
-                  echo "The file has not been moved or changed; inspect it on staging before retrying."
+                  echo "Refusing deployment: untracked staging file differs from origin/main: $relative_path"
+                  echo "The file has not been moved or changed; inspect it before retrying."
                   return 1
-                fi
-                conflict_found=1
-              done
-
-              if [ "$conflict_found" -eq 0 ]; then
-                return 0
-              fi
-
-              mkdir -p "$DEPLOY_CONFLICT_BACKUP"
-              for relative_path in \
-                resources/views/errors/page.blade.php \
-                tests/Feature/ErrorHandlingTest.php; do
-                if git ls-files --error-unmatch "$relative_path" >/dev/null 2>&1; then
-                  continue
-                fi
-                if [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
-                  continue
                 fi
                 mkdir -p "$DEPLOY_CONFLICT_BACKUP/$(dirname "$relative_path")"
                 mv -- "$relative_path" "$DEPLOY_CONFLICT_BACKUP/$relative_path"
-                echo "Preserved byte-identical untracked file in $DEPLOY_CONFLICT_BACKUP/$relative_path."
-              done
+                echo "Preserved byte-identical untracked file outside checkout: $relative_path"
+                conflict_found=1
+              done <<EOF_UNTRACKED
+            $(git ls-files --others --exclude-standard)
+            EOF_UNTRACKED
+              if [ "$conflict_found" -eq 1 ]; then
+                echo "Verified conflicting files were preserved; continuing deployment."
+              fi
             }
 
             rollback_on_failure() {
@@ -313,15 +296,18 @@ jobs:
                   fi
                 fi
                 if [ -d "$DEPLOY_CONFLICT_BACKUP" ]; then
-                  for relative_path in \
-                    resources/views/errors/page.blade.php \
-                    tests/Feature/ErrorHandlingTest.php; do
-                    backup_path="$DEPLOY_CONFLICT_BACKUP/$relative_path"
-                    if [ -f "$backup_path" ] && [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
+                  while IFS= read -r backup_path; do
+                    [ -n "$backup_path" ] || continue
+                    relative_path="${backup_path#"$DEPLOY_CONFLICT_BACKUP"/}"
+                    if [ ! -e "$relative_path" ] && [ ! -L "$relative_path" ]; then
                       mkdir -p "$(dirname "$relative_path")" || true
                       mv -- "$backup_path" "$relative_path" || echo "Could not restore preserved staging file: $relative_path"
+                    else
+                      echo "Could not restore preserved staging file because destination exists: $relative_path"
                     fi
-                  done
+                  done <<EOF_BACKUPS
+            $(find "$DEPLOY_CONFLICT_BACKUP" -type f)
+            EOF_BACKUPS
                 fi
               fi
               if [ "$REPAIR_CREATED" -eq 1 ]; then rm -f "$REPAIR_SCRIPT" || true; fi
@@ -364,6 +350,7 @@ jobs:
             run_staging_migration "2026_12_08_000001_add_hero_featured_to_campaign_table.php"
             run_staging_migration "2026_12_14_000001_add_package_beneficiary_names.php"
             run_staging_migration "2026_12_16_000001_add_draft_status_to_content.php"
+            run_staging_migration "2026_12_21_000001_create_analytics_events_table.php"
 
             print_laravel_diagnosis() {
               echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
@@ -425,6 +412,6 @@ jobs:
             fi
 
             trap - EXIT
-            rm -rf "$BUILD_STAGE" "$PREVIOUS_BUILD" || true
+            rm -rf "$BUILD_STAGE" "$PREVIOUS_BUILD" "$DEPLOY_CONFLICT_BACKUP" || true
             rm -f "$COMPOSER_PHAR" "$REPAIR_SCRIPT" /tmp/orangbaik-up-response /tmp/orangbaik-home-response /tmp/orangbaik-sitemap-response /tmp/orangbaik-robots-response || true
             echo "Staging deployed and health, homepage, sitemap, and robots checks passed at $DEPLOYED_COMMIT"

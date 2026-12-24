@@ -9,13 +9,14 @@
                 <h2>Tambah Laporan Keuangan</h2>
                 <p class="card-subtitle">Unggah dokumen laporan keuangan tahunan dalam bentuk PDF/gambar.</p>
             </div>
-            <a href="{{ route('admin.laporan-keuangan.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.laporan-keuangan.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>
 
         <form action="{{ route('admin.laporan-keuangan.store') }}" method="POST" enctype="multipart/form-data" class="admin-form">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-group">
                 <label for="tahun">Tahun Laporan <span class="text-danger">*</span></label>

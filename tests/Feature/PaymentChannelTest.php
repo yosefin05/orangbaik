@@ -1613,4 +1613,133 @@ class PaymentChannelTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+
+    public function test_admin_detail_does_not_treat_a_missing_transfer_file_as_submitted(): void
+    {
+        Storage::fake('private');
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)->firstOrFail();
+        $service = new ManualTransferService();
+
+        $withoutProof = $service->createTransaction($this->createDonasi(), $manualChannel);
+        $this->actingAs($admin)
+            ->get(route('admin.donasi.show', $withoutProof->donasi_id))
+            ->assertOk()
+            ->assertSee('Donatur belum mengunggah bukti transfer.')
+            ->assertDontSee('Menunggu verifikasi Anda.')
+            ->assertDontSee('Terima Pembayaran');
+
+        $missingFile = $service->createTransaction($this->createDonasi(), $manualChannel);
+        $missingFile->update(['bukti_transfer' => 'bukti-transfer/missing-proof.jpg']);
+
+        $this->get(route('admin.donasi.show', $missingFile->donasi_id))
+            ->assertOk()
+            ->assertSee('file fisiknya tidak ditemukan')
+            ->assertDontSee('Menunggu verifikasi Anda.')
+            ->assertDontSee('Terima Pembayaran');
+    }
+
+    public function test_admin_detail_labels_heic_as_an_image_instead_of_a_pdf(): void
+    {
+        Storage::fake('private');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)->firstOrFail();
+        $payment = (new ManualTransferService())->createTransaction($this->createDonasi(), $manualChannel);
+
+        $path = 'bukti-transfer/admin-proof.heic';
+        Storage::disk('private')->put($path, 'test-heic-content');
+        $payment->update(['bukti_transfer' => $path]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.donasi.show', $payment->donasi_id))
+            ->assertOk()
+            ->assertSee('Bukti transfer gambar HEIC')
+            ->assertSee('Buka file asli')
+            ->assertDontSee('Lihat atau unduh bukti transfer PDF');
+    }
+
+    public function test_bsi_manual_proof_upload_accepts_common_bank_receipt_formats_without_imagick(): void
+    {
+        Storage::fake('private');
+
+        $manualGateway = PaymentGateway::where('code', 'manual')->firstOrFail();
+        $manualChannel = PaymentChannel::where('payment_gateway_id', $manualGateway->id)
+            ->where('channel_code', 'BSI - NM')
+            ->firstOrFail();
+
+        // Buat konten gambar yang benar-benar sesuai ekstensi. Fake image Laravel
+        // tidak menjamin encoding mengikuti ekstensi nama file.
+        $makeImageUpload = static function (string $extension): UploadedFile {
+            $image = imagecreatetruecolor(20, 20);
+            ob_start();
+
+            if ($extension === 'jpg') {
+                imagejpeg($image);
+            } elseif ($extension === 'png') {
+                imagepng($image);
+            } elseif ($extension === 'webp' && function_exists('imagewebp')) {
+                imagewebp($image);
+            } else {
+                imagedestroy($image);
+                ob_end_clean();
+                throw new RuntimeException('Image encoder is unavailable for ' . $extension);
+            }
+
+            $contents = ob_get_clean();
+            imagedestroy($image);
+
+            return UploadedFile::fake()->createWithContent('receipt.' . $extension, $contents);
+        };
+
+        $uploads = [
+            $makeImageUpload('jpg'),
+            $makeImageUpload('png'),
+        ];
+
+        if (function_exists('imagewebp')) {
+            $uploads[] = $makeImageUpload('webp');
+        }
+
+        $uploads = array_merge($uploads, [
+            UploadedFile::fake()->createWithContent('receipt.heic', pack('N', 24) . 'ftypheic' . pack('N', 0) . 'mif1'),
+            UploadedFile::fake()->createWithContent('receipt.heif', pack('N', 24) . 'ftypmif1' . pack('N', 0) . 'heic'),
+            UploadedFile::fake()->createWithContent('receipt.avif', pack('N', 24) . 'ftypavif' . pack('N', 0) . 'mif1'),
+            UploadedFile::fake()->createWithContent('receipt.pdf', "%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF"),
+        ]);
+
+        foreach ($uploads as $upload) {
+            $donasi = $this->createDonasi();
+            $donasi->update(['user_id' => null]);
+            $token = (string) \Illuminate\Support\Str::uuid();
+
+            $payment = Pembayaran::create([
+                'donasi_id' => $donasi->id,
+                'payment_channel_id' => $manualChannel->id,
+                'payment_token' => $token,
+                'order_id' => 'OB-BSI-FORMAT-' . $donasi->id,
+                'payment_type' => 'transfer',
+                'transaction_status' => 'pending',
+            ]);
+
+            $this->post(route('donasi.bayar.upload_bukti', [
+                'pembayaran' => $payment->id,
+                'token' => $token,
+            ]), [
+                'token' => $token,
+                'bukti_transfer' => $upload,
+            ])
+                ->assertRedirect()
+                ->assertSessionHas('success');
+
+            $storedPath = $payment->fresh()->bukti_transfer;
+            $this->assertNotEmpty($storedPath, 'The uploaded proof path must be stored for ' . $upload->getClientOriginalName());
+            Storage::disk('private')->assertExists($storedPath);
+        }
+    }
+
 }

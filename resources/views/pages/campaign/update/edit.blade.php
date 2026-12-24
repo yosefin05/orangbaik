@@ -14,6 +14,8 @@
 
 <body>
 
+    <x-flash />
+
     @include('components.header')
 
     <main class="campaign-update-page">

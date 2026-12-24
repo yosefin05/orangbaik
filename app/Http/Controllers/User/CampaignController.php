@@ -30,18 +30,23 @@ class CampaignController extends Controller
         $filters = Filter::all();
         $kategori = Kategori::all();
 
-        // tampilkan campaign aktif
         $query = Campaign::with(['penggalangDana', 'donasi.pembayaran', 'kategori', 'filter'])
             ->where('publication_status', 'published')
             ->where('is_active', true)
             ->where('tanggal_mulai', '<=', $now)
             ->where(function ($query) use ($now) {
                 $query->whereNull('tanggal_berakhir')
-                    ->orWhere('tanggal_berakhir', '>=', $now);
+                    ->orWhereDate('tanggal_berakhir', '>=', $now->toDateString());
+            })
+            ->where(function ($q) {
+                $q->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
             });
 
-        if ($request->filled('q')) {
-            $keyword = trim($request->input('q'));
+        // Pencarian menerima nama parameter dari header lama maupun halaman donasi.
+        $keyword = trim((string) $request->input('q', $request->input('search', '')));
+        if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('judul', 'like', '%' . $keyword . '%')
                     ->orWhereHas('penggalangDana', fn ($penggalang) =>
@@ -49,67 +54,83 @@ class CampaignController extends Controller
             });
         }
 
-        // Hanya tampilkan campaign yang approved atau regular
-        $query->where(function ($q) {
-            $q->where('campaign_type', 'regular')
-                ->orWhere('approval_status', 'approved')
-                ->orWhereNull('approval_status');
-        });
+        // Jenis penggalang boleh dipilih lebih dari satu (jenis[]). Nilai tunggal
+        // (?jenis=, ?jenis_penggalang=) tetap didukung agar tautan lama berlaku.
+        $jenis = collect((array) $request->input('jenis', $request->input('jenis_penggalang', [])))
+            ->filter(fn ($value) => is_string($value) && array_key_exists($value, \App\Models\Penggalang_Dana::getCategoryLabels()))
+            ->unique()
+            ->values()
+            ->all();
 
-        // FILTER: Jenis Penggalang
-        if ($request->filled('jenis_penggalang')) {
-            $jenis = $request->jenis_penggalang;
-            $query->whereHas('penggalangDana', function ($q) use ($jenis) {
-                $q->where('jenis_penggalang', $jenis);
-            });
+        if ($jenis !== []) {
+            $query->whereHas('penggalangDana', fn ($q) => $q->whereIn('jenis_penggalang', $jenis));
         }
 
-        // FILTER: Filter (checkbox multiple) 
-        if ($request->filled('filter_ids')) {
-            $filterIds = (array) $request->filter_ids;
+        // Filter checkbox multi-pilihan: buang ID tidak valid dan duplikat.
+        $filterIds = collect((array) $request->input('filter_ids', []))
+            ->filter(fn ($id) => filter_var($id, FILTER_VALIDATE_INT) !== false && (int) $id > 0)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($filterIds !== []) {
             $query->whereHas('filter', function ($q) use ($filterIds) {
                 $q->whereIn('filter.id', $filterIds);
             });
         }
 
-        // FILTER: Kategori 
-        if ($request->filled('kategori')) {
-            $query->where('kategori_id', $request->kategori);
+        // Kategori memakai slug (ID tetap didukung untuk tautan lama) dan boleh
+        // lebih dari satu (kategori[]). Antar kategori digabung dengan OR.
+        $kategoriValues = collect((array) $request->input('kategori', []))
+            ->filter(fn ($value) => is_scalar($value))
+            ->map(fn ($value) => trim((string) $value))
+            ->filter(fn ($value) => $value !== '')
+            ->unique()
+            ->values();
+
+        if ($kategoriValues->isNotEmpty()) {
+            $kategoriIds = $kategori
+                ->filter(fn ($item) => $kategoriValues->contains((string) $item->slug)
+                    || $kategoriValues->contains((string) $item->id))
+                ->pluck('id');
+
+            // Nilai yang tidak dikenal menghasilkan daftar kosong, bukan semua campaign.
+            $query->whereIn('kategori_id', $kategoriIds->all());
         }
 
-        // DARURAT (emergency + approved + aktif)
+        // Pertahankan filter asal profil penggalang yang sebelumnya hanya dibawa di URL.
+        if ($request->filled('penggalang_id') && filter_var($request->input('penggalang_id'), FILTER_VALIDATE_INT) !== false) {
+            $query->where('penggalang_dana_id', (int) $request->input('penggalang_id'));
+        }
+
+        // Samakan jumlah dan urutan campaign dengan section Home.
         $darurat = (clone $query)
             ->where('campaign_type', 'emergency')
             ->where('approval_status', 'approved')
             ->latest()
-            ->take(4)
+            ->take(12)
             ->get();
 
-        // PEMBERDAYAAN (sustainable + approved + aktif)
         $pemberdayaan = (clone $query)
             ->where('campaign_type', 'sustainable')
             ->where('approval_status', 'approved')
             ->latest()
-            ->take(4)
+            ->take(12)
             ->get();
 
-        // CAMPAIGN TERBARU (2 item untuk grid kecil)
-        $campaignTerbaru = (clone $query)
-            ->latest()
-            ->take(2)
-            ->get();
-
+        $campaignTerbaru = (clone $query)->latest()->take(2)->get();
         $campaignAktif = (clone $query)->latest()->get();
 
         $campaigns = (clone $query)
             ->where('campaign_type', 'regular')
             ->latest()
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('campaign-lainnya');
 
-        // DATA UNTUK FILTER 
-        $selectedJenis = $request->jenis_penggalang ?? '';
-        $selectedFilterIds = $request->filter_ids ?? [];
+        $selectedJenis = $jenis;
+        $selectedFilterIds = $filterIds;
 
         return view('pages.donasi', compact(
             'filters',
@@ -120,6 +141,7 @@ class CampaignController extends Controller
             'campaignAktif',
             'campaigns',
             'selectedJenis',
+            'kategoriValues',
             'selectedFilterIds'
         ));
     }
@@ -415,7 +437,7 @@ class CampaignController extends Controller
         // 2. HITUNG TOTAL TERKUMPUL & DONATUR
         // ============================================================
         $totalTerkumpul = $campaign->donasi->sum('nominal');
-        $totalDonatur = Campaign::countUniqueSettlementDonors($campaign->donasi);
+        $totalDonatur = Campaign::countSettlementDonationActions($campaign->donasi);
 
         // Tambahkan ke object campaign
         $campaign->terkumpul = $totalTerkumpul;
@@ -429,7 +451,7 @@ class CampaignController extends Controller
 
                 return [
                     'name' => $fundraiser->user?->name ?: 'Fundraiser',
-                    'donor_count' => Campaign::countUniqueSettlementDonors($settledDonations),
+                    'donor_count' => Campaign::countSettlementDonationActions($settledDonations),
                     'total_amount' => (int) $settledDonations->sum('nominal'),
                 ];
             })
@@ -462,7 +484,7 @@ class CampaignController extends Controller
             ->where('tanggal_mulai', '<=', now())
             ->where(function ($query) {
                 $query->whereNull('tanggal_berakhir')
-                    ->orWhere('tanggal_berakhir', '>=', now());
+                    ->orWhereDate('tanggal_berakhir', '>=', now()->toDateString());
             })
             ->where(function ($query) {
                 $query->where('campaign_type', 'regular')
@@ -628,24 +650,23 @@ class CampaignController extends Controller
             // ========================================================
             // DETERMINE CAMPAIGN TYPE
             // ========================================================
-            $campaignType = $request->tanggal_berakhir && $request->campaign_type
-                ? $request->campaign_type
-                : 'sustainable';
+            // Saat edit, hormati tipe yang dipilih secara eksplisit.
+            // Tanggal akhir bersifat opsional dan tidak boleh memaksa
+            // campaign yang diubah menjadi regular kembali ke sustainable.
+            $campaignType = $validated['campaign_type'];
 
             // ========================================================
             // APPROVAL STATUS
             // ========================================================
+            // Masuk/berpindah ke emergency atau sustainable wajib approval.
+            // Berpindah dari emergency/sustainable ke regular langsung aktif
+            // tanpa approval; status approval lama tidak lagi relevan.
             $approvalStatus = $campaign->approval_status;
 
-            if (
-                !$request->tanggal_berakhir
-                || (
-                    in_array($campaignType, ['emergency', 'sustainable'], true)
-                    && $campaign->campaign_type !== $campaignType
-                )
-            ) {
+            if (in_array($campaignType, ['emergency', 'sustainable'], true)
+                && $campaign->campaign_type !== $campaignType) {
                 $approvalStatus = 'pending';
-            } elseif (!in_array($campaignType, ['emergency', 'sustainable'], true)) {
+            } elseif ($campaignType === 'regular') {
                 $approvalStatus = null;
             }
 
@@ -906,6 +927,13 @@ class CampaignController extends Controller
                     ? $campaign->public_url
                     : ($isOwner ? route('penggalang.dashboard') : route('home')));
 
+            // Edit yang dibuka dari dashboard penggalang kembali ke dashboard.
+            // Hanya nilai persis ini yang diterima, sehingga tidak bisa dipakai untuk open redirect.
+            if ($isOwner && $request->input('action') !== 'draft'
+                && $request->input('return_to') === '/penggalang/dashboard') {
+                $tujuan = route('penggalang.dashboard');
+            }
+
             return redirect($tujuan)
                 ->with('success', $message);
 
@@ -933,12 +961,12 @@ class CampaignController extends Controller
     private function processImages(string $html): string
     {
         return preg_replace_callback(
-            '/<img([^>]+)src=["\']data:image\/(jpeg|jpg|png|webp);base64,([^"\']+)["\']([^>]*)>/i',
+            '~<img\b([^>]*?)\bsrc=(["\'])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)\2([^>]*)>~i',
             function ($matches) {
                 $attributesBefore = $matches[1];
-                $extension = strtolower($matches[2]);
-                $base64 = $matches[3];
-                $attributesAfter = $matches[4];
+                $extension = strtolower($matches[3]);
+                $base64 = $matches[4];
+                $attributesAfter = $matches[5];
 
                 // Decode Base64
                 $imageData = base64_decode($base64, true);

@@ -71,7 +71,7 @@ class BeritaController extends Controller
                 'thumbnail' => $thumbnail,
                 'judul' => $request->judul,
                 'isi' => RichText::clean($isi),
-                'slug' => Str::slug($request->judul),
+                'slug' => $this->uniqueSlug(Str::slug($request->judul) ?: 'berita'),
                 'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
                 'user_id' => Auth::id(),
                 'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
@@ -79,8 +79,7 @@ class BeritaController extends Controller
 
         });
 
-        return redirect()
-            ->route('admin.berita.index')
+        return redirect($this->returnTo(request(), route('admin.berita.index')))
             ->with(
                 'success',
                 'Berita berhasil ditambahkan'
@@ -116,7 +115,7 @@ class BeritaController extends Controller
         $data = [
             'judul' => $request->judul,
             'isi' => RichText::clean($isi),
-            'slug' => Str::slug($request->judul),
+            'slug' => $this->uniqueSlug(Str::slug($request->judul) ?: 'berita', $beritum->id),
             'custom_slug' => $request->custom_slug ? Str::slug($request->custom_slug) : null,
             'status' => $request->input('action') === 'draft' ? 'draft' : 'published',
         ];
@@ -139,8 +138,7 @@ class BeritaController extends Controller
             Storage::disk('public')->delete($oldThumbnail);
         }
 
-        return redirect()
-            ->route('admin.berita.show', $beritum)
+        return redirect($this->returnTo($request, route('admin.berita.show', $beritum)))
             ->with(
                 'success',
                 'Berita berhasil diperbarui'
@@ -149,13 +147,15 @@ class BeritaController extends Controller
 
     private function processImages(string $html): string
     {
-        return preg_replace_callback(
-            '/<img([^>]+)src=["\']data:image\/(jpeg|jpg|png|webp);base64,([^"\']+)["\']([^>]*)>/i',
+        $pattern = '~<img\b([^>]*?)\bsrc=(["\'])data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)\2([^>]*)>~i';
+
+        $processed = preg_replace_callback(
+            $pattern,
             function ($matches) {
                 $attributesBefore = $matches[1];
-                $extension = strtolower($matches[2]);
-                $base64 = $matches[3];
-                $attributesAfter = $matches[4];
+                $extension = strtolower($matches[3]);
+                $base64 = $matches[4];
+                $attributesAfter = $matches[5];
 
                 // Decode Base64
                 $imageData = base64_decode($base64, true);
@@ -204,7 +204,38 @@ class BeritaController extends Controller
             },
             $html
         );
+
+        if ($processed === null) {
+            \Illuminate\Support\Facades\Log::error('Gagal memproses gambar berita.', [
+                'preg_error' => preg_last_error_msg(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'isi' => 'Gambar di dalam konten tidak dapat diproses. Silakan unggah ulang gambar tersebut.',
+            ]);
+        }
+
+        return $processed;
     }
+    /**
+     * Generate a unique internal slug without changing existing records.
+     */
+    private function uniqueSlug(string $baseSlug, ?int $ignoreId = null): string
+    {
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (Berita::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $baseSlug . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
+    }
+
     public function destroy(Berita $beritum)
     {
         Storage::disk('public')
@@ -212,8 +243,7 @@ class BeritaController extends Controller
 
         $beritum->delete();
 
-        return redirect()
-            ->route('admin.berita.index')
+        return redirect($this->returnTo(request(), route('admin.berita.index')))
             ->with(
                 'success',
                 'Berita berhasil dihapus'

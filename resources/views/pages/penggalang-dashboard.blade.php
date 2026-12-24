@@ -8,10 +8,13 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard-shell.css') }}?v={{ filemtime(public_path('css/dashboard-shell.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/penggalang-dashboard.css') }}?v={{ filemtime(public_path('css/penggalang-dashboard.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="pd-body">
+
+    <x-flash />
 
 @include('components.header')
 
@@ -27,31 +30,26 @@
 @endphp
 
 <main class="pd-page">
-    <div class="container">
+    <div class="ds-shell">
 
-        {{-- ============ HERO ============ --}}
-        <header class="pd-hero">
-            <div class="pd-hero-id">
-                <span class="pd-avatar" aria-hidden="true">
-                    @if ($penggalang->foto_profil)
-                        <img src="{{ asset('storage/' . $penggalang->foto_profil) }}" alt="">
-                    @else
-                        <i class="bi bi-person-fill"></i>
-                    @endif
-                </span>
-                <div>
-                    <p class="pd-eyebrow">Dashboard Penggalang Dana</p>
-                    <h1>Dashboard {{ $penggalang->nama_penggalang }}</h1>
-                    <p class="pd-hero-sub">Pantau donasi, kelola campaign, dan bagikan kabar terbaru untuk para donatur.</p>
-                </div>
+        @include('components.dashboard-nav', ['active' => 'penggalang'])
+
+        <div class="ds-main">
+
+        {{-- ============ SAMBUTAN ============ --}}
+        <header class="ds-banner" id="ringkasan">
+            <div class="ds-banner-text">
+                <p class="ds-banner-kicker">Dashboard Penggalang Dana</p>
+                <h1>Dashboard {{ $penggalang->nama_penggalang }}</h1>
+                <p>Pantau donasi, kelola campaign, dan bagikan kabar terbaru untuk para donatur.</p>
             </div>
 
-            <div class="pd-hero-actions">
-                <a href="{{ route('campaign.create') }}" class="pd-btn pd-btn-primary">
+            <div class="ds-banner-actions">
+                <a href="{{ route('campaign.create') }}" class="ds-banner-btn is-solid">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Buat Campaign
                 </a>
-                <a href="{{ route('profil.penggalang', $penggalang->slug) }}" class="pd-btn pd-btn-outline">
-                    <i class="bi bi-person-bounding-box" aria-hidden="true"></i> Profil Publik
+                <a href="{{ route('profil.penggalang', $penggalang->slug) }}" class="ds-banner-btn">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Lihat profil publik
                 </a>
             </div>
         </header>
@@ -111,9 +109,12 @@
         <div class="pd-layout">
 
             {{-- ============ CAMPAIGN SAYA ============ --}}
-            <section class="pd-panel pd-campaigns" aria-labelledby="pd-campaign-title">
+            <section class="pd-panel pd-campaigns" id="campaign" aria-labelledby="pd-campaign-title">
                 <div class="pd-panel-head">
-                    <h2 id="pd-campaign-title">Campaign Saya</h2>
+                    <div>
+                        <h2 id="pd-campaign-title">Campaign Saya</h2>
+                        <p class="pd-panel-sub">{{ $totalCampaign }} campaign · {{ $campaignAktif }} aktif</p>
+                    </div>
                     @if ($campaigns->isNotEmpty())
                         <a href="{{ route('campaign.create') }}" class="pd-link"><i class="bi bi-plus-lg" aria-hidden="true"></i> Buat baru</a>
                     @endif
@@ -125,7 +126,7 @@
                     @endphp
                     <article class="pd-campaign">
                         <a href="{{ $cmp->publication_status === 'draft' ? route('campaign.edit', $cmp) : $cmp->public_url }}" class="pd-campaign-thumb" tabindex="-1" aria-hidden="true">
-                            <img src="{{ asset('storage/' . $cmp->thumbnail) }}" alt="" loading="lazy">
+                            <img src="{{ $cmp->thumbnail ? asset('storage/' . $cmp->thumbnail) : asset('assets/slide1.png') }}" alt="" loading="lazy">
                         </a>
 
                         <div class="pd-campaign-main">
@@ -162,7 +163,7 @@
                                     <a href="{{ route('campaign.edit', $cmp) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-pencil" aria-hidden="true"></i> Lanjutkan Draft</a>
                                 @endif
                                 <a href="{{ route('campaign.update.create', $cmp->getRouteSlug()) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-newspaper" aria-hidden="true"></i> Kabar</a>
-                                <a href="{{ route('campaign.edit', $cmp->id) }}" class="pd-btn pd-btn-sm pd-btn-outline"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
+                                <a href="{{ route('campaign.edit', ['campaign' => $cmp->id, 'return_to' => '/penggalang/dashboard']) }}" class="pd-btn pd-btn-sm pd-btn-tonal"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
                             </div>
                         </div>
                     </article>
@@ -176,19 +177,10 @@
                 @endforelse
             </section>
 
-            {{-- ============ SIDEBAR ============ --}}
-            <aside class="pd-side">
+            {{-- ============ AKTIVITAS ============ --}}
+            <div class="pd-side">
 
-                <section class="pd-panel" aria-labelledby="pd-quick-title">
-                    <div class="pd-panel-head"><h2 id="pd-quick-title">Akses Cepat</h2></div>
-                    <nav class="pd-quick" aria-label="Akses cepat">
-                        <a href="{{ route('campaign.create') }}"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Buat campaign baru</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-                        <a href="{{ route('penggalang_dana.edit', $penggalang->id) }}"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Kelola profil penggalang</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-                        <a href="{{ route('profile.user') }}"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Pengaturan akun</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-                    </nav>
-                </section>
-
-                <section class="pd-panel" aria-labelledby="pd-donasi-title">
+                <section class="pd-panel" id="donasi" aria-labelledby="pd-donasi-title">
                     <div class="pd-panel-head"><h2 id="pd-donasi-title">Donasi Terbaru</h2><span class="pd-hint">Lunas</span></div>
 
                     @forelse ($recentDonations as $d)
@@ -206,7 +198,7 @@
                     @endforelse
                 </section>
 
-                <section class="pd-panel" aria-labelledby="pd-kabar-title">
+                <section class="pd-panel" id="kabar" aria-labelledby="pd-kabar-title">
                     <div class="pd-panel-head"><h2 id="pd-kabar-title">Kabar Terbaru</h2></div>
 
                     @forelse ($recentUpdates as $update)
@@ -238,7 +230,8 @@
                     </section>
                 @endif
 
-            </aside>
+            </div>
+        </div>
         </div>
     </div>
 </main>

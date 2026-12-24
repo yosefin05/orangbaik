@@ -12,6 +12,8 @@
 </head>
 
 <body>
+
+    <x-flash />
     @include('components.header')
 
     @php
@@ -113,29 +115,6 @@
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
-                                @if ($isActiveFundraiser)
-                                    <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
-                                        <span class="menu-icon">
-                                            @include('components.profile-icon', ['type' => 'fundraiser-dashboard'])
-                                        </span>
-                                        <span class="menu-text">
-                                            <strong>Dashboard Fundraiser</strong>
-                                            <small>Pantau perolehan dan aktivitas referral</small>
-                                        </span>
-                                        <span class="menu-arrow" aria-hidden="true"></span>
-                                    </a>
-                                @endif
-                            @elseif ($isActiveFundraiser)
-                                <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
-                                    <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'fundraiser-dashboard'])
-                                    </span>
-                                    <span class="menu-text">
-                                        <strong>Dashboard Fundraiser</strong>
-                                        <small>Pantau perolehan dan aktivitas referral</small>
-                                    </span>
-                                    <span class="menu-arrow" aria-hidden="true"></span>
-                                </a>
                             @endif
 
                             <a href="{{ route('profile.edit') }}" class="profile-menu-item">
@@ -200,16 +179,26 @@
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>
                             @elseif ($penggalangStatus === 'approved')
-                            <a href="{{ route('profil.penggalang', $penggalang->slug) }}" class="profile-menu-item">
+                                <a href="{{ route('penggalang.dashboard') }}" class="profile-menu-item">
                                     <span class="menu-icon">
-                                        @include('components.profile-icon', ['type' => 'fundraiser'])
-                                        @if (!$penggalang->status_read)
-                                            <span class="notif-dot"></span>
-                                        @endif
+                                        @include('components.profile-icon', ['type' => 'dashboard-admin'])
                                     </span>
                                     <span class="menu-text">
-                                        <strong>Profil Penggalang Dana</strong>
-                                        <small>Lihat profil dan aktivitas penggalangan</small>
+                                        <strong>Dashboard Penggalang Dana</strong>
+                                        <small>Pantau dan kelola campaign penggalangan</small>
+                                    </span>
+                                    <span class="menu-arrow" aria-hidden="true"></span>
+                                </a>
+                            @endif
+
+                            @if ($isActiveFundraiser)
+                                <a href="{{ route('fundraiser.dashboard') }}" class="profile-menu-item">
+                                    <span class="menu-icon">
+                                        @include('components.profile-icon', ['type' => 'fundraiser-dashboard'])
+                                    </span>
+                                    <span class="menu-text">
+                                        <strong>Dashboard Fundraiser</strong>
+                                        <small>Pantau perolehan dan aktivitas referral</small>
                                     </span>
                                     <span class="menu-arrow" aria-hidden="true"></span>
                                 </a>

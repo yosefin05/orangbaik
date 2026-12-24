@@ -1005,3 +1005,140 @@
         font-size: var(--fs-sm);
     }
 }
+
+/* ============================================================
+   PRINT — lembar khusus PDF rincian zakat, satu halaman A4
+   Layout halaman utama dikeluarkan dari alur cetak sepenuhnya.
+============================================================ */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    html,
+    body {
+        display: block !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    body > *:not(#zakatPrintSheet) {
+        display: none !important;
+    }
+
+    #zakatPrintSheet {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 auto auto 0 !important;
+        z-index: 2147483647 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #172033 !important;
+        background: #fff !important;
+        font-family: Arial, sans-serif !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    #zakatPrintSheet #zakatResultCard {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 7mm !important;
+        border: 1px solid #dbe3ee !important;
+        border-radius: 3mm !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        color: #172033 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #zakatPrintSheet #zakatResultCard::before {
+        content: "ORANGBAIK.ID  •  RINCIAN PERHITUNGAN ZAKAT";
+        display: block;
+        margin-bottom: 5mm;
+        padding-bottom: 3mm;
+        border-bottom: 1px solid #dbe3ee;
+        color: #174ea6;
+        font-size: 10pt;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+
+    #zakatPrintSheet .zakat-result-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 3mm !important;
+        padding-bottom: 2mm !important;
+    }
+
+    #zakatPrintSheet .zakat-result-amount {
+        margin: 1mm 0 2mm !important;
+        font-size: 23pt !important;
+        line-height: 1.15 !important;
+    }
+
+    #zakatPrintSheet .zakat-result-status {
+        display: block !important;
+        margin-bottom: 2mm !important;
+    }
+
+    #zakatPrintSheet .zakat-result-subtitle {
+        margin-bottom: 2mm !important;
+        font-size: 8pt !important;
+    }
+
+    #zakatPrintSheet .zakat-result-detail {
+        display: block !important;
+        margin-top: 2mm !important;
+    }
+
+    #zakatPrintSheet .zakat-result-row {
+        display: flex !important;
+        justify-content: space-between;
+        gap: 4mm;
+        padding: 2.2mm 0 !important;
+        font-size: 9pt !important;
+        break-inside: avoid;
+    }
+
+    #zakatPrintSheet .zakat-law-card {
+        display: flex !important;
+        gap: 3mm;
+        margin-top: 3mm !important;
+        padding: 3mm !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #zakatPrintSheet .zakat-law-card p {
+        font-size: 8pt !important;
+        line-height: 1.35 !important;
+    }
+
+    #zakatPrintSheet .zakat-result-detail:empty {
+        display: none !important;
+    }
+
+    #zakatPrintSheet [hidden] {
+        display: none !important;
+    }
+}
+
+
+/* Layar sempit: tab 2x2 agar label jenis zakat tidak terpotong */
+@media (max-width: 420px) {
+    .z-tabbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

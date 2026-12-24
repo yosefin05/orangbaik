@@ -11,9 +11,6 @@
 .fundraiser-admin-stat{padding:16px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;min-width:0}
 .fundraiser-admin-stat span{display:block;color:#64748b;font-size:12px;margin-bottom:7px}
 .fundraiser-admin-stat strong{font-size:22px;color:#0f172a;overflow-wrap:anywhere}
-.fundraiser-admin-filter{display:grid;grid-template-columns:minmax(180px,2fr) minmax(150px,1fr) minmax(180px,1.4fr) auto;gap:10px;align-items:end;margin:18px 0;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}
-.fundraiser-admin-filter label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#475569}
-.fundraiser-admin-filter input,.fundraiser-admin-filter select{width:100%;min-height:40px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
 .fundraiser-admin-table{min-width:1120px}
 
 .fundraiser-admin-table td{overflow-wrap:anywhere}
@@ -24,10 +21,8 @@
 .fundraiser-admin-table .fundraiser-status-form select{max-width:120px;min-width:0}
 .fundraiser-admin-table .fundraiser-alias-form{display:flex;gap:6px;flex-wrap:wrap}
 .fundraiser-admin-table .fundraiser-alias-form input{min-width:0;width:125px;max-width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:7px}
-.fundraiser-admin-filter button{min-height:40px}
 .fundraiser-admin-table code{overflow-wrap:anywhere}
 @media(max-width:760px){
- .fundraiser-admin-filter{grid-template-columns:minmax(0,1fr)}
  .fundraiser-admin-head{align-items:stretch}
  .fundraiser-admin-head>a{align-self:flex-start}
  .fundraiser-admin-table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 10px}
@@ -58,8 +53,8 @@
 .fundraiser-status-form select{max-width:110px;min-height:34px;border:1px solid #cbd5e1;border-radius:7px;padding:5px}
 .fundraiser-link{color:#2563eb;text-decoration:none;font-weight:650}
 .fundraiser-muted{font-size:12px;color:#64748b}
-@media(max-width:900px){.fundraiser-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fundraiser-admin-filter{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.fundraiser-admin-stats{gap:8px}.fundraiser-admin-stat{padding:12px}.fundraiser-admin-stat strong{font-size:18px}.fundraiser-admin-filter{grid-template-columns:1fr}}
+@media(max-width:900px){.fundraiser-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fundraiser-admin-stats{gap:8px}.fundraiser-admin-stat{padding:12px}.fundraiser-admin-stat strong{font-size:18px}}
 </style>
 @endpush
 
@@ -80,33 +75,11 @@
         <div class="fundraiser-admin-stat"><span>Campaign dengan Fundraiser</span><strong>{{ number_format($stats['campaigns'], 0, ',', '.') }}</strong></div>
     </div>
 
-    <form method="GET" action="{{ route('admin.fundraiser.index') }}" class="fundraiser-admin-filter">
-        <div>
-            <label for="fundraiser-search">Cari fundraiser / campaign / kode</label>
-            <input id="fundraiser-search" type="search" name="search" value="{{ request('search') }}" placeholder="Nama, judul campaign, alias, kode referral">
-        </div>
-        <div>
-            <label for="fundraiser-status">Status</label>
-            <select id="fundraiser-status" name="status">
-                <option value="">Semua status</option>
-                <option value="active" @selected(request('status') === 'active')>Aktif</option>
-                <option value="inactive" @selected(request('status') === 'inactive')>Nonaktif</option>
-            </select>
-        </div>
-        <div>
-            <label for="fundraiser-campaign">Campaign</label>
-            <select id="fundraiser-campaign" name="campaign_id">
-                <option value="">Semua campaign</option>
-                @foreach($campaignOptions as $option)
-                    <option value="{{ $option->id }}" @selected((string) request('campaign_id') === (string) $option->id)>{{ $option->judul }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div style="display:flex;gap:8px">
-            <button type="submit" class="btn-primary"><i class="bi bi-search"></i> Filter</button>
-            <a href="{{ route('admin.fundraiser.index') }}" class="action-link link-blue" style="align-self:center">Reset</a>
-        </div>
-    </form>
+    <x-admin.filter :action="route('admin.fundraiser.index')" search-label="Cari Fundraiser / Campaign / Kode" search-placeholder="Nama, judul campaign, alias, kode">
+        <x-admin.filter-check name="status" label="Status" all="Semua status" :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
+        <x-admin.filter-check name="campaign_id" label="Campaign" all="Semua campaign" searchable
+            :options="$campaignOptions->pluck('judul', 'id')->all()" />
+    </x-admin.filter>
 
     <div class="table-wrapper">
         <table class="data-table fundraiser-admin-table">

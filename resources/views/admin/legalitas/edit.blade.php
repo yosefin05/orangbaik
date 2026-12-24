@@ -9,13 +9,14 @@
                 <h2>Edit Data Legalitas</h2>
                 <p class="card-subtitle">Ubah informasi atau perbarui file dokumen legalitas.</p>
             </div>
-            <a href="{{ route('admin.legalitas.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.legalitas.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>
 
         <form action="{{ route('admin.legalitas.update', $legalitas) }}" method="POST" enctype="multipart/form-data" class="admin-form">
             @csrf
+            @include('admin.partials.return-to')
             @method('PUT')
 
             <div class="form-group">

@@ -12,7 +12,7 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/kalkulator.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/kalkulator.css') }}?v={{ filemtime(public_path('css/kalkulator.css')) }}">
 </head>
 
 <body>
@@ -304,6 +304,9 @@
     @endif
 
     @include('components.footer')
+
+    {{-- Lembar khusus cetak: dipisahkan dari layout halaman agar PDF tidak membuat halaman kosong. --}}
+    <section id="zakatPrintSheet" aria-hidden="true"></section>
 
     <script>
         window.selectedZakat = @json($selectedZakat);

@@ -66,37 +66,12 @@
         </div>
     </div>
 
-    <form action="{{ route('admin.campaign.index') }}" method="GET" class="campaign-filter">
-        <div>
-            <label for="campaign-search">Cari campaign / penggalang</label>
-            <input id="campaign-search" type="search" name="search" value="{{ request('search') }}" placeholder="Masukkan judul atau nama penggalang">
-        </div>
-        <div>
-            <label for="campaign-status">Status campaign</label>
-            <select id="campaign-status" name="status">
-                <option value="">Semua status</option>
-                <option value="active" @selected(request('status') === 'active')>Aktif</option>
-                <option value="pending" @selected(request('status') === 'pending')>Menunggu Persetujuan Admin</option>
-                <option value="expired" @selected(request('status') === 'expired')>Kedaluwarsa</option>
-                <option value="rejected" @selected(request('status') === 'rejected')>Ditolak</option>
-                <option value="upcoming" @selected(request('status') === 'upcoming')>Akan Datang</option>
-                <option value="inactive" @selected(request('status') === 'inactive')>Tidak Aktif</option>
-            </select>
-        </div>
-        <div>
-            <label for="campaign-type">Tipe campaign</label>
-            <select id="campaign-type" name="type">
-                <option value="">Semua tipe</option>
-                <option value="regular" @selected(request('type') === 'regular')>Regular</option>
-                <option value="emergency" @selected(request('type') === 'emergency')>Darurat</option>
-                <option value="sustainable" @selected(request('type') === 'sustainable')>Berkelanjutan</option>
-            </select>
-        </div>
-        <div style="display:flex;gap:8px">
-            <button type="submit" class="btn-primary"><i class="bi bi-search"></i> Filter</button>
-            <a href="{{ route('admin.campaign.index') }}" class="action-link link-blue" style="align-self:center">Reset</a>
-        </div>
-    </form>
+    <x-admin.filter :action="route('admin.campaign.index')" search-label="Cari Campaign / Penggalang" search-placeholder="Judul atau nama penggalang">
+        <x-admin.filter-check name="status" label="Status Campaign" all="Semua status"
+            :options="['active' => 'Aktif', 'pending' => 'Menunggu Persetujuan Admin', 'expired' => 'Kedaluwarsa', 'rejected' => 'Ditolak', 'upcoming' => 'Akan Datang', 'inactive' => 'Tidak Aktif']" />
+        <x-admin.filter-check name="type" label="Tipe Campaign" all="Semua tipe"
+            :options="['regular' => 'Regular', 'emergency' => 'Darurat', 'sustainable' => 'Berkelanjutan']" />
+    </x-admin.filter>
 
     <div class="table-wrapper">
         <table class="data-table campaign-admin-table">
@@ -160,6 +135,7 @@
                         <td>
                             <form action="{{ route('admin.campaign.hero.update', $item) }}" method="POST">
                                 @csrf
+                                @include('admin.partials.return-to')
                                 @method('PATCH')
                                 <input type="hidden" name="is_featured_hero" value="{{ $item->is_featured_hero ? 0 : 1 }}">
                                 <button type="submit" class="action-link {{ $item->is_featured_hero ? 'link-yellow' : 'link-blue' }}" {{ (!$item->is_featured_hero && (!$item->is_active || ($item->campaign_type !== 'regular' && $item->approval_status !== 'approved'))) ? 'disabled title=Campaign belum aktif/disetujui' : '' }}>
@@ -170,10 +146,11 @@
                         </td>
                         <td class="text-center">
                             <div class="action-group">
-                                <a href="{{ route('admin.campaign.show', $item) }}" class="action-link link-blue" title="Detail campaign"><i class="bi bi-eye"></i> Detail</a>
+                                <a href="{{ \App\Support\ReturnUrl::with(route('admin.campaign.show', $item)) }}" class="action-link link-blue" title="Detail campaign"><i class="bi bi-eye"></i> Detail</a>
                                 <a href="{{ route('campaign.edit', $item) }}" class="action-link link-yellow" title="Edit campaign"><i class="bi bi-pencil-square"></i> Edit</a>
                                 <form action="{{ route('admin.campaign.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus campaign ini? Campaign yang memiliki riwayat donasi akan otomatis ditolak penghapusannya.');">
                                     @csrf
+                                    @include('admin.partials.return-to')
                                     @method('DELETE')
                                     <button type="submit" class="action-link link-red" title="Hapus campaign"><i class="bi bi-trash"></i> Hapus</button>
                                 </form>

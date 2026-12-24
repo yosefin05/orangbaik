@@ -14,24 +14,16 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.faq.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.faq.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
         </div>
 
-        @if ($errors->any())
-            <div class="alert alert-error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         <form action="{{ route('admin.faq.store') }}" method="POST">
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-wrapper">
                 <div class="form-group">

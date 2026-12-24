@@ -12,8 +12,6 @@
         <a href="{{ route('admin.campaign.index') }}" class="btn-primary">Kembali ke Campaign</a>
     </div>
 
-    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-    @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
     <div class="table-wrapper">
         <table class="data-table">

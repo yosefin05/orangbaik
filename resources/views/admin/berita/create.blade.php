@@ -21,14 +21,13 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.berita.index') }}" class="btn-secondary">
+            <a href="{{ \App\Support\ReturnUrl::back(route('admin.berita.index')) }}" class="btn-secondary">
                 <i class="bi bi-arrow-left"></i>
                 <span>Kembali</span>
             </a>
         </div>
 
         {{-- Alert Error --}}
-        <x-alert-error />
 
         {{-- ========================================================== --}}
         {{-- FORM --}}
@@ -36,6 +35,7 @@
         <form action="{{ route('admin.berita.store') }}" method="POST" enctype="multipart/form-data" id="beritaForm" novalidate>
 
             @csrf
+            @include('admin.partials.return-to')
 
             <div class="form-wrapper">
 
@@ -132,9 +132,5 @@
         </form>
 
     </section>
-
-    @push('scripts')
-        <script src="{{ asset('js/admin/berita-create.js') }}"></script>
-    @endpush
 
 @endsection

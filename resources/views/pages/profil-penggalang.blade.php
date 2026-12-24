@@ -11,7 +11,7 @@
     @include('components.pwa-head')
     <link rel="stylesheet" href="{{ asset('css/global.css') }}?v={{ filemtime(public_path('css/global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/header-footer.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/profil-penggalang.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/profil-penggalang.css') }}?v={{ filemtime(public_path('css/profil-penggalang.css')) }}">
 </head>
 
 <body>
@@ -53,7 +53,8 @@
 
                 {{-- KARTU PROFIL --}}
                 @php
-                    $canCreateCampaign = auth()->user()?->penggalangDana?->status === 'approved';
+                    // Aksi pengelolaan hanya untuk pemilik profil ini, bukan sekadar akun penggalang mana pun.
+                    $canCreateCampaign = $isOwner && $penggalang->status === 'approved';
                 @endphp
 
                 <div class="penggalang-summary">
@@ -87,10 +88,12 @@
                                     {{ $penggalang->jenis_penggalang_label }}
                                 </span>
 
-                                <span class="meta-item">
-                                    <i class="bi bi-megaphone"></i>
-                                    {{ $penggalang->campaign->count() }} campaign
-                                </span>
+                                @if ($penggalang->created_at)
+                                    <span class="meta-item">
+                                        <i class="bi bi-calendar-check"></i>
+                                        Bergabung {{ $penggalang->created_at->locale('id')->translatedFormat('F Y') }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -114,16 +117,81 @@
                     </div>
                 </div>
 
+                <nav class="pp-nav" aria-label="Bagian profil">
+                    <a href="#pp-campaign"><i class="bi bi-megaphone" aria-hidden="true"></i> Campaign</a>
+                    @if (filled($penggalang->deskripsi) || filled($penggalang->visi) || filled($penggalang->misi))
+                        <a href="#pp-tentang"><i class="bi bi-info-circle" aria-hidden="true"></i> Tentang</a>
+                    @endif
+                    <a href="#pp-kontak"><i class="bi bi-envelope" aria-hidden="true"></i> Kontak</a>
+                </nav>
+
                 <div class="profile-layout">
 
                     {{-- ================= KOLOM UTAMA ================= --}}
                     <div class="profile-main">
+                        <span id="pp-tentang" class="pp-anchor"></span>
+
+                        @if (filled($penggalang->deskripsi))
+                        {{-- TENTANG --}}
+                        <details class="info-card" open>
+                            <summary>
+                                <span>Tentang Penggalang</span>
+                                <b><i class="bi bi-chevron-down"></i></b>
+                            </summary>
+                            <div class="paragraph-content">
+                                <p>{!! nl2br(e($penggalang->deskripsi)) !!}</p>
+                            </div>
+                        </details>
+                        @endif
+
+                        @if (filled($penggalang->visi) || filled($penggalang->misi))
+                        {{-- VISI MISI --}}
+                        <details class="info-card" open>
+                            <summary>
+                                <span>Visi Misi</span>
+                                <b><i class="bi bi-chevron-down"></i></b>
+                            </summary>
+                            <div class="paragraph-content">
+                                @if (filled($penggalang->visi))
+                                    <h3>Visi</h3>
+                                    <p class="visi-text">{{ $penggalang->visi }}</p>
+                                @endif
+
+                                @if (filled($penggalang->misi))
+                                    <h3>Misi</h3>
+                                @endif
+                                @php
+                                    $misiRaw = trim((string) $penggalang->misi);
+                                    $misiItems = [];
+
+                                    foreach (preg_split('/\R+/', $misiRaw) as $line) {
+                                        // Pisah hanya pada "-" atau "•" di awal baris / setelah spasi DAN diikuti spasi.
+                                        // Hyphen dalam kata ("tri-dharma") tidak ikut terpecah.
+                                        foreach (preg_split('/(?:^|\s)[-•]\s+/u', $line, -1, PREG_SPLIT_NO_EMPTY) as $item) {
+                                            $item = trim(preg_replace('/^\s*(?:[-*]|[\x{2022}])\s*/u', '', $item));
+                                            if ($item !== '') {
+                                                $misiItems[] = $item;
+                                            }
+                                        }
+                                    }
+
+                                @endphp
+
+                                @if($misiRaw !== '')
+                                    <ul class="misi-list">
+                                        @foreach($misiItems as $item)
+                                            <li>{{ $item }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        </details>
+                        @endif
 
                         {{-- CAMPAIGN --}}
-                        <section class="fundraiser-campaign-section">
+                        <section class="fundraiser-campaign-section" id="pp-campaign">
                             <div class="section-head">
                                 <h2>Penggalangan Dana</h2>
-                                <span class="section-count">{{ $penggalang->campaign->count() }}</span>
                             </div>
 
                             <div class="campaign-list">
@@ -211,55 +279,6 @@
                                 @endforelse
                             </div>
                         </section>
-
-                        {{-- TENTANG --}}
-                        <details class="info-card" open>
-                            <summary>
-                                <span>Tentang Penggalang</span>
-                                <b><i class="bi bi-chevron-down"></i></b>
-                            </summary>
-                            <div class="paragraph-content">
-                                <p>{!! nl2br(e($penggalang->deskripsi)) !!}</p>
-                            </div>
-                        </details>
-
-                        {{-- VISI MISI --}}
-                        <details class="info-card" open>
-                            <summary>
-                                <span>Visi Misi</span>
-                                <b><i class="bi bi-chevron-down"></i></b>
-                            </summary>
-                            <div class="paragraph-content">
-                                <h3>Visi</h3>
-                                <p class="visi-text">{{ $penggalang->visi }}</p>
-
-                                <h3>Misi</h3>
-                                @php
-                                    $misiRaw = trim((string) $penggalang->misi);
-                                    $misiItems = [];
-
-                                    foreach (preg_split('/\R+/', $misiRaw) as $line) {
-                                        // Pisah hanya pada "-" atau "•" di awal baris / setelah spasi DAN diikuti spasi.
-                                        // Hyphen dalam kata ("tri-dharma") tidak ikut terpecah.
-                                        foreach (preg_split('/(?:^|\s)[-•]\s+/u', $line, -1, PREG_SPLIT_NO_EMPTY) as $item) {
-                                            $item = trim(preg_replace('/^\s*(?:[-*]|[\x{2022}])\s*/u', '', $item));
-                                            if ($item !== '') {
-                                                $misiItems[] = $item;
-                                            }
-                                        }
-                                    }
-
-                                @endphp
-
-                                @if($misiRaw !== '')
-                                    <ul class="misi-list">
-                                        @foreach($misiItems as $item)
-                                            <li>{{ $item }}</li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </div>
-                        </details>
                     </div>
 
                     {{-- ================= SIDEBAR ================= --}}
@@ -324,7 +343,7 @@
                             </details>
                         @endif
 
-                        <details class="info-card" open>
+                        <details class="info-card" id="pp-kontak" open>
                             <summary>
                                 <span>Kontak & Sosial Media</span>
                                 <b><i class="bi bi-chevron-down"></i></b>

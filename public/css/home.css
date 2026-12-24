@@ -26,7 +26,6 @@
    11. Aksesibilitas
 ========================================================= */
 
-
 /* =========================================================
    1. GLOBAL
 ========================================================= */
@@ -59,7 +58,6 @@
     border-top: 1px solid var(--border-soft);
     background: var(--bg);
 }
-
 
 /* =========================================================
    2. HERO
@@ -227,7 +225,6 @@
     background: var(--bg);
 }
 
-
 /* =========================================================
    3. KATEGORI
 ========================================================= */
@@ -273,7 +270,6 @@
     font-weight: var(--fw-medium);
     line-height: 1.35;
 }
-
 
 /* =========================================================
    4. CAMPAIGN CARD
@@ -608,7 +604,6 @@
     }
 }
 
-
 /* =========================================================
    5. CAMPAIGN BARU
    Desain khusus "Yuk, Lihat yang Baru!"
@@ -715,7 +710,6 @@
 .new-item .progress-fill {
     background: var(--on-dark);
 }
-
 
 /* =========================================================
    6. TESTIMONIAL
@@ -948,7 +942,6 @@
     transform: scale(1.4);
 }
 
-
 /* =========================================================
    7. LIST CAMPAIGN (wrapper)
    Satu kolom penuh di semua ukuran layar.
@@ -962,7 +955,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
 }
-
 
 /* =========================================================
    8. FILTER DONASI
@@ -985,38 +977,8 @@
 /* Judul kategori terpilih (desktop).
    Di mobile disembunyikan karena nama kategori sudah tampil di header. */
 
-.donasi-kategori-bar {
-    padding-bottom: var(--space-3);
-}
-
-.donasi-kategori-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-}
-
-.donasi-kategori-title h1 {
-    margin: 0;
-    color: var(--text-dark);
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-bold);
-    line-height: 1.2;
-    letter-spacing: -.02em;
-}
-
-.donasi-kategori-title a {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--primary);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-medium);
-}
-
-.donasi-kategori-title a:hover {
-    text-decoration: underline;
+/* lebih dari satu kategori: header mobile tetap search bar, jadi judul perlu tampil */
+@media (max-width: 768px) {
 }
 
 /* Bar filter */
@@ -1046,11 +1008,6 @@
 .filter-item {
     position: relative;
     min-width: 0;
-}
-
-/* label "Filter" di depan chip: hanya dipakai di desktop */
-.filter-inline-label {
-    display: none;
 }
 
 /* Tombol pemicu */
@@ -1130,34 +1087,6 @@
 }
 
 /* Hapus semua */
-
-.filter-reset {
-    display: inline-flex;
-    height: 40px;
-    flex-shrink: 0;
-    align-items: center;
-    gap: var(--space-1);
-    margin-left: auto;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-full);
-    color: var(--muted);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-medium);
-    white-space: nowrap;
-    transition:
-        background-color .2s ease,
-        color .2s ease;
-}
-
-.filter-reset i {
-    font-size: var(--fs-xxs);
-}
-
-.filter-reset:hover,
-.filter-reset:focus-visible {
-    background: var(--danger-light);
-    color: var(--danger);
-}
 
 /* Backdrop (transparan di desktop: hanya penangkap klik luar) */
 
@@ -1426,120 +1355,6 @@ body.filter-open .floating-wa-container {
    Semua tetap dalam SATU baris: bila chip melebihi lebar, deretan chip
    bisa digeser ke samping (bar tidak turun jadi dua baris). */
 
-@media (min-width: 769px) {
-
-    .filter-item.is-inline {
-        display: flex;
-        min-width: 0;
-        flex: 1 1 0;
-        align-items: center;
-        gap: var(--space-3);
-        padding-left: var(--space-3);
-        border-left: 1px solid var(--border-soft);
-    }
-
-    .filter-inline-label {
-        display: inline-flex;
-        flex-shrink: 0;
-        align-items: center;
-        gap: var(--space-1);
-        color: var(--muted);
-        font-size: var(--fs-xs);
-        font-weight: var(--fw-medium);
-        white-space: nowrap;
-    }
-
-    .filter-inline-label i {
-        color: var(--primary);
-    }
-
-    .filter-item.is-inline .filter-trigger,
-    .filter-item.is-inline .filter-panel-head,
-    .filter-item.is-inline .filter-panel-foot {
-        display: none;
-    }
-
-    .filter-item.is-inline .filter-panel {
-        position: static;
-        display: block;
-        width: auto;
-        min-width: 0;
-        max-height: none;
-        flex: 1;
-        overflow: visible;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-        visibility: visible;
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-    }
-
-    /* satu baris, bisa digeser ke samping; padding/margin vertikal
-       memberi ruang agar outline fokus tidak terpotong */
-    .filter-item.is-inline .filter-panel-body {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: var(--space-2);
-        margin-block: calc(var(--space-1) * -1);
-        padding: var(--space-1);
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .filter-item.is-inline .filter-panel-body::-webkit-scrollbar {
-        display: none;
-    }
-
-    .filter-item.is-inline .filter-empty {
-        padding: 0;
-        text-align: left;
-        white-space: nowrap;
-    }
-
-    /* tiap opsi = satu chip */
-    .filter-item.is-inline .filter-option {
-        min-height: 40px;
-        flex-shrink: 0;
-        padding: 0 var(--space-4);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--bg);
-        color: var(--text-dark);
-        white-space: nowrap;
-    }
-
-    .filter-item.is-inline .filter-option:hover {
-        border-color: var(--primary);
-        background: var(--bg-soft);
-        color: var(--primary);
-    }
-
-    .filter-item.is-inline .filter-option:has(input:checked) {
-        border-color: var(--primary);
-        background: var(--primary-light);
-        color: var(--primary);
-        font-weight: var(--fw-bold);
-    }
-
-    .filter-item.is-inline .filter-option:has(input:focus-visible) {
-        outline: 3px solid color-mix(in srgb, var(--primary) 25%, transparent);
-        outline-offset: -1px;
-    }
-
-    .filter-item.is-inline .filter-option-main {
-        gap: 0;
-    }
-
-    .filter-item.is-inline .filter-option-mark {
-        display: none;
-    }
-}
-
 /* ---------- Mobile: bottom sheet ---------- */
 
 @media (max-width: 768px) {
@@ -1561,20 +1376,6 @@ body.filter-open .floating-wa-container {
     }
 
     .filter-trigger-caret {
-        display: none;
-    }
-
-    .filter-reset {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 38px;
-        justify-content: center;
-        margin-left: 0;
-        padding: 0;
-        border: 1px solid var(--border);
-    }
-
-    .filter-reset span {
         display: none;
     }
 
@@ -1631,7 +1432,6 @@ body.filter-open .floating-wa-container {
         overflow: hidden;
     }
 }
-
 
 /* =========================================================
    8A. VARIASI SECTION & EMPTY STATE (halaman donasi)
@@ -1834,7 +1634,6 @@ body.filter-open .floating-wa-container {
         margin: var(--space-1) 0 0;
     }
 }
-
 
 /* =========================================================
    10. RESPONSIVE MOBILE
@@ -2134,11 +1933,7 @@ body.filter-open .floating-wa-container {
     }
 
     /* nama kategori sudah ada di header (mobile) */
-    .donasi-kategori-bar {
-        display: none;
-    }
 }
-
 
 /* =========================================================
    10A. MOBILE KECIL
@@ -2161,7 +1956,6 @@ body.filter-open .floating-wa-container {
         --offset: 125px;
     }
 }
-
 
 /* =========================================================
    10B. MOBILE SANGAT KECIL
@@ -2365,41 +2159,11 @@ body.filter-open .floating-wa-container {
 }
 
 /* =========================================================
-   DESKTOP CAMPAIGN RAILS (>= 1024px)
+   DESKTOP CAMPAIGN LIST (>= 1024px)
    Presentation-only overrides. Tablet and mobile keep the
    existing responsive behavior above.
 ========================================================= */
 @media (min-width: 1024px) {
-    /* Darurat, Pemberdayaan, and Campaign Lainnya: exactly four
-       complete cards are visible; additional cards scroll horizontally. */
-    .main .donasi-campaign-section .campaign-grid {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: calc((100% - (3 * var(--space-4)) - (2 * var(--space-1))) / 4);
-        grid-template-columns: none;
-        grid-template-rows: 1fr;
-        gap: var(--space-4);
-        width: 100%;
-        min-width: 0;
-        padding: var(--space-1) var(--space-1) var(--space-3);
-        overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        scroll-padding-inline: var(--space-1);
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-    }
-
-    .main .donasi-campaign-section .campaign-grid::-webkit-scrollbar {
-        display: none;
-    }
-
-    .main .donasi-campaign-section .campaign-grid > .campaign-card {
-        width: auto;
-        min-width: 0;
-        scroll-snap-align: start;
-    }
-
     /* Campaign Aktif: one full-width horizontal card per row. */
     .main .list-campaign {
         display: grid;
@@ -2444,7 +2208,6 @@ body.filter-open .floating-wa-container {
     }
 }
 
-
 /* Hero berita: visual editorial tanpa bingkai card; foto mengisi area
    dengan crop terpusat agar komposisi tetap kuat pada semua rasio. */
 .hero-layout > .hero-side-slider {
@@ -2460,4 +2223,357 @@ body.filter-open .floating-wa-container {
 }
 .hero-side-card {
     overflow: hidden;
+}
+
+/* =========================================================
+   HERO FALLBACK, STATISTIK, DAN AJAKAN (beranda)
+========================================================= */
+
+.hero-layout.is-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hero-layout.is-single .hero-side-slider {
+    display: none;
+}
+
+.hero-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-10);
+    background: var(--primary-light);
+}
+
+.hero-welcome h1 {
+    max-width: 18ch;
+    color: var(--text-dark);
+    font-size: var(--fs-xl);
+    line-height: 1.2;
+}
+
+.hero-welcome p {
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.hero-welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* .hero-slide a memakai display:block & height:100%, jadi ditimpa di sini */
+.hero-slide .hero-welcome-actions a {
+    display: inline-flex;
+    height: auto;
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-full);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+}
+
+.hero-slide .hero-welcome-primary {
+    background: var(--primary);
+    color: var(--bg);
+}
+
+.hero-slide .hero-welcome-secondary {
+    background: var(--bg);
+    color: var(--primary);
+}
+
+.home-stats {
+    padding-top: var(--space-4);
+}
+
+.home-stats-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: var(--space-4) 0;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    text-align: center;
+}
+
+.home-stats-list > div {
+    display: flex;
+    flex-direction: column-reverse;
+    min-width: 0;
+    padding: 0 var(--space-2);
+}
+
+.home-stats-list > div + div {
+    border-left: 1px solid var(--border);
+}
+
+.home-stats-list dt {
+    color: var(--muted);
+    font-size: var(--fs-xxs);
+}
+
+.home-stats-list dd {
+    margin: 0;
+    color: var(--primary);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    overflow-wrap: anywhere;
+}
+
+.home-cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--card-padding-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--primary-light);
+}
+
+.home-cta-box h2 {
+    color: var(--text-dark);
+    font-size: var(--fs-lg);
+}
+
+.home-cta-box p {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+}
+
+@media (max-width: 768px) {
+    .hero-welcome {
+        gap: var(--space-2);
+        padding: var(--space-6) var(--space-4);
+    }
+
+    .hero-welcome h1 {
+        font-size: var(--fs-md);
+    }
+
+    .hero-welcome p {
+        font-size: var(--fs-xs);
+    }
+
+    /* tinggi mengikuti isi panel agar teks tidak terpotong */
+    .hero-main-slider:has(.hero-welcome) {
+        aspect-ratio: auto;
+    }
+
+    .hero-main-slider:has(.hero-welcome) .hero-slide {
+        position: relative;
+    }
+
+    .home-stats-list dd {
+        font-size: var(--fs-xs);
+    }
+
+    .home-cta-box {
+        flex-direction: column;
+        align-items: stretch;
+        padding: var(--card-padding);
+        text-align: center;
+    }
+}
+
+/* satu panel saja: titik navigasi slider tidak diperlukan */
+.hero-main-slider:has(.hero-welcome) .hero-dots {
+    display: none;
+}
+
+/* ikon disembunyikan agar label + jumlah pilihan tidak terpotong */
+@media (max-width: 420px) {
+    .filter-trigger:has(.filter-trigger-count) .filter-trigger-icon {
+        display: none;
+    }
+}
+
+/* Filter aktif berada sejajar dengan tombol filter, bukan di baris bawah. */
+.donasi-filter-section > .container {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.donasi-filter-form {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.active-filters {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.active-filters::-webkit-scrollbar { display: none; }
+.active-filters-label { flex: 0 0 auto; color: var(--muted); font-size: var(--fs-xxs); }
+.active-chip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 30px;
+    max-width: 220px;
+    padding: 2px var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--bg);
+    color: var(--primary);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.active-chip i { color: var(--muted); font-size: 10px; }
+.active-chip:hover { border-color: var(--primary); }
+.active-clear {
+    position: sticky;
+    right: 0;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 5px var(--space-2);
+    background: var(--bg-soft);
+    color: var(--danger);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.active-clear:hover { text-decoration: underline; text-underline-offset: 3px; }
+.active-chip:focus-visible, .active-clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+    /* Sisakan ruang untuk chip di samping tanpa membuat halaman melebar.
+       Panel filter tetap bebas tampil sebagai bottom sheet. */
+    .donasi-filter-section > .container:has(.active-filters) .donasi-filter-form {
+        flex: 0 0 58%;
+    }
+
+    .donasi-filter-section > .container:not(:has(.active-filters)) .donasi-filter-form {
+        flex: 1 1 100%;
+    }
+
+    .filter-bar { width: 100%; }
+    .filter-item { flex: 1 1 0; }
+    .active-filters { flex: 1 1 0; max-width: none; }
+}
+
+/* =========================================================
+   SLIDER CAMPAIGN (Home & Donasi)
+   Hanya section .is-campaign-slider: Darurat, Pemberdayaan
+   Berkelanjutan, dan Campaign Lainnya. Kartunya tidak diubah.
+   Lebar kartu dibuat agar kartu berikutnya selalu mengintip.
+========================================================= */
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-1) var(--space-1) var(--space-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-1);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
+    flex: 0 0 min(64vw, 240px);
+    height: auto;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+@media (max-width: 600px) {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
+        margin-right: calc((100vw - 100%) / -2);
+        padding-left: 0;
+        scroll-padding-inline: 0;
+    }
+}
+
+@media (min-width: 601px) {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
+        flex-basis: calc((100% - (2 * var(--space-3))) / 2.25);
+    }
+}
+
+@media (min-width: 901px) {
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid {
+        gap: var(--space-4);
+    }
+
+    .main .donasi-campaign-section.is-campaign-slider .campaign-grid > .campaign-card {
+        flex-basis: calc((100% - (3 * var(--space-4))) / 4);
+    }
+}
+
+/* Scrollbar disembunyikan di semua perangkat; area tetap bisa digeser
+   dengan swipe, trackpad, atau scroll horizontal. */
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid::-webkit-scrollbar {
+    display: none;
+}
+
+/* "Yuk, Lihat yang Baru": dua kartu statis di HP, bukan slider. */
+@media (max-width: 600px) {
+    .main .section-new .new-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+        width: 100%;
+        margin-right: 0;
+        padding: 0;
+        overflow: visible;
+        scroll-snap-type: none;
+    }
+
+    .main .section-new .new-grid > .new-item {
+        width: auto;
+        min-width: 0;
+        flex: initial;
+        scroll-snap-align: none;
+    }
+}
+
+/* Campaign Aktif (Home): kembali ke daftar satu kolom, bukan slider.
+   Kartu tetap horizontal: thumbnail di kiri, informasi di kanan. */
+.main #kategori-favorit .list-campaign {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-1) 0 var(--space-2);
+    overflow: visible;
+    scroll-snap-type: none;
+}
+
+.main #kategori-favorit .list-campaign > .campaign-card.is-list {
+    display: flex;
+    flex: initial;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    scroll-snap-align: none;
 }
