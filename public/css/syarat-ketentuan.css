@@ -479,5 +479,9 @@
 
 /* Mobile detail-style header spacing */
 @media (max-width: 768px) {
+    .tc-page { padding-top: 0; }
+}
+
+@media (max-width: 768px) {
     .tc-header { padding-top: calc(56px + env(safe-area-inset-top, 0px) + 16px); }
 }
