@@ -2529,6 +2529,9 @@ body.filter-open .floating-wa-container {
 
 /* Scrollbar disembunyikan di semua perangkat; area tetap bisa digeser
    dengan swipe, trackpad, atau scroll horizontal. */
+.main .donasi-campaign-section.is-campaign-slider .campaign-grid::-webkit-scrollbar {
+    display: none;
+}
 
 /* "Yuk, Lihat yang Baru": dua kartu statis di HP, bukan slider. */
 @media (max-width: 600px) {
