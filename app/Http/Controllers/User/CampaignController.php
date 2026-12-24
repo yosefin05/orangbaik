@@ -649,24 +649,23 @@ class CampaignController extends Controller
             // ========================================================
             // DETERMINE CAMPAIGN TYPE
             // ========================================================
-            $campaignType = $request->tanggal_berakhir && $request->campaign_type
-                ? $request->campaign_type
-                : 'sustainable';
+            // Saat edit, hormati tipe yang dipilih secara eksplisit.
+            // Tanggal akhir bersifat opsional dan tidak boleh memaksa
+            // campaign yang diubah menjadi regular kembali ke sustainable.
+            $campaignType = $validated['campaign_type'];
 
             // ========================================================
             // APPROVAL STATUS
             // ========================================================
+            // Masuk/berpindah ke emergency atau sustainable wajib approval.
+            // Berpindah dari emergency/sustainable ke regular langsung aktif
+            // tanpa approval; status approval lama tidak lagi relevan.
             $approvalStatus = $campaign->approval_status;
 
-            if (
-                !$request->tanggal_berakhir
-                || (
-                    in_array($campaignType, ['emergency', 'sustainable'], true)
-                    && $campaign->campaign_type !== $campaignType
-                )
-            ) {
+            if (in_array($campaignType, ['emergency', 'sustainable'], true)
+                && $campaign->campaign_type !== $campaignType) {
                 $approvalStatus = 'pending';
-            } elseif (!in_array($campaignType, ['emergency', 'sustainable'], true)) {
+            } elseif ($campaignType === 'regular') {
                 $approvalStatus = null;
             }
 
