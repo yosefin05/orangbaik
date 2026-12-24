@@ -328,7 +328,7 @@ class Campaign extends Model
     }
 
     /**
-     * Jumlah donatur unik yang pembayarannya sudah SETTLEMENT.
+     * Jumlah aksi donasi berhasil (SETTLEMENT), bukan jumlah akun unik.
      */
     public function getDonaturCount(): int
     {
