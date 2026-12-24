@@ -131,7 +131,16 @@ class DonasiController extends Controller
     public function show($id)
     {
         $donasi = Donasi::with(['campaign', 'package', 'pekurban', 'user', 'pembayaran.paymentChannel.gateway'])->findOrFail($id);
-        return view('admin.donasi.show', compact('donasi'));
+
+        // Jangan menganggap path database saja sebagai bukti yang berhasil tersimpan.
+        // File harus benar-benar tersedia di private storage atau legacy public storage.
+        $proofPath = $donasi->pembayaran?->bukti_transfer;
+        $proofFileExists = filled($proofPath) && (
+            Storage::disk('private')->exists($proofPath)
+            || Storage::disk('public')->exists($proofPath)
+        );
+
+        return view('admin.donasi.show', compact('donasi', 'proofFileExists'));
     }
 
     /**
