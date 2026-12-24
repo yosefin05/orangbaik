@@ -104,18 +104,19 @@ class CampaignController extends Controller
             $query->where('penggalang_dana_id', (int) $request->input('penggalang_id'));
         }
 
+        // Samakan jumlah dan urutan campaign dengan section Home.
         $darurat = (clone $query)
             ->where('campaign_type', 'emergency')
             ->where('approval_status', 'approved')
             ->latest()
-            ->take(4)
+            ->take(12)
             ->get();
 
         $pemberdayaan = (clone $query)
             ->where('campaign_type', 'sustainable')
             ->where('approval_status', 'approved')
             ->latest()
-            ->take(4)
+            ->take(12)
             ->get();
 
         $campaignTerbaru = (clone $query)->latest()->take(2)->get();
