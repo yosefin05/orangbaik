@@ -634,7 +634,7 @@
             6. CAMPAIGN LAINNYA
             Model list (sama seperti "Pilih Kategori Favoritmu" di landing)
         =========================================== --}}
-        <section class="section section-tone tone-primary donasi-campaign-section is-campaign-static" id="campaign-lainnya">
+        <section class="section section-tone tone-primary donasi-campaign-section is-campaign-slider" id="campaign-lainnya">
             <div class="container">
 
                 <h2 class="section-title">
