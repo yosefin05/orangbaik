@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Pembayaran;
-use Illuminate\\Support\\Facades\\Log;
+use App\Models\Pembayaran;
+use Illuminate\Support\Facades\Log;
 
 class FonnteDonorAutomation
 {
@@ -80,7 +80,7 @@ class FonnteDonorAutomation
             ]);
 
             return ['sent' => true, 'type' => $type, 'order_id' => $payment->order_id];
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             // Do not log the recipient, message body, token, or raw provider response.
             Log::warning('Fonnte donor message attempt failed; no automatic retry to prevent duplicates.', [
                 'order_id' => $payment->order_id,
