@@ -6,6 +6,7 @@ use App\Models\Campaign;
 use App\Models\Donasi;
 use App\Models\Pembayaran;
 use App\Services\DonorWhatsAppMessage;
+use App\Services\FonnteWhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -100,6 +101,20 @@ class DonorWhatsAppPersonalizationTest extends TestCase
         $this->assertFalse($payment->isFollowUpAvailable());
         $this->assertFalse($payment->isResumable());
         $this->assertNull($donasi->whatsapp_url, 'A gateway-expired pending transaction must not offer follow-up.');
+    }
+
+    public function test_fonnte_service_requires_a_server_side_token_before_sending(): void
+    {
+        config(['services.fonnte.token' => null]);
+
+        $this->expectException(\RuntimeException::class);
+
+        app(FonnteWhatsAppService::class)->send('6281234567890', 'Pesan pengujian');
+    }
+
+    public function test_fonnte_send_route_is_protected_by_admin_authentication(): void
+    {
+        $this->post('/admin/donasi/1/whatsapp')->assertRedirect();
     }
 
     public function test_legacy_greeting_falls_back_to_kak_and_admin_pages_are_protected(): void

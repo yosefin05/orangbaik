@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Pembayaran;
+use Illuminate\Support\Facades\Log;
+
+class FonnteDonorAutomation
+{
+    /**
+     * Process at most one message per scheduler tick to keep a conservative,
+     * predictable sending pace and avoid bursts to the WhatsApp device.
+     *
+     * @return array{sent: bool, type: ?string, order_id: ?string}
+     */
+    public function processOne(): array
+    {
+        $sender = app(FonnteWhatsAppService::class);
+
+        if (!$sender->isConfigured()) {
+            Log::warning('Fonnte automation skipped: token is not configured.');
+            return ['sent' => false, 'type' => null, 'order_id' => null];
+        }
+
+        $payment = $this->findDueReceipt() ?? $this->findDueFollowUp();
+
+        if (!$payment) {
+            return ['sent' => false, 'type' => null, 'order_id' => null];
+        }
+
+        $type = $payment->isSettled() ? 'receipt' : 'follow_up';
+        $claimColumn = $type === 'receipt'
+            ? 'whatsapp_receipt_attempted_at'
+            : 'whatsapp_follow_up_attempted_at';
+
+        // Claim before calling the provider. This is intentionally at-most-once:
+        // an ambiguous network timeout must not trigger duplicate WhatsApp sends.
+        $claimed = Pembayaran::query()
+            ->whereKey($payment->getKey())
+            ->where('transaction_status', $type === 'receipt' ? 'settlement' : 'pending')
+            ->whereNull($claimColumn)
+            ->update([$claimColumn => now()]);
+
+        if (!$claimed) {
+            return ['sent' => false, 'type' => null, 'order_id' => null];
+        }
+
+        $payment->refresh()->load(['donasi.campaign', 'donasi.user', 'paymentChannel.gateway', 'paymentGateway']);
+        $donasi = $payment->donasi;
+
+        // Re-check status, proof, and expiry immediately before sending.
+        if (!$donasi || !$donasi->normalized_whatsapp_number) {
+            return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
+        }
+
+        if ($type === 'follow_up') {
+            if (!$payment->isFollowUpAvailable() || !$this->isDueFollowUp($payment)) {
+                return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
+            }
+
+            if ($payment->isManualTransfer() && filled($payment->bukti_transfer)) {
+                return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
+            }
+        } elseif (!$payment->isSettled()) {
+            return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
+        }
+
+        $message = app(DonorWhatsAppMessage::class)->forDonation($donasi);
+
+        if (!$message) {
+            return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
+        }
+
+        try {
+            $sender->send($donasi->normalized_whatsapp_number, $message);
+
+            Log::info('Fonnte donor message accepted by provider.', [
+                'order_id' => $payment->order_id,
+                'message_type' => $type,
+            ]);
+
+            return ['sent' => true, 'type' => $type, 'order_id' => $payment->order_id];
+        } catch (\Throwable $exception) {
+            // Do not log the recipient, message body, token, or raw provider response.
+            Log::warning('Fonnte donor message attempt failed; no automatic retry to prevent duplicates.', [
+                'order_id' => $payment->order_id,
+                'message_type' => $type,
+                'exception_class' => get_class($exception),
+                'message' => $exception->getMessage(),
+            ]);
+
+            return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
+        }
+    }
+
+    private function findDueReceipt(): ?Pembayaran
+    {
+        return Pembayaran::query()
+            ->with(['donasi.campaign', 'donasi.user', 'paymentChannel.gateway', 'paymentGateway'])
+            ->where('transaction_status', 'settlement')
+            ->whereNull('whatsapp_receipt_attempted_at')
+            ->whereHas('donasi', function ($query) {
+                $query->whereNotNull('no_hp')->orWhereHas('user', fn ($user) => $user->whereNotNull('nomor'));
+            })
+            ->orderBy('id')
+            ->first();
+    }
+
+    private function findDueFollowUp(): ?Pembayaran
+    {
+        $duePayment = null;
+
+        Pembayaran::query()
+            ->with(['donasi.campaign', 'donasi.user', 'paymentChannel.gateway', 'paymentGateway'])
+            ->where('transaction_status', 'pending')
+            ->whereNull('whatsapp_follow_up_attempted_at')
+            ->whereHas('donasi', function ($query) {
+                $query->whereNotNull('no_hp')->orWhereHas('user', fn ($user) => $user->whereNotNull('nomor'));
+            })
+            ->orderBy('id')
+            ->chunkById(100, function ($payments) use (&$duePayment) {
+                foreach ($payments as $payment) {
+                    if ($this->isDueFollowUp($payment)) {
+                        $duePayment = $payment;
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+        return $duePayment;
+    }
+
+    private function isDueFollowUp(Pembayaran $payment): bool
+    {
+        if (!$payment->isPending() || !$payment->donasi) {
+            return false;
+        }
+
+        if ($payment->isManualTransfer()) {
+            $hours = max(1, (int) config('services.fonnte.manual_followup_after_hours', 24));
+
+            return blank($payment->bukti_transfer)
+                && $payment->created_at
+                && $payment->created_at->lte(now()->subHours($hours));
+        }
+
+        $channelType = $payment->paymentChannel?->payment_type;
+
+        if (!in_array($channelType, ['instant', 'va'], true)) {
+            return false;
+        }
+
+        $expiresAt = $payment->payment_expires_at;
+
+        // Never guess an expiry. Only remind when the gateway's actual expiry
+        // has been persisted and the transaction is still unexpired.
+        return $expiresAt !== null
+            && now()->lt($expiresAt)
+            && $expiresAt->lte(now()->addMinutes(30));
+    }
+}
