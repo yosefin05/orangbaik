@@ -291,6 +291,9 @@ require __DIR__ . '/admin.php';
 Route::get('/campaign/{slug}/donatur', [CampaignController::class, 'donors'])
     ->middleware('throttle:60,1')
     ->name('campaign.donors');
+Route::get('/campaign/{slug}/doa', [CampaignController::class, 'prayers'])
+    ->middleware('throttle:60,1')
+    ->name('campaign.prayers');
 Route::post('/doa/{donasi}/like', [CampaignController::class, 'toggleDoaLike'])
     ->middleware('throttle:60,1')
     ->name('campaign.doa.like');
