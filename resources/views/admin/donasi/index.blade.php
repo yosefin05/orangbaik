@@ -179,17 +179,7 @@
                             </td>
 
                             <td>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span class="text-muted-strong">{{ $item->donor_phone ?? '-' }}</span>
-                                    @if($item->whatsapp_url)
-                                        <a href="{{ $item->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
-                                           class="btn-wa-badge"
-                                           title="Kirim pesan WhatsApp ke donatur ({{ $item->normalized_whatsapp_number }})"
-                                           style="display:inline-flex; align-items:center; gap:3px; background:#25D366; color:#fff; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:600; text-decoration:none;">
-                                            <i class="bi bi-whatsapp"></i> WA
-                                        </a>
-                                    @endif
-                                </div>
+                                <span class="text-muted-strong">{{ $item->donor_phone ?? '-' }}</span>
                             </td>
 
                             <td>
@@ -231,14 +221,16 @@
                                     </a>
 
                                     @if($item->whatsapp_url)
-                                        <a href="{{ $item->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
-                                            class="action-link" style="color:#16a34a;"
-                                            title="Hubungi Donatur via WhatsApp ({{ $item->normalized_whatsapp_number }})">
-                                            <i class="bi bi-whatsapp"></i>
-                                            WA
-                                        </a>
+                                        <form action="{{ route('admin.donasi.whatsapp.send', $item->id) }}" method="POST" style="display:inline;">
+                                            @csrf
+                                            <button type="submit" class="action-link" style="border:0; background:transparent; color:#16a34a; cursor:pointer;"
+                                                    title="Kirim {{ $status === 'pending' ? 'follow-up pembayaran' : 'e-kwitansi' }} melalui Fonnte">
+                                                <i class="bi bi-whatsapp"></i>
+                                                {{ $status === 'pending' ? 'Follow-up' : 'E-Kwitansi' }}
+                                            </button>
+                                        </form>
                                     @else
-                                        <span class="action-link text-muted" style="opacity:0.4; cursor:not-allowed;" title="Nomor WhatsApp tidak tersedia">
+                                        <span class="action-link text-muted" style="opacity:0.4; cursor:not-allowed;" title="Nomor WhatsApp atau status transaksi tidak memenuhi syarat">
                                             <i class="bi bi-whatsapp"></i>
                                             WA
                                         </span>
