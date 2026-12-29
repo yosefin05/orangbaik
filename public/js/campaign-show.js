@@ -812,9 +812,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const avatar = document.createElement('span');
         avatar.className = 'donors-modal-avatar';
-        const avatarIcon = document.createElement('i');
-        avatarIcon.className = 'bi bi-person-fill';
-        avatar.appendChild(avatarIcon);
+        if (donor.avatar) {
+            const avatarImage = document.createElement('img');
+            avatarImage.src = donor.avatar;
+            avatarImage.alt = donor.name || 'Donatur';
+            avatar.appendChild(avatarImage);
+        } else {
+            const avatarIcon = document.createElement('i');
+            avatarIcon.className = 'bi bi-person-fill';
+            avatar.appendChild(avatarIcon);
+        }
 
         const person = document.createElement('div');
         person.className = 'donors-modal-person';
