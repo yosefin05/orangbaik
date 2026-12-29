@@ -132,7 +132,7 @@ class DonorWhatsAppMessage
 
         $message .= "Alhamdulillah, donasi Kakak untuk program *{$campaign}* sebesar *{$nominal}* telah berhasil kami terima.\n\n";
 
-        $message .= "Terima kasih telah mempercayakan kebaikan Kakak melalui orangbaik.id. Semoga donasi ini menjadi amal jariyah dan membawa manfaat bagi banyak orang. Aamiin.\n\n";
+        $message .= "Terima kasih telah mempercayakan kebaikan Kakak melalui orangbaik.id. Semoga donasi ini menjadi amal jariyah, membawa keberkahan, dan memberikan manfaat bagi saudara-saudara kita yang membutuhkan. Aamiin.\n\n";
 
         $message .= "Sebagai bukti transaksi, berikut e-kwitansi resmi donasi Kakak:\n\n";
 
