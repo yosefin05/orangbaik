@@ -53,10 +53,12 @@ class Donasi extends Model
         'nominal',
         'pesan_doa',
         'is_anonim',
+        'is_anonim_doa',
     ];
 
     protected $casts = [
         'is_anonim' => 'boolean',
+        'is_anonim_doa' => 'boolean',
         'package_quantity' => 'integer',
     ];
 
