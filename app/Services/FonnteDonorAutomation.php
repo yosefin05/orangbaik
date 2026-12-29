@@ -108,7 +108,9 @@ class FonnteDonorAutomation
 
     private function findDueFollowUp(): ?Pembayaran
     {
-        $payments = Pembayaran::query()
+        $duePayment = null;
+
+        Pembayaran::query()
             ->with(['donasi.campaign', 'donasi.user', 'paymentChannel.gateway', 'paymentGateway'])
             ->where('transaction_status', 'pending')
             ->whereNull('whatsapp_follow_up_attempted_at')
@@ -116,16 +118,18 @@ class FonnteDonorAutomation
                 $query->whereNotNull('no_hp')->orWhereHas('user', fn ($user) => $user->whereNotNull('nomor'));
             })
             ->orderBy('id')
-            ->limit(100)
-            ->get();
+            ->chunkById(100, function ($payments) use (&$duePayment) {
+                foreach ($payments as $payment) {
+                    if ($this->isDueFollowUp($payment)) {
+                        $duePayment = $payment;
+                        return false;
+                    }
+                }
 
-        foreach ($payments as $payment) {
-            if ($this->isDueFollowUp($payment)) {
-                return $payment;
-            }
-        }
+                return true;
+            });
 
-        return null;
+        return $duePayment;
     }
 
     private function isDueFollowUp(Pembayaran $payment): bool
