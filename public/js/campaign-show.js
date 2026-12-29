@@ -905,3 +905,96 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }, { passive: true });
 });
+
+
+/* Modal semua pesan doa dengan pemuatan bertahap. */
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('allPrayersModal');
+    const openButton = document.getElementById('openAllPrayers');
+    const closeButton = document.getElementById('closeAllPrayers');
+    const list = document.getElementById('allPrayersList');
+    const endNote = document.getElementById('allPrayersEnd');
+    const endpoint = window.orangbaikConfig?.prayersUrl;
+    if (!modal || !openButton || !closeButton || !list || !endpoint) return;
+
+    let cursor = null, loading = false, exhausted = false, initialized = false;
+
+    function renderPrayer(prayer) {
+        const item = document.createElement('article');
+        item.className = 'prayers-modal-item';
+        const meta = document.createElement('div');
+        meta.className = 'prayers-modal-meta';
+        const name = document.createElement('strong');
+        name.textContent = prayer.name || 'Donatur';
+        const time = document.createElement('span');
+        time.textContent = prayer.time || '';
+        meta.append(name, time);
+        const message = document.createElement('p');
+        message.className = 'prayers-modal-message';
+        message.textContent = prayer.message || '';
+        const likes = document.createElement('span');
+        likes.className = 'prayers-modal-likes';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-heart-fill';
+        const count = document.createElement('span');
+        count.textContent = Number(prayer.likes || 0).toLocaleString('id-ID');
+        likes.append(icon, count);
+        item.append(meta, message, likes);
+        return item;
+    }
+
+    async function loadPrayers() {
+        if (loading || exhausted) return;
+        loading = true;
+        const loadingNode = list.querySelector('.donors-modal-loading');
+        if (loadingNode) loadingNode.textContent = 'Memuat pesan doa...';
+        try {
+            const url = new URL(endpoint, window.location.origin);
+            if (cursor) url.searchParams.set('cursor', cursor);
+            const response = await fetch(url.toString(), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!response.ok) throw new Error('Pesan doa belum dapat dimuat.');
+            const result = await response.json();
+            if (loadingNode) loadingNode.remove();
+            (result.data || []).forEach(prayer => list.appendChild(renderPrayer(prayer)));
+            cursor = result.next_cursor || null;
+            exhausted = !cursor;
+            initialized = true;
+            if (exhausted && endNote) endNote.hidden = false;
+            if (!list.children.length) {
+                const empty = document.createElement('p');
+                empty.className = 'donors-modal-loading';
+                empty.textContent = 'Belum ada pesan doa.';
+                list.appendChild(empty);
+            }
+        } catch (error) {
+            if (loadingNode) loadingNode.textContent = error.message || 'Gagal memuat pesan doa.';
+        } finally {
+            loading = false;
+        }
+    }
+
+    function openModal() {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        closeButton.focus();
+        if (!initialized) loadPrayers();
+    }
+    function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        openButton.focus();
+    }
+    openButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    });
+    list.addEventListener('scroll', function () {
+        if (list.scrollTop + list.clientHeight >= list.scrollHeight - 140) loadPrayers();
+    }, { passive: true });
+});

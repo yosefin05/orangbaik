@@ -285,11 +285,11 @@
                                 @endforeach
                             </div>
 
-                            @if ($pesanDoa->count() >= 10)
+                            @if ($pesanDoa->count() >= 4)
                                 <div class="pesan-doa-footer">
-                                    <a href="{{ route('campaign.pesan-doa', $campaign->slug) }}" class="btn-lihat-semua">
-                                        <i class="bi bi-chat-dots"></i> Lihat Semua Pesan Doa
-                                    </a>
+                                    <button type="button" class="btn-lihat-semua-donatur btn-lihat-semua-doa" id="openAllPrayers">
+                                        <i class="bi bi-chat-heart"></i> Lihat Semua Doa
+                                    </button>
                                 </div>
                             @endif
                         @else
@@ -299,6 +299,24 @@
                             </div>
                         @endif
                     </section>
+
+                    <div class="donors-modal-overlay prayers-modal-overlay" id="allPrayersModal" aria-hidden="true">
+                        <section class="donors-modal prayers-modal" role="dialog" aria-modal="true" aria-labelledby="allPrayersTitle">
+                            <header class="donors-modal-header">
+                                <div>
+                                    <h2 id="allPrayersTitle">Semua Pesan & Doa</h2>
+                                    <p>Setiap doa adalah bentuk dukungan dan harapan.</p>
+                                </div>
+                                <button type="button" class="donors-modal-close" id="closeAllPrayers" aria-label="Tutup daftar doa">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </header>
+                            <div class="donors-modal-list prayers-modal-list" id="allPrayersList" aria-live="polite">
+                                <div class="donors-modal-loading">Memuat pesan doa...</div>
+                            </div>
+                            <div class="donors-modal-end" id="allPrayersEnd" hidden>Seluruh pesan doa telah ditampilkan.</div>
+                        </section>
+                    </div>
 
                 </div>
 
@@ -741,6 +759,7 @@
         window.orangbaikConfig = {
             campaignTitle: @js($campaign->judul),
             donorsUrl: @js(route('campaign.donors', $campaign->getRouteSlug())),
+            prayersUrl: @js(route('campaign.prayers', $campaign->getRouteSlug())),
 
             fundraiser: {
                 showModal: @js(
