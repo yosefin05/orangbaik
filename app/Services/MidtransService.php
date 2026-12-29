@@ -266,6 +266,7 @@ class MidtransService
             'transaction_id' => $transactionId,
             'gross_amount' => (string) $grossAmount,
             'received_at' => now()->toIso8601String(),
+            'expiry_time' => $payload['expiry_time'] ?? null,
         ];
 
         $updateData = [
