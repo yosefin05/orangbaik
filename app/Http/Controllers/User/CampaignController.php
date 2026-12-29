@@ -474,6 +474,29 @@ class CampaignController extends Controller
             ->take(10)
             ->get();
 
+        // Hitung like doa dan status like pengunjung tanpa mengekspos identitas.
+        $visitorKey = $this->doaVisitorKey();
+        $doaIds = $pesanDoa->pluck('id');
+        $likeCounts = $doaIds->isEmpty()
+            ? collect()
+            : DB::table('donasi_doa_likes')
+                ->whereIn('donasi_id', $doaIds)
+                ->select('donasi_id')
+                ->selectRaw('COUNT(*) as total')
+                ->groupBy('donasi_id')
+                ->pluck('total', 'donasi_id');
+        $likedDoaIds = $doaIds->isEmpty()
+            ? collect()
+            : DB::table('donasi_doa_likes')
+                ->whereIn('donasi_id', $doaIds)
+                ->where('visitor_key', $visitorKey)
+                ->pluck('donasi_id');
+
+        foreach ($pesanDoa as $doa) {
+            $doa->setAttribute('likes_count', (int) ($likeCounts[$doa->id] ?? 0));
+            $doa->setAttribute('liked_by_visitor', $likedDoaIds->contains($doa->id));
+        }
+
         // ============================================================
         // 4. CAMPAIGN LAIN UNTUK SIDEBAR (TANPA YANG SEDANG DILIHAT)
         // ============================================================
@@ -532,6 +555,101 @@ class CampaignController extends Controller
             'campaignLain',
             'fundraiserStats'
         ));
+    }
+
+    /**
+     * Toggle like pada doa yang berasal dari donasi settlement.
+     */
+    public function toggleDoaLike(Request $request, Donasi $donasi)
+    {
+        abort_unless(
+            $donasi->pesan_doa
+                && trim((string) $donasi->pesan_doa) !== ''
+                && $donasi->pembayaran?->transaction_status === 'settlement',
+            404
+        );
+
+        $visitorKey = $this->doaVisitorKey();
+        $like = DB::table('donasi_doa_likes')
+            ->where('donasi_id', $donasi->id)
+            ->where('visitor_key', $visitorKey)
+            ->first();
+
+        if ($like) {
+            DB::table('donasi_doa_likes')
+                ->where('donasi_id', $donasi->id)
+                ->where('visitor_key', $visitorKey)
+                ->delete();
+            $liked = false;
+        } else {
+            DB::table('donasi_doa_likes')->insertOrIgnore([
+                'donasi_id' => $donasi->id,
+                'visitor_key' => $visitorKey,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $liked = DB::table('donasi_doa_likes')
+                ->where('donasi_id', $donasi->id)
+                ->where('visitor_key', $visitorKey)
+                ->exists();
+        }
+
+        return response()->json([
+            'liked' => $liked,
+            'count' => DB::table('donasi_doa_likes')
+                ->where('donasi_id', $donasi->id)
+                ->count(),
+        ]);
+    }
+
+    /**
+     * Memuat donatur settlement secara bertahap untuk modal "Semua Donatur".
+     * Respons hanya berisi data yang memang boleh ditampilkan ke publik.
+     */
+    public function donors(Request $request, string $slug)
+    {
+        $campaign = Campaign::query()
+            ->where('publication_status', 'published')
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
+            })
+            ->where(function ($query) use ($slug) {
+                $query->where('slug', $slug)->orWhere('custom_slug', $slug);
+            })
+            ->firstOrFail();
+
+        $donations = Donasi::query()
+            ->with('user')
+            ->where('campaign_id', $campaign->id)
+            ->whereHas('pembayaran', fn ($query) => $query->where('transaction_status', 'settlement'))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->cursorPaginate(20, [
+                'id', 'campaign_id', 'user_id', 'nama_donatur',
+                'nominal', 'is_anonim', 'created_at',
+            ], 'cursor', $request->query('cursor'));
+
+        return response()->json([
+            'data' => $donations->getCollection()->map(fn (Donasi $donasi) => [
+                'name' => $donasi->display_name,
+                'time' => $donasi->created_at?->translatedFormat('d M Y, H:i'),
+                'relative_time' => $donasi->created_at?->diffForHumans(),
+                'nominal' => (int) $donasi->nominal,
+            ])->values(),
+            'next_cursor' => $donations->nextCursor()?->encode(),
+        ]);
+    }
+
+    private function doaVisitorKey(): string
+    {
+        $identity = auth()->check()
+            ? 'user:' . auth()->id()
+            : 'session:' . request()->session()->getId();
+
+        return hash('sha256', $identity);
     }
 
     public function edit(Campaign $campaign)
