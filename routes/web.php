@@ -287,6 +287,14 @@ Route::post('/analytics/event', [\App\Http\Controllers\AnalyticsEventController:
 require __DIR__ . '/admin.php';
 
 // ============================================================
+// Endpoint publik untuk modal seluruh donatur dan interaksi like doa.
+Route::get('/campaign/{slug}/donatur', [CampaignController::class, 'donors'])
+    ->middleware('throttle:60,1')
+    ->name('campaign.donors');
+Route::post('/doa/{donasi}/like', [CampaignController::class, 'toggleDoaLike'])
+    ->middleware('throttle:60,1')
+    ->name('campaign.doa.like');
+
 // URL campaign canonical: slug otomatis berada di /campaign, custom URL di root.
 Route::get('/campaign/{slug}', function (string $slug) {
     // Link pendek fundraiser yang dibuka sebagai /campaign/{alias} tetap menuju referralnya.

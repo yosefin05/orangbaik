@@ -400,6 +400,16 @@
                         <input type="checkbox" name="anonymous_message" id="anonymous_message" {{ old('anonymous_message') ? 'checked' : '' }}>
                         <i aria-hidden="true"></i>
                     </label>
+
+                    <label class="switch-row">
+                        <span>Tampilkan nama sebagai Hamba Allah pada doa</span>
+                        <input type="checkbox" name="anonymous_prayer_name" id="anonymous_prayer_name" {{ old('anonymous_prayer_name') ? 'checked' : '' }}>
+                        <i aria-hidden="true"></i>
+                    </label>
+                    <p class="input-note">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <span>Nama pada daftar donatur dan transaksi tetap mengikuti pilihan privasi donatur. Pengaturan ini hanya mengubah nama yang terlihat pada doa.</span>
+                    </p>
                 </section>
 
                 </div>

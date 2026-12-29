@@ -250,29 +250,33 @@
                                     <div class="pesan-doa-card">
                                         <div class="pesan-doa-header">
                                             <div class="pesan-doa-avatar">
-                                                @if (!($doa->is_anonim || $doa->is_anonymous) && $doa->user && $doa->user->foto_profil)
+                                                @if (!($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) && $doa->user && $doa->user->foto_profil)
                                                     <img src="{{ asset('storage/' . $doa->user->foto_profil) }}"
-                                                        alt="{{ $doa->display_name }}">
+                                                        alt="{{ ($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) ? 'Hamba Allah' : ($doa->nama_donatur ?: ($doa->user?->name ?? 'Donatur')) }}">
                                                 @else
                                                     <span class="avatar-placeholder">
-                                                        {{ ($doa->is_anonim || $doa->is_anonymous) ? '🙏' : strtoupper(substr($doa->nama_donatur ?: ($doa->user?->name ?? 'D'), 0, 1)) }}
+                                                        {{ ($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) ? '🙏' : strtoupper(substr($doa->nama_donatur ?: ($doa->user?->name ?? 'D'), 0, 1)) }}
                                                     </span>
                                                 @endif
                                             </div>
                                             <div class="pesan-doa-info">
-                                                <strong>{{ ($doa->is_anonim || $doa->is_anonymous) ? 'Hamba Allah' : ($doa->nama_donatur ?: ($doa->user?->name ?? 'Donatur')) }}</strong>
-                                                <div>
-                                                    <span class="pesan-doa-nominal">
-                                                        <i class="bi bi-heart-fill"
-                                                            style="color: #ef4444; font-size: 10px;"></i>
-                                                        Rp {{ number_format($doa->nominal, 0, ',', '.') }}
-                                                    </span>
-                                                    <span class="pesan-doa-time">
-                                                        <i class="bi bi-clock"></i>
-                                                        {{ $doa->created_at->diffForHumans() }}
-                                                    </span>
-                                                </div>
+                                                <strong>{{ ($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) ? 'Hamba Allah' : ($doa->nama_donatur ?: ($doa->user?->name ?? 'Donatur')) }}</strong>
+                                                <span class="pesan-doa-time">
+                                                    <i class="bi bi-clock"></i>
+                                                    {{ $doa->created_at->diffForHumans() }}
+                                                </span>
                                             </div>
+                                            <button
+                                                type="button"
+                                                class="pesan-doa-like {{ $doa->liked_by_visitor ? 'is-liked' : '' }}"
+                                                data-doa-like
+                                                data-like-url="{{ route('campaign.doa.like', $doa->id) }}"
+                                                data-csrf="{{ csrf_token() }}"
+                                                aria-label="Sukai doa"
+                                                aria-pressed="{{ $doa->liked_by_visitor ? 'true' : 'false' }}">
+                                                <i class="bi {{ $doa->liked_by_visitor ? 'bi-heart-fill' : 'bi-heart' }}" aria-hidden="true"></i>
+                                                <span data-like-count>{{ number_format($doa->likes_count, 0, ',', '.') }}</span>
+                                            </button>
                                         </div>
                                         <div class="pesan-doa-body">
                                             <p>"{{ $doa->pesan_doa }}"</p>
@@ -399,10 +403,31 @@
                                     </div>
                                 </div>
                             @endforeach
+                            <button type="button" class="btn-lihat-semua-donatur" id="openAllDonors">
+                                <i class="bi bi-people"></i> Lihat Semua Donatur
+                            </button>
                         @else
                             <img src="{{ asset('assets/donasi.png') }}" alt="Donasi Terbaru" class="icon-section">
                             <p class="text-muted">Belum ada donasi yang berhasil.</p>
                         @endif
+                    </div>
+
+                    <div class="donors-modal-overlay" id="allDonorsModal" aria-hidden="true">
+                        <section class="donors-modal" role="dialog" aria-modal="true" aria-labelledby="allDonorsTitle">
+                            <header class="donors-modal-header">
+                                <div>
+                                    <h2 id="allDonorsTitle">Semua Donatur</h2>
+                                    <p>Terima kasih atas setiap dukungan kebaikan.</p>
+                                </div>
+                                <button type="button" class="donors-modal-close" id="closeAllDonors" aria-label="Tutup daftar donatur">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </header>
+                            <div class="donors-modal-list" id="allDonorsList" aria-live="polite">
+                                <div class="donors-modal-loading">Memuat daftar donatur...</div>
+                            </div>
+                            <div class="donors-modal-end" id="allDonorsEnd" hidden>Seluruh donatur telah ditampilkan.</div>
+                        </section>
                     </div>
 
                     {{-- Dampak fundraiser campaign: ringkasan donasi settlement per fundraiser aktif. --}}
@@ -715,6 +740,7 @@
     <script>
         window.orangbaikConfig = {
             campaignTitle: @js($campaign->judul),
+            donorsUrl: @js(route('campaign.donors', $campaign->getRouteSlug())),
 
             fundraiser: {
                 showModal: @js(
@@ -742,7 +768,7 @@
         data-token="{{ csrf_token() }}"
         data-endpoint="{{ route('analytics.event') }}"></script>
 
-    <script src="{{ asset('js/campaign-show.js') }}" defer></script>  
+    <script src="{{ asset('js/campaign-show.js') }}?v={{ filemtime(public_path('js/campaign-show.js')) }}" defer></script>  
 
 </body>
 
