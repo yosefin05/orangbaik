@@ -69,6 +69,8 @@ class DonasiRequest extends FormRequest
             'nama_donatur' => trim((string) $this->input('nama_donatur', '')) ?: null,
             // Hanya pilihan sembunyikan nama yang menentukan status anonim donatur.
             'is_anonim' => $this->boolean('anonymous_donor'),
+            // Identitas pada doa terpisah dari identitas di daftar donatur/transaksi.
+            'is_anonim_doa' => $this->boolean('anonymous_prayer_name'),
         ]);
     }
 
@@ -134,6 +136,7 @@ class DonasiRequest extends FormRequest
             'no_hp' => 'required|string|max:20',
             'pesan' => 'nullable|string|max:255',
             'is_anonim' => 'boolean',
+            'is_anonim_doa' => 'boolean',
         ];
 
         $rules['campaign_package_id'] = $hasSelectablePackages
