@@ -641,6 +641,9 @@ class CampaignController extends Controller
         return response()->json([
             'data' => $donations->getCollection()->map(fn (Donasi $donasi) => [
                 'name' => $donasi->display_name,
+                'avatar' => (!$donasi->is_anonim && $donasi->user?->foto_profil)
+                    ? asset('storage/' . $donasi->user->foto_profil)
+                    : null,
                 'time' => $donasi->created_at?->diffForHumans(),
                 'nominal' => (int) $donasi->nominal,
             ])->values(),
