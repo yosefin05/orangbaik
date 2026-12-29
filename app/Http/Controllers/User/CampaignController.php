@@ -612,6 +612,59 @@ class CampaignController extends Controller
      * Memuat donatur settlement secara bertahap untuk modal "Semua Donatur".
      * Respons hanya berisi data yang memang boleh ditampilkan ke publik.
      */
+    /**
+     * Memuat pesan doa settlement secara bertahap untuk modal "Semua Pesan & Doa".
+     */
+    public function prayers(Request $request, string $slug)
+    {
+        $campaign = Campaign::query()
+            ->where('publication_status', 'published')
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->where('campaign_type', 'regular')
+                    ->orWhere('approval_status', 'approved')
+                    ->orWhereNull('approval_status');
+            })
+            ->where(function ($query) use ($slug) {
+                $query->where('slug', $slug)->orWhere('custom_slug', $slug);
+            })
+            ->firstOrFail();
+
+        $prayers = Donasi::query()
+            ->with('user')
+            ->where('campaign_id', $campaign->id)
+            ->whereHas('pembayaran', fn ($query) => $query->where('transaction_status', 'settlement'))
+            ->whereNotNull('pesan_doa')
+            ->where('pesan_doa', '!=', '')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->cursorPaginate(20, [
+                'id', 'campaign_id', 'user_id', 'nama_donatur',
+                'pesan_doa', 'is_anonim_doa', 'is_anonim', 'is_anonymous', 'created_at',
+            ], 'cursor', $request->query('cursor'));
+
+        $ids = $prayers->getCollection()->pluck('id');
+        $counts = $ids->isEmpty() ? collect() : DB::table('donasi_doa_likes')
+            ->whereIn('donasi_id', $ids)
+            ->select('donasi_id')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('donasi_id')
+            ->pluck('total', 'donasi_id');
+
+        return response()->json([
+            'data' => $prayers->getCollection()->map(function (Donasi $donasi) use ($counts) {
+                $anonymous = $donasi->is_anonim_doa || $donasi->is_anonim || $donasi->is_anonymous;
+                return [
+                    'name' => $anonymous ? 'Hamba Allah' : ($donasi->nama_donatur ?: ($donasi->user?->name ?? 'Donatur')),
+                    'message' => $donasi->pesan_doa,
+                    'time' => $donasi->created_at?->diffForHumans(),
+                    'likes' => (int) ($counts[$donasi->id] ?? 0),
+                ];
+            })->values(),
+            'next_cursor' => $prayers->nextCursor()?->encode(),
+        ]);
+    }
+
     public function donors(Request $request, string $slug)
     {
         $campaign = Campaign::query()
