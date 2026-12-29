@@ -3660,3 +3660,10 @@ body {
     font-size: var(--fs-xxs);
     font-weight: var(--fw-semibold);
 }
+
+.donors-modal-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
