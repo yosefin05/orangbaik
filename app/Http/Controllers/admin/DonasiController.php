@@ -8,6 +8,8 @@ use App\Models\Campaign;
 use App\Models\User;
 use App\Models\PaymentChannel;
 use App\Services\ManualTransferService;
+use App\Services\DonorWhatsAppMessage;
+use App\Services\FonnteWhatsAppService;
 use App\Support\FilterInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -153,6 +155,50 @@ class DonasiController extends Controller
         $proofFileExists = $proofDisk !== null;
 
         return view('admin.donasi.show', compact('donasi', 'proofFileExists', 'proofMimeType'));
+    }
+
+    /**
+     * Kirim template follow-up atau e-kwitansi melalui Fonnte.
+     * Template dipilih berdasarkan status pembayaran oleh DonorWhatsAppMessage.
+     */
+    public function sendWhatsApp(
+        $id,
+        FonnteWhatsAppService $fonnte,
+        DonorWhatsAppMessage $messageBuilder
+    ) {
+        $donasi = Donasi::with(['campaign', 'user', 'pembayaran'])->findOrFail($id);
+
+        if (!$fonnte->isConfigured()) {
+            return back()->with('error', 'Fonnte belum dikonfigurasi. Tambahkan FONNTE_TOKEN pada environment server.');
+        }
+
+        $target = $donasi->normalized_whatsapp_number;
+        $message = $messageBuilder->forDonation($donasi);
+
+        if (!$target || !$message) {
+            return back()->with('error', 'Pesan WhatsApp tidak dapat dikirim. Periksa nomor dan status pembayaran donasi.');
+        }
+
+        try {
+            $fonnte->send($target, $message);
+
+            $status = $donasi->pembayaran?->transaction_status;
+            $label = $status === 'pending' ? 'Follow-up pembayaran' : 'E-kwitansi donasi';
+
+            Log::info('Fonnte WhatsApp message accepted', [
+                'donasi_id' => $donasi->id,
+                'message_type' => $status === 'pending' ? 'follow_up' : 'receipt',
+            ]);
+
+            return back()->with('success', $label . ' berhasil dikirim ke WhatsApp donatur.');
+        } catch (\\Throwable $exception) {
+            Log::warning('Fonnte WhatsApp delivery failed', [
+                'donasi_id' => $donasi->id,
+                'exception_class' => get_class($exception),
+            ]);
+
+            return back()->with('error', 'Pesan WhatsApp gagal dikirim. Periksa konfigurasi Fonnte dan status perangkat WhatsApp.');
+        }
     }
 
     /**
