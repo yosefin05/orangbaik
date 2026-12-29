@@ -652,7 +652,7 @@ class CampaignController extends Controller
             ->orderByDesc('id')
             ->cursorPaginate(20, [
                 'id', 'campaign_id', 'user_id', 'nama_donatur',
-                'pesan_doa', 'is_anonim_doa', 'is_anonim', 'is_anonymous', 'created_at',
+                'pesan_doa', 'is_anonim_doa', 'is_anonim', 'created_at',
             ], 'cursor', $request->query('cursor'));
 
         $ids = $prayers->getCollection()->pluck('id');
