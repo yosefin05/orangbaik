@@ -139,7 +139,7 @@ class FonnteDonorAutomation
         }
 
         if ($payment->isManualTransfer()) {
-            $hours = max(1, (int) config('services.fonnte.manual_followup_after_hours', 24));
+            $hours = max(1, (int) config('services.fonnte.manual_followup_after_hours', 1));
 
             return blank($payment->bukti_transfer)
                 && $payment->created_at
