@@ -149,12 +149,12 @@ class Batch1And2EvaluationHardeningTest extends TestCase
         // Test Index View
         $responseIndex = $this->actingAs($admin)->get(route('admin.donasi.index'));
         $responseIndex->assertStatus(200);
-        $responseIndex->assertSee('https://wa.me/6281234567890', false);
+        $responseIndex->assertSee(route('admin.donasi.whatsapp.send', $donasi->id), false);
 
         // Test Show View
         $responseShow = $this->actingAs($admin)->get(route('admin.donasi.show', $donasi->id));
         $responseShow->assertStatus(200);
-        $responseShow->assertSee('https://wa.me/6281234567890', false);
+        $responseShow->assertSee(route('admin.donasi.whatsapp.send', $donasi->id), false);
         $responseShow->assertSee('Hubungi via WhatsApp');
     }
 
