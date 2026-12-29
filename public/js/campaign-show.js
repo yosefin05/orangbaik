@@ -917,6 +917,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const endpoint = window.orangbaikConfig?.prayersUrl;
     if (!modal || !openButton || !closeButton || !list || !endpoint) return;
 
+    // Lepaskan modal dari wrapper halaman agar fixed overlay tidak terkurung
+    // stacking context/transform milik layout fundraiser atau sidebar.
+    document.body.appendChild(modal);
+
     let cursor = null;
     let loading = false;
     let exhausted = false;
@@ -929,26 +933,37 @@ document.addEventListener('DOMContentLoaded', function () {
         const meta = document.createElement('div');
         meta.className = 'prayers-modal-meta';
 
+        const person = document.createElement('div');
+        person.className = 'prayers-modal-person';
         const name = document.createElement('strong');
         name.textContent = prayer.name || 'Donatur';
-
         const time = document.createElement('span');
         time.textContent = prayer.time || '';
-        meta.append(name, time);
+        person.append(name, time);
+
+        const likeButton = document.createElement('button');
+        likeButton.type = 'button';
+        likeButton.className = 'pesan-doa-like prayers-modal-like' + (prayer.liked ? ' is-liked' : '');
+        likeButton.setAttribute('data-doa-like', '');
+        likeButton.dataset.likeUrl = prayer.like_url || '';
+        likeButton.dataset.csrf = prayer.csrf || '';
+        likeButton.setAttribute('aria-label', 'Sukai doa');
+        likeButton.setAttribute('aria-pressed', prayer.liked ? 'true' : 'false');
+
+        const icon = document.createElement('i');
+        icon.className = prayer.liked ? 'bi bi-heart-fill' : 'bi bi-heart';
+        icon.setAttribute('aria-hidden', 'true');
+        const count = document.createElement('span');
+        count.setAttribute('data-like-count', '');
+        count.textContent = Number(prayer.likes || 0).toLocaleString('id-ID');
+        likeButton.append(icon, count);
+        meta.append(person, likeButton);
 
         const message = document.createElement('p');
         message.className = 'prayers-modal-message';
         message.textContent = prayer.message || '';
 
-        const likes = document.createElement('span');
-        likes.className = 'prayers-modal-likes';
-        const icon = document.createElement('i');
-        icon.className = 'bi bi-heart-fill';
-        const count = document.createElement('span');
-        count.textContent = Number(prayer.likes || 0).toLocaleString('id-ID');
-        likes.append(icon, count);
-
-        item.append(meta, message, likes);
+        item.append(meta, message);
         return item;
     }
 
