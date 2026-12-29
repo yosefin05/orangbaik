@@ -768,7 +768,7 @@
         data-token="{{ csrf_token() }}"
         data-endpoint="{{ route('analytics.event') }}"></script>
 
-    <script src="{{ asset('js/campaign-show.js') }}" defer></script>  
+    <script src="{{ asset('js/campaign-show.js') }}?v={{ filemtime(public_path('js/campaign-show.js')) }}" defer></script>  
 
 </body>
 
