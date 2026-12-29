@@ -3652,3 +3652,11 @@ body {
         padding-inline: 16px;
     }
 }
+
+.donors-modal-person-amount {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-dark);
+    font-size: var(--fs-xxs);
+    font-weight: var(--fw-semibold);
+}
