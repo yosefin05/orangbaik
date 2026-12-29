@@ -3667,3 +3667,61 @@ body {
     border-radius: inherit;
     object-fit: cover;
 }
+
+
+/* Modal pesan doa: tampil konsisten dengan modal donatur, dengan isi kartu yang mudah dibaca. */
+.btn-lihat-semua-doa {
+    width: 100%;
+    max-width: 340px;
+    min-height: 44px;
+}
+.prayers-modal-list {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+.prayers-modal-item {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+.prayers-modal-item:last-child { border-bottom: 0; }
+.prayers-modal-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.prayers-modal-meta strong {
+    color: var(--text-dark);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+}
+.prayers-modal-meta span {
+    color: var(--muted-light);
+    font-size: var(--fs-xxs);
+    white-space: nowrap;
+}
+.prayers-modal-message {
+    margin: 0;
+    padding: 10px 13px;
+    border-left: 3px solid var(--primary-light);
+    border-radius: 0 9px 9px 0;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.prayers-modal-likes {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: #e54862;
+    font-size: var(--fs-xxs);
+}
+@media (max-width: 600px) {
+    .prayers-modal-overlay { align-items: flex-end; }
+    .prayers-modal { max-height: 84vh; }
+    .prayers-modal-meta { align-items: flex-start; }
+}
