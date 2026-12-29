@@ -252,7 +252,7 @@
                                             <div class="pesan-doa-avatar">
                                                 @if (!($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) && $doa->user && $doa->user->foto_profil)
                                                     <img src="{{ asset('storage/' . $doa->user->foto_profil) }}"
-                                                        alt="{{ $doa->display_name }}">
+                                                        alt="{{ ($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) ? 'Hamba Allah' : ($doa->nama_donatur ?: ($doa->user?->name ?? 'Donatur')) }}">
                                                 @else
                                                     <span class="avatar-placeholder">
                                                         {{ ($doa->is_anonim_doa || $doa->is_anonim || $doa->is_anonymous) ? '🙏' : strtoupper(substr($doa->nama_donatur ?: ($doa->user?->name ?? 'D'), 0, 1)) }}
