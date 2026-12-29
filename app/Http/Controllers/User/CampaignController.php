@@ -462,7 +462,18 @@ class CampaignController extends Controller
 
         // ============================================================
         // 3. AMBIL PESAN DOA (HANYA SETTLEMENT + ADA PESAN)
+        // Tampilkan empat doa terbaru di halaman; daftar lengkap dimuat
+        // melalui endpoint modal dengan cursor pagination.
         // ============================================================
+        $totalPesanDoa = Donasi::query()
+            ->where('campaign_id', $campaign->id)
+            ->whereHas('pembayaran', function ($q) {
+                $q->where('transaction_status', 'settlement');
+            })
+            ->whereNotNull('pesan_doa')
+            ->where('pesan_doa', '!=', '')
+            ->count();
+
         $pesanDoa = Donasi::with(['user', 'pembayaran'])
             ->where('campaign_id', $campaign->id)
             ->whereHas('pembayaran', function ($q) {
@@ -471,7 +482,7 @@ class CampaignController extends Controller
             ->whereNotNull('pesan_doa')
             ->where('pesan_doa', '!=', '')
             ->latest()
-            ->take(10)
+            ->take(4)
             ->get();
 
         // Hitung like doa dan status like pengunjung tanpa mengekspos identitas.
@@ -552,6 +563,7 @@ class CampaignController extends Controller
             'totalTerkumpul',
             'totalDonatur',
             'pesanDoa',
+            'totalPesanDoa',
             'campaignLain',
             'fundraiserStats'
         ));

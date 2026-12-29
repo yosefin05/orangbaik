@@ -240,7 +240,7 @@
                                 Pesan & Doa Donatur
                             </h2>
                             <span class="badge-doa-count">
-                                {{ $pesanDoa->count() }} pesan
+                                {{ $totalPesanDoa }} pesan
                             </span>
                         </div>
 
@@ -285,7 +285,7 @@
                                 @endforeach
                             </div>
 
-                            @if ($pesanDoa->count() >= 4)
+                            @if ($totalPesanDoa > 4)
                                 <div class="pesan-doa-footer">
                                     <button type="button" class="btn-lihat-semua-donatur btn-lihat-semua-doa" id="openAllPrayers">
                                         <i class="bi bi-chat-heart"></i> Lihat Semua Doa
