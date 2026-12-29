@@ -635,8 +635,7 @@ class CampaignController extends Controller
         return response()->json([
             'data' => $donations->getCollection()->map(fn (Donasi $donasi) => [
                 'name' => $donasi->display_name,
-                'time' => $donasi->created_at?->translatedFormat('d M Y, H:i'),
-                'relative_time' => $donasi->created_at?->diffForHumans(),
+                'time' => $donasi->created_at?->diffForHumans(),
                 'nominal' => (int) $donasi->nominal,
             ])->values(),
             'next_cursor' => $donations->nextCursor()?->encode(),
