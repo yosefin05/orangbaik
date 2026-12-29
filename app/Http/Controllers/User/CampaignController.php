@@ -562,8 +562,14 @@ class CampaignController extends Controller
      */
     public function toggleDoaLike(Request $request, Donasi $donasi)
     {
+        $campaign = $donasi->campaign;
         abort_unless(
-            $donasi->pesan_doa
+            $campaign
+                && $campaign->publication_status === 'published'
+                && $campaign->is_active
+                && ($campaign->campaign_type === 'regular'
+                    || in_array($campaign->approval_status, ['approved', null], true))
+                && $donasi->pesan_doa
                 && trim((string) $donasi->pesan_doa) !== ''
                 && $donasi->pembayaran?->transaction_status === 'settlement',
             404
