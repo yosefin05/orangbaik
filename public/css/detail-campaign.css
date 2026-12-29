@@ -2125,8 +2125,8 @@ body {
     .detail-sidebar > .fundraiser-info-card { order: 3; }
     .detail-main > .description-section { order: 4; }
     .detail-main > .latest-news-section { order: 5; }
-    .detail-main > .pesan-doa-section { order: 6; }
-    .detail-sidebar > .side-list-card { order: 7; }
+    .detail-sidebar > .side-list-card { order: 6; }
+    .detail-main > .pesan-doa-section { order: 7; }
     .detail-sidebar > .fundraiser-join-card,
     .detail-sidebar > .fundraiser-referral-card { order: 8; }
 
