@@ -753,3 +753,149 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 })();
+
+/* ============================================================
+   10. DOA LIKE + MODAL SEMUA DONATUR (INFINITE SCROLL)
+============================================================ */
+document.addEventListener('DOMContentLoaded', function () {
+    // Like doa: satu identitas hanya dapat memberi satu like per doa.
+    document.addEventListener('click', async function (event) {
+        const button = event.target.closest('[data-doa-like]');
+        if (!button || button.disabled) return;
+
+        button.disabled = true;
+        try {
+            const response = await fetch(button.dataset.likeUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': button.dataset.csrf,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            if (!response.ok) throw new Error('Like belum dapat diproses.');
+            const result = await response.json();
+            const icon = button.querySelector('i');
+            const count = button.querySelector('[data-like-count]');
+            button.classList.toggle('is-liked', Boolean(result.liked));
+            button.setAttribute('aria-pressed', result.liked ? 'true' : 'false');
+            if (icon) {
+                icon.classList.toggle('bi-heart-fill', Boolean(result.liked));
+                icon.classList.toggle('bi-heart', !result.liked);
+            }
+            if (count) count.textContent = Number(result.count || 0).toLocaleString('id-ID');
+        } catch (error) {
+            if (typeof showToast === 'function') showToast(error.message || 'Gagal menyukai doa.');
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    // Modal seluruh donatur. Data dimuat bertahap saat scroll mendekati dasar daftar.
+    const modal = document.getElementById('allDonorsModal');
+    const openButton = document.getElementById('openAllDonors');
+    const closeButton = document.getElementById('closeAllDonors');
+    const list = document.getElementById('allDonorsList');
+    const endNote = document.getElementById('allDonorsEnd');
+    const endpoint = window.orangbaikConfig?.donorsUrl;
+
+    if (!modal || !openButton || !closeButton || !list || !endpoint) return;
+
+    let nextCursor = null;
+    let loading = false;
+    let exhausted = false;
+    let initialized = false;
+
+    function renderDonor(donor) {
+        const item = document.createElement('article');
+        item.className = 'donors-modal-item';
+
+        const avatar = document.createElement('span');
+        avatar.className = 'donors-modal-avatar';
+        const avatarIcon = document.createElement('i');
+        avatarIcon.className = 'bi bi-person-fill';
+        avatar.appendChild(avatarIcon);
+
+        const person = document.createElement('div');
+        person.className = 'donors-modal-person';
+        const name = document.createElement('strong');
+        name.textContent = donor.name || 'Donatur';
+        const time = document.createElement('span');
+        time.textContent = donor.time || donor.relative_time || '';
+        person.append(name, time);
+
+        const amount = document.createElement('strong');
+        amount.className = 'donors-modal-amount';
+        amount.textContent = 'Rp ' + Number(donor.nominal || 0).toLocaleString('id-ID');
+
+        item.append(avatar, person, amount);
+        return item;
+    }
+
+    async function loadDonors() {
+        if (loading || exhausted) return;
+        loading = true;
+        const loadingNode = list.querySelector('.donors-modal-loading');
+        if (loadingNode) loadingNode.textContent = 'Memuat donatur...';
+
+        try {
+            const url = new URL(endpoint, window.location.origin);
+            if (nextCursor) url.searchParams.set('cursor', nextCursor);
+            const response = await fetch(url.toString(), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!response.ok) throw new Error('Daftar donatur belum dapat dimuat.');
+            const result = await response.json();
+
+            if (loadingNode) loadingNode.remove();
+            (result.data || []).forEach(function (donor) {
+                list.appendChild(renderDonor(donor));
+            });
+
+            nextCursor = result.next_cursor || null;
+            exhausted = !nextCursor;
+            if (exhausted && endNote) endNote.hidden = false;
+
+            if (!list.children.length) {
+                const empty = document.createElement('p');
+                empty.className = 'donors-modal-loading';
+                empty.textContent = 'Belum ada donasi yang berhasil.';
+                list.appendChild(empty);
+            }
+        } catch (error) {
+            if (loadingNode) loadingNode.textContent = error.message || 'Gagal memuat donatur.';
+        } finally {
+            loading = false;
+            initialized = true;
+        }
+    }
+
+    function openModal() {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        closeButton.focus();
+        if (!initialized) loadDonors();
+    }
+
+    function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        openButton.focus();
+    }
+
+    openButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    });
+    list.addEventListener('scroll', function () {
+        if (list.scrollTop + list.clientHeight >= list.scrollHeight - 140) {
+            loadDonors();
+        }
+    }, { passive: true });
+});
