@@ -39,6 +39,7 @@ return [
         'token' => env('FONNTE_TOKEN'),
         'endpoint' => env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
         'timeout' => (int) env('FONNTE_TIMEOUT', 20),
+        'manual_followup_after_hours' => (int) env('FONNTE_MANUAL_FOLLOWUP_AFTER_HOURS', 24),
     ],
 
 ];
