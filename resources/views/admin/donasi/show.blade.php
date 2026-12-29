@@ -309,11 +309,14 @@
 
                 <div class="form-actions-end">
                     @if($donasi->whatsapp_url)
-                        <a href="{{ $donasi->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
-                           class="btn-outline" style="border-color:#25D366; color:#16a34a;"
-                           title="Hubungi donatur via WhatsApp">
-                            <i class="bi bi-whatsapp"></i> WhatsApp Donatur
-                        </a>
+                        <form action="{{ route('admin.donasi.whatsapp.send', $donasi->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-outline" style="border-color:#25D366; color:#16a34a;"
+                                    title="Kirim {{ $p?->transaction_status === 'pending' ? 'follow-up pembayaran' : 'e-kwitansi' }} melalui Fonnte">
+                                <i class="bi bi-whatsapp"></i>
+                                {{ $p?->transaction_status === 'pending' ? 'Kirim Follow-up' : 'Kirim E-Kwitansi' }}
+                            </button>
+                        </form>
                     @endif
                     @if($donasi->pembayaran && in_array($donasi->pembayaran->transaction_status, ['settlement', 'capture']))
                         <a href="{{ route('riwayat-donasi.kwitansi', $donasi->id) }}" target="_blank" class="btn-outline"
