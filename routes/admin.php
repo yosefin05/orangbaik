@@ -107,6 +107,9 @@ Route::middleware(['auth', 'admin'])
         Route::resource('laporan-keuangan', LaporanKeuanganController::class)->except(['show']);
 
         Route::get('donasi/export', [DonasiController::class, 'export'])->name('donasi.export');
+        Route::post('donasi/{donasi}/whatsapp', [DonasiController::class, 'sendWhatsApp'])
+            ->middleware('throttle:10,1')
+            ->name('donasi.whatsapp.send');
         Route::patch('donasi/{donasi}/approve-manual', [DonasiController::class, 'approveManual'])->name('donasi.approve-manual');
         Route::patch('donasi/{donasi}/reject-manual', [DonasiController::class, 'rejectManual'])->name('donasi.reject-manual');
         Route::patch('donasi/{donasi}/expire-manual', [DonasiController::class, 'expireManual'])->name('donasi.expire-manual');
