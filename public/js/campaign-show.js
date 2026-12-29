@@ -820,15 +820,14 @@ document.addEventListener('DOMContentLoaded', function () {
         person.className = 'donors-modal-person';
         const name = document.createElement('strong');
         name.textContent = donor.name || 'Donatur';
+        const amount = document.createElement('span');
+        amount.className = 'donors-modal-person-amount';
+        amount.textContent = 'Berdonasi sebesar Rp ' + Number(donor.nominal || 0).toLocaleString('id-ID');
         const time = document.createElement('span');
-        time.textContent = donor.time || donor.relative_time || '';
-        person.append(name, time);
+        time.textContent = donor.time || '';
+        person.append(name, amount, time);
 
-        const amount = document.createElement('strong');
-        amount.className = 'donors-modal-amount';
-        amount.textContent = 'Rp ' + Number(donor.nominal || 0).toLocaleString('id-ID');
-
-        item.append(avatar, person, amount);
+        item.append(avatar, person);
         return item;
     }
 
