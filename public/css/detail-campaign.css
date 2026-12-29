@@ -3676,8 +3676,23 @@ body {
     min-height: 44px;
 }
 .prayers-modal-list {
+    flex: 1 1 auto;
+    min-height: 0;
     padding-top: 8px;
     padding-bottom: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.prayers-modal-retry {
+    margin-left: 8px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--primary);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
 }
 .prayers-modal-item {
     padding: 15px 0;
