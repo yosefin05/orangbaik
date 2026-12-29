@@ -3675,6 +3675,14 @@ body {
     max-width: 340px;
     min-height: 44px;
 }
+/* Modal doa berada di atas seluruh komponen halaman, termasuk modal QR fundraiser. */
+.prayers-modal-overlay {
+    z-index: 11001;
+}
+.prayers-modal {
+    position: relative;
+    z-index: 11002;
+}
 .prayers-modal-list {
     flex: 1 1 auto;
     min-height: 0;
@@ -3706,6 +3714,24 @@ body {
     gap: 12px;
     margin-bottom: 8px;
 }
+.prayers-modal-person {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.prayers-modal-person strong,
+.prayers-modal-person span {
+    display: block;
+}
+.prayers-modal-person strong {
+    color: var(--text-dark);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+}
+.prayers-modal-person span {
+    margin-top: 4px;
+    color: var(--muted-light);
+    font-size: var(--fs-xxs);
+}
 .prayers-modal-meta strong {
     color: var(--text-dark);
     font-size: var(--fs-xs);
@@ -3727,13 +3753,21 @@ body {
     line-height: 1.7;
     overflow-wrap: anywhere;
 }
-.prayers-modal-likes {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 8px;
+.prayers-modal-like {
+    flex: 0 0 auto;
+    min-width: 54px;
+    justify-content: center;
+    margin: 0;
+    padding: 7px 11px;
+}
+.prayers-modal-like i {
+    font-size: 14px;
+}
+.prayers-modal-like:hover,
+.prayers-modal-like.is-liked {
     color: #e54862;
-    font-size: var(--fs-xxs);
+    border-color: rgba(229, 72, 98, .28);
+    background: rgba(229, 72, 98, .07);
 }
 @media (max-width: 600px) {
     .prayers-modal-overlay { align-items: flex-end; }
