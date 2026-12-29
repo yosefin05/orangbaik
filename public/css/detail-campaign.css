@@ -3450,3 +3450,205 @@ body {
 @media (max-width: 860px) {
     .ds-toasts { top: 68px; right: 14px; }
 }
+
+
+/* ============================================================
+   DOA DONATUR: LIKE + MODAL SEMUA DONATUR
+============================================================ */
+.pesan-doa-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+.pesan-doa-info {
+    flex: 1;
+    min-width: 0;
+}
+.pesan-doa-info > strong {
+    display: block;
+}
+.pesan-doa-info .pesan-doa-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+}
+.pesan-doa-like {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 10px;
+    background: var(--bg);
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.pesan-doa-like:hover,
+.pesan-doa-like.is-liked {
+    color: #e54862;
+    border-color: rgba(229, 72, 98, .28);
+    background: rgba(229, 72, 98, .07);
+}
+.pesan-doa-like:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+.btn-lihat-semua-donatur {
+    width: 100%;
+    margin-top: var(--space-3);
+    padding: 10px 14px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--primary);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+}
+.btn-lihat-semua-donatur:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+}
+.donors-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, .52);
+    backdrop-filter: blur(3px);
+}
+.donors-modal-overlay.is-open {
+    display: flex;
+}
+.donors-modal {
+    width: min(100%, 560px);
+    max-height: min(82vh, 760px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg, 18px);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
+}
+.donors-modal-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid var(--border-soft);
+}
+.donors-modal-header h2 {
+    margin: 0;
+    color: var(--text-dark);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+}
+.donors-modal-header p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+}
+.donors-modal-close {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+}
+.donors-modal-list {
+    min-height: 100px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 22px;
+}
+.donors-modal-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+.donors-modal-item:last-child {
+    border-bottom: 0;
+}
+.donors-modal-avatar {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--muted);
+}
+.donors-modal-person {
+    flex: 1;
+    min-width: 0;
+}
+.donors-modal-person strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--text-dark);
+    font-size: var(--fs-xs);
+}
+.donors-modal-person span {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: var(--fs-xxs);
+}
+.donors-modal-amount {
+    flex: 0 0 auto;
+    color: var(--text-dark);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-align: right;
+}
+.donors-modal-loading,
+.donors-modal-end {
+    padding: 16px 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    text-align: center;
+}
+@media (max-width: 600px) {
+    .donors-modal-overlay {
+        padding: 10px;
+        align-items: flex-end;
+    }
+    .donors-modal {
+        width: 100%;
+        max-height: 84vh;
+        border-radius: 18px 18px 12px 12px;
+    }
+    .donors-modal-header {
+        padding: 17px 16px 13px;
+    }
+    .donors-modal-list {
+        padding-inline: 16px;
+    }
+}
