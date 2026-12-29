@@ -26,12 +26,16 @@ class Pembayaran extends Model
         'expired_at',
         'expired_by',
         'expiration_reason',
+        'whatsapp_follow_up_attempted_at',
+        'whatsapp_receipt_attempted_at',
     ];
 
     protected $casts = [
         'gateway_response' => 'array',
         'paid_at'          => 'datetime',
         'expired_at'       => 'datetime',
+        'whatsapp_follow_up_attempted_at' => 'datetime',
+        'whatsapp_receipt_attempted_at' => 'datetime',
     ];
 
     /**
@@ -130,7 +134,9 @@ class Pembayaran extends Model
             ?? data_get($response, 'expiry_time')
             ?? data_get($response, 'expired_date')
             ?? data_get($response, 'expired_at')
-            ?? data_get($response, 'bill_payment.expired_date');
+            ?? data_get($response, 'expires_at')
+            ?? data_get($response, 'bill_payment.expired_date')
+            ?? data_get($response, 'last_midtrans_callback.expiry_time');
 
         if (blank($expiresAt)) {
             return null;
