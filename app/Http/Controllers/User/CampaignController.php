@@ -656,21 +656,29 @@ class CampaignController extends Controller
             ], 'cursor', $request->query('cursor'));
 
         $ids = $prayers->getCollection()->pluck('id');
-        $counts = $ids->isEmpty() ? collect() : DB::table('donasi_doa_likes')
+        $visitorKey = $this->doaVisitorKey();
+        $likes = $ids->isEmpty() ? collect() : DB::table('donasi_doa_likes')
             ->whereIn('donasi_id', $ids)
             ->select('donasi_id')
             ->selectRaw('COUNT(*) as total')
+            ->selectRaw('MAX(CASE WHEN visitor_key = ? THEN 1 ELSE 0 END) as liked_by_visitor', [$visitorKey])
             ->groupBy('donasi_id')
-            ->pluck('total', 'donasi_id');
+            ->get()
+            ->keyBy('donasi_id');
 
         return response()->json([
-            'data' => $prayers->getCollection()->map(function (Donasi $donasi) use ($counts) {
-                $anonymous = $donasi->is_anonim_doa || $donasi->is_anonim || $donasi->is_anonymous;
+            'data' => $prayers->getCollection()->map(function (Donasi $donasi) use ($likes) {
+                $anonymous = $donasi->is_anonim_doa || $donasi->is_anonim;
+                $like = $likes->get($donasi->id);
                 return [
+                    'id' => (int) $donasi->id,
                     'name' => $anonymous ? 'Hamba Allah' : ($donasi->nama_donatur ?: ($donasi->user?->name ?? 'Donatur')),
                     'message' => $donasi->pesan_doa,
                     'time' => $donasi->created_at?->diffForHumans(),
-                    'likes' => (int) ($counts[$donasi->id] ?? 0),
+                    'likes' => (int) ($like->total ?? 0),
+                    'liked' => (bool) ($like->liked_by_visitor ?? false),
+                    'like_url' => route('campaign.doa.like', $donasi->id),
+                    'csrf' => csrf_token(),
                 ];
             })->values(),
             'next_cursor' => $prayers->nextCursor()?->encode(),
