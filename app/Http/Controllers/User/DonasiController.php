@@ -224,6 +224,7 @@ class DonasiController extends Controller
                 'nominal'      => $nominal,
                 'pesan_doa'    => $request->pesan,
                 'is_anonim'    => $isAnonim,
+                'is_anonim_doa' => (bool) $request->is_anonim_doa,
             ]);
 
             foreach (array_values($request->validated('nama_pekurban', [])) as $index => $namaPekurban) {
