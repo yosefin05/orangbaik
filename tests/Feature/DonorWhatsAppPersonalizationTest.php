@@ -107,7 +107,7 @@ class DonorWhatsAppPersonalizationTest extends TestCase
     {
         config(['services.fonnte.token' => null]);
 
-        $this->expectException(\\RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
 
         app(FonnteWhatsAppService::class)->send('6281234567890', 'Pesan pengujian');
     }
