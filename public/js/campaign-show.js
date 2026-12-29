@@ -854,6 +854,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             nextCursor = result.next_cursor || null;
             exhausted = !nextCursor;
+            initialized = true;
             if (exhausted && endNote) endNote.hidden = false;
 
             if (!list.children.length) {
@@ -866,7 +867,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (loadingNode) loadingNode.textContent = error.message || 'Gagal memuat donatur.';
         } finally {
             loading = false;
-            initialized = true;
         }
     }
 
