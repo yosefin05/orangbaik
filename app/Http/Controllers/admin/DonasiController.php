@@ -191,7 +191,7 @@ class DonasiController extends Controller
             ]);
 
             return back()->with('success', $label . ' berhasil dikirim ke WhatsApp donatur.');
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Log::warning('Fonnte WhatsApp delivery failed', [
                 'donasi_id' => $donasi->id,
                 'exception_class' => get_class($exception),
