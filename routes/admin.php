@@ -86,6 +86,7 @@ Route::middleware(['auth', 'admin'])
         });
 
         Route::get('/fundraisers', [CampaignController::class, 'fundraisers'])->name('fundraiser.index');
+        Route::get('/fundraisers/export', [CampaignController::class, 'exportFundraisers'])->name('fundraiser.export');
         Route::patch('/fundraiser/{fundraiser}/status', [CampaignController::class, 'updateFundraiserStatus'])->name('fundraiser.status.update');
         Route::delete('/fundraiser/{fundraiser}', [CampaignController::class, 'destroyFundraiser'])->name('fundraiser.destroy');
         Route::patch('/fundraiser/{fundraiser}/alias', [CampaignController::class, 'updateFundraiserAlias'])

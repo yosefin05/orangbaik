@@ -1,0 +1,47 @@
+/* Kelola Fundraiser. Hanya memakai token dari global.css. */
+.fundraiser-admin-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-5); }
+.fundraiser-admin-head h2 { margin: 0 0 var(--space-1); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.fundraiser-admin-head p { margin: 0; color: var(--muted); font-size: var(--fs-xs); }
+.fundraiser-head-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.fundraiser-admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-5) 0; }
+.fundraiser-admin-stat { min-width: 0; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); }
+.fundraiser-admin-stat span { display: block; margin-bottom: var(--space-2); color: var(--muted); font-size: var(--fs-xxs); }
+.fundraiser-admin-stat strong { color: var(--text-dark); font-size: var(--fs-md); overflow-wrap: anywhere; }
+
+body.admin-body .content-area .data-table.fundraiser-admin-table { min-width: 940px; }
+body.admin-body .content-area .data-table.fundraiser-admin-table td { max-width: none; vertical-align: top; }
+body.admin-body .content-area .data-table.fundraiser-admin-table td:nth-child(2) { min-width: 200px; max-width: 280px; }
+.fundraiser-muted { color: var(--muted); font-size: var(--fs-xxs); overflow-wrap: anywhere; }
+.fundraiser-link { color: var(--primary); font-weight: var(--fw-semibold); text-decoration: none; overflow-wrap: anywhere; }
+.fundraiser-total { color: var(--text-dark); white-space: nowrap; }
+.fundraiser-links { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); font-size: var(--fs-xxs); }
+.fundraiser-admin-table code { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--bg-soft); font-size: var(--fs-xxs); }
+
+.fundraiser-manage summary { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--primary); font-weight: var(--fw-semibold); white-space: nowrap; cursor: pointer; list-style: none; }
+.fundraiser-manage summary::-webkit-details-marker { display: none; }
+.fundraiser-manage[open] summary { background: var(--primary-light); }
+.fundraiser-actions { display: flex; flex-direction: column; gap: var(--space-3); width: 220px; margin-top: var(--space-3); }
+.fundraiser-actions form { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.fundraiser-actions select,
+.fundraiser-actions input { flex: 1; min-width: 0; min-height: 36px; padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); font: inherit; }
+
+@media (max-width: 900px) {
+    .fundraiser-admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Di HP setiap baris menjadi kartu. */
+@media (max-width: 760px) {
+    body.admin-body .content-area .data-table.fundraiser-admin-table { display: block; width: 100%; min-width: 0; }
+    body.admin-body .content-area .table-wrapper.fundraiser-table-wrap { width: 100%; margin-inline: 0; }
+    .fundraiser-admin-table thead { display: none; }
+    .fundraiser-admin-table tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); }
+    .fundraiser-admin-table tr { display: block; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    body.admin-body .content-area .data-table.fundraiser-admin-table td { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: var(--space-3); min-width: 0; max-width: none; padding: var(--space-2) 0; }
+    body.admin-body .content-area .data-table.fundraiser-admin-table tr td:last-child { border-bottom: 0; }
+    body.admin-body .content-area .data-table.fundraiser-admin-table td:nth-child(2) { min-width: 0; max-width: none; }
+    .fundraiser-admin-table td::before { content: attr(data-label); color: var(--muted); font-size: var(--fs-xxs); font-weight: var(--fw-bold); text-transform: uppercase; }
+    body.admin-body .content-area .data-table.fundraiser-admin-table td[colspan] { display: block; }
+    .fundraiser-admin-table td[colspan]::before { display: none; }
+    .fundraiser-actions { width: 100%; }
+}

@@ -9,6 +9,7 @@ use App\Models\Campaign_Fundraiser;
 use App\Models\Campaign_Fundraiser_Alias;
 use App\Models\Campaign_Url_Alias;
 use App\Support\FilterInput;
+use App\Support\SimpleXlsx;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,6 +54,62 @@ class CampaignController extends Controller
 
     public function fundraisers(Request $request)
     {
+        $query = $this->fundraiserListQuery($request);
+
+        $stats = [
+            'total' => Campaign_Fundraiser::count(),
+            'active' => Campaign_Fundraiser::where('status', 'active')->count(),
+            'inactive' => Campaign_Fundraiser::where('status', 'inactive')->count(),
+            'campaigns' => Campaign_Fundraiser::distinct('campaign_id')->count('campaign_id'),
+        ];
+
+        $fundraisers = $query->latest()->paginate(20)->withQueryString();
+        $fundraisers->each(fn ($fundraiser) => $this->addSettlementSummary($fundraiser));
+
+        $campaignOptions = Campaign::query()->orderBy('judul')->get(['id', 'judul']);
+
+        return view('admin.fundraiser.index', compact('fundraisers', 'stats', 'campaignOptions'));
+    }
+
+    public function exportFundraisers(Request $request)
+    {
+        $rows = [[
+            'Nama Fundraiser', 'Email', 'Campaign', 'Status', 'Bergabung', 'Kode Referral',
+            'Donasi Settlement', 'Donatur Unik', 'Total Settlement (Rp)', 'Link Referral',
+            'Alias Pendek', 'Link Pendek',
+        ]];
+
+        foreach ($this->fundraiserListQuery($request)->latest()->get() as $fundraiser) {
+            $this->addSettlementSummary($fundraiser);
+            $rows[] = [
+                $fundraiser->user?->name ?? 'User tidak ditemukan',
+                $fundraiser->user?->email ?? '-',
+                $fundraiser->campaign?->judul ?? 'Campaign tidak ditemukan',
+                $fundraiser->status === 'active' ? 'Aktif' : 'Nonaktif',
+                $fundraiser->created_at?->format('Y-m-d') ?? '-',
+                $fundraiser->referral_code,
+                $fundraiser->admin_settled_count,
+                $fundraiser->admin_unique_donors,
+                $fundraiser->admin_settled_total,
+                $fundraiser->referral_url,
+                $fundraiser->short_alias ?: '-',
+                $fundraiser->short_referral_url ?: '-',
+            ];
+        }
+
+        $xlsx = SimpleXlsx::build($rows, 'Data Fundraiser');
+
+        return response($xlsx, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="fundraiser_orangbaik_' . date('Y-m-d_His') . '.xlsx"',
+            'Content-Length' => (string) strlen($xlsx),
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
+    }
+
+    /** Filter yang sama untuk daftar di layar dan file export. */
+    private function fundraiserListQuery(Request $request)
+    {
         $query = Campaign_Fundraiser::query()
             ->with(['user', 'campaign'])
             ->with(['donasis' => function ($donations) {
@@ -80,29 +137,14 @@ class CampaignController extends Controller
             $query->whereIn('campaign_id', array_map('intval', $campaignIds));
         }
 
-        $stats = [
-            'total' => Campaign_Fundraiser::count(),
-            'active' => Campaign_Fundraiser::where('status', 'active')->count(),
-            'inactive' => Campaign_Fundraiser::where('status', 'inactive')->count(),
-            'campaigns' => Campaign_Fundraiser::distinct('campaign_id')->count('campaign_id'),
-        ];
+        return $query;
+    }
 
-        $fundraisers = $query->latest()->paginate(20)->withQueryString();
-        foreach ($fundraisers as $fundraiser) {
-            $fundraiser->setAttribute('admin_settled_count', $fundraiser->donasis->count());
-            $fundraiser->setAttribute(
-                'admin_unique_donors',
-                Campaign::countUniqueSettlementDonors($fundraiser->donasis)
-            );
-            $fundraiser->setAttribute(
-                'admin_settled_total',
-                (int) $fundraiser->donasis->sum('nominal')
-            );
-        }
-
-        $campaignOptions = Campaign::query()->orderBy('judul')->get(['id', 'judul']);
-
-        return view('admin.fundraiser.index', compact('fundraisers', 'stats', 'campaignOptions'));
+    private function addSettlementSummary(Campaign_Fundraiser $fundraiser): void
+    {
+        $fundraiser->setAttribute('admin_settled_count', $fundraiser->donasis->count());
+        $fundraiser->setAttribute('admin_unique_donors', Campaign::countUniqueSettlementDonors($fundraiser->donasis));
+        $fundraiser->setAttribute('admin_settled_total', (int) $fundraiser->donasis->sum('nominal'));
     }
 
     public function destroyFundraiser(Campaign_Fundraiser $fundraiser)
