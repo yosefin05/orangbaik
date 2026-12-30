@@ -475,7 +475,7 @@ class DonasiController extends Controller
             'ID Donasi',
             'Order ID',
             'Campaign',
-            'Fundraiser / Original Orangbaik',
+            'Fundraiser',
             'Nama Donatur',
             'Email',
             'No. HP',
@@ -484,16 +484,12 @@ class DonasiController extends Controller
             'Metode Pembayaran',
             'Payment Channel',
             'Payment Gateway',
-            'Pesan Doa',
-            'Anonim',
             'Waktu Donasi',
             'Waktu Pembayaran',
             'Status Settlement Flip',
             'Tanggal Settlement Flip',
             'Waktu Settlement Flip',
             'Status Pencairan',
-            'Tanggal Pencairan',
-            'Waktu Pencairan',
         ]];
 
         foreach ($donasi as $d) {
@@ -503,7 +499,7 @@ class DonasiController extends Controller
             $isFlip = $gateway?->code === 'flip';
             $fundraiserName = $d->fundraiser
                 ? ($d->fundraiser->user?->name ?: ($d->fundraiser->alias ?: 'Fundraiser'))
-                : 'Original Orangbaik';
+                : 'Orangbaik';
             $fundsReceivedAt = $pembayaran?->funds_received_at;
 
             $rows[] = [
@@ -519,16 +515,12 @@ class DonasiController extends Controller
                 $pembayaran?->payment_type ?? '-',
                 $channel?->name ?? '-',
                 $gateway?->name ?? '-',
-                $d->pesan_doa ?? '-',
-                $d->is_anonim ? 'Ya' : 'Tidak',
                 $d->created_at ? $d->created_at->format('Y-m-d H:i:s') : '-',
                 $pembayaran?->paid_at ? \Carbon\Carbon::parse($pembayaran->paid_at)->format('Y-m-d H:i:s') : '-',
                 $isFlip ? ($pembayaran?->flip_settlement_status ?: 'Belum tersinkronisasi') : 'Tidak berlaku',
                 $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('Y-m-d') : '-',
                 $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('H:i:s') : '-',
                 $fundsReceivedAt ? 'Dikonfirmasi diterima' : ($pembayaran?->transaction_status === 'settlement' ? 'Belum dikonfirmasi' : 'Belum memenuhi syarat'),
-                $fundsReceivedAt ? $fundsReceivedAt->format('Y-m-d') : '-',
-                $fundsReceivedAt ? $fundsReceivedAt->format('H:i:s') : '-',
             ];
         }
 
