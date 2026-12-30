@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 class FlipSettlementReportSyncService
 {
     private const PRODUCTION_BASE_URL = 'https://bigflip.id/api';
+    private const SANDBOX_BASE_URL = 'https://api-sandbox.flip.id/api';
     private const REPORT_DOWNLOAD_HOST = 'storage.googleapis.com';
 
     /**
@@ -88,13 +89,10 @@ class FlipSettlementReportSyncService
         }
 
         if ($mode === 'sandbox') {
-            $sandboxBaseUrl = rtrim(trim((string) config('payment.flip.base_url_sandbox')), '/');
-
-            if (!str_starts_with($sandboxBaseUrl, 'https://')) {
-                throw new \RuntimeException('Base URL Sandbox Flip tidak valid.');
-            }
-
-            return $sandboxBaseUrl;
+            // Settlement Report is an Accept Payment v3 endpoint. Flip's
+            // current documentation assigns Accept Payment Sandbox to this
+            // API origin; big_sandbox_api is for International Transfer.
+            return self::SANDBOX_BASE_URL;
         }
 
         $origin = rtrim(trim((string) $gateway->getConfigValue('staging_base_url')), '/');
