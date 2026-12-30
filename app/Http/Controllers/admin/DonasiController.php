@@ -553,7 +553,7 @@ class DonasiController extends Controller
      */
     public function exportResearch(Request $request)
     {
-        $query = Donasi::with(['campaign', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway']);
+        $query = Donasi::with(['campaign', 'fundraiser.user', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway']);
         $this->applyDonationFilters($query, $request);
 
         $donasi = $query->latest()->get();
@@ -562,6 +562,7 @@ class DonasiController extends Controller
             'Email',
             'No. HP',
             'Campaign',
+            'Fundraiser',
             'Nominal (Rp)',
             'Nominal Settled',
             'Status Pembayaran',
@@ -576,12 +577,16 @@ class DonasiController extends Controller
             $payment = $d->pembayaran;
             $gateway = $payment?->resolvedGateway();
             $isFlip = $gateway?->code === 'flip';
+            $fundraiserName = $d->fundraiser
+                ? ($d->fundraiser->user?->name ?: ($d->fundraiser->alias ?: 'Fundraiser'))
+                : 'Orangbaik';
 
             $rows[] = [
                 $d->is_anonim ? 'Anonim' : ($d->nama_donatur ?: '-'),
                 $d->email ?: '-',
                 $d->no_hp ?: '-',
                 $d->campaign?->judul ?? '-',
+                $fundraiserName,
                 (int) $d->nominal,
                 $isFlip ? ($payment?->flip_net_amount ?? '-') : 'Tidak berlaku',
                 ucfirst($payment?->transaction_status ?? 'pending'),
