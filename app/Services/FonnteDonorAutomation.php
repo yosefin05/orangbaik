@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Pembayaran;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class FonnteDonorAutomation
 {
@@ -58,7 +59,7 @@ class FonnteDonorAutomation
                 return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
             }
 
-            if ($payment->isManualTransfer() && filled($payment->bukti_transfer)) {
+            if ($payment->isManualTransfer() && $this->hasUploadedManualTransferProof($payment)) {
                 return ['sent' => false, 'type' => $type, 'order_id' => $payment->order_id];
             }
         } elseif (!$payment->isSettled()) {
@@ -132,6 +133,28 @@ class FonnteDonorAutomation
         return $duePayment;
     }
 
+    /**
+     * A manual transfer with an uploaded proof must not receive a payment
+     * reminder while it is waiting for admin verification. Check both the
+     * stored path and the physical file, including legacy public-disk proofs.
+     */
+    private function hasUploadedManualTransferProof(Pembayaran $payment): bool
+    {
+        $proofPath = $payment->bukti_transfer;
+
+        if (blank($proofPath)) {
+            return false;
+        }
+
+        foreach (['private', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($proofPath)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function isDueFollowUp(Pembayaran $payment): bool
     {
         if (!$payment->isPending() || !$payment->donasi) {
@@ -141,7 +164,7 @@ class FonnteDonorAutomation
         if ($payment->isManualTransfer()) {
             $hours = max(1, (int) config('services.fonnte.manual_followup_after_hours', 1));
 
-            return blank($payment->bukti_transfer)
+            return !$this->hasUploadedManualTransferProof($payment)
                 && $payment->created_at
                 && $payment->created_at->lte(now()->subHours($hours));
         }
