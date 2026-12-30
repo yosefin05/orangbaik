@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Campaign_Fundraiser;
+use App\Models\Donasi;
 use Illuminate\Support\Facades\Auth;
 
 class FundraiserDashboardController extends Controller
@@ -19,7 +20,7 @@ class FundraiserDashboardController extends Controller
         $campaignIds = $fundraisers->pluck('campaign_id')->unique()->values();
 
         // Total donasi seluruh sumber pada campaign yang diikuti fundraiser (settlement only).
-        $allCampaignDonations = \\App\\Models\\Donasi::whereIn('campaign_id', $campaignIds)
+        $allCampaignDonations = Donasi::whereIn('campaign_id', $campaignIds)
             ->whereHas('pembayaran', fn ($q) => $q->where('transaction_status', 'settlement'));
 
         $totalDonasiSemua = (clone $allCampaignDonations)->sum('nominal');
