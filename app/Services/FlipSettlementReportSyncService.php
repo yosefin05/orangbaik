@@ -87,6 +87,16 @@ class FlipSettlementReportSyncService
             return self::PRODUCTION_BASE_URL;
         }
 
+        if ($mode === 'sandbox') {
+            $sandboxBaseUrl = rtrim(trim((string) config('payment.flip.base_url_sandbox')), '/');
+
+            if (!str_starts_with($sandboxBaseUrl, 'https://')) {
+                throw new \\RuntimeException('Base URL Sandbox Flip tidak valid.');
+            }
+
+            return $sandboxBaseUrl;
+        }
+
         $origin = rtrim(trim((string) $gateway->getConfigValue('staging_base_url')), '/');
         $parts = parse_url($origin);
         $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
