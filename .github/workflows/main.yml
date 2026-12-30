@@ -122,32 +122,49 @@ jobs:
                     echo json_encode(['message' => 'Migration is not approved by this deployment workflow.'], JSON_THROW_ON_ERROR);
                     exit(1);
                 }
-                try {
-                    $root = dirname(__DIR__);
-                    require_once $root . '/vendor/autoload.php';
-                    $app = require $root . '/bootstrap/app.php';
-                    $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
-                    $kernel->bootstrap();
-                    $exitCode = $kernel->call('migrate', [
-                        '--force' => true,
-                        '--path' => 'database/migrations/' . $migration,
-                    ]);
-                    echo json_encode([
-                        'exit_code' => $exitCode,
-                        'output' => substr($kernel->output(), 0, 6000),
-                    ], JSON_THROW_ON_ERROR);
-                    exit($exitCode === 0 ? 0 : 1);
-                } catch (\Throwable $exception) {
-                    error_log('OrangBaik staging migration failed: ' . get_class($exception) . ' code=' . (string) $exception->getCode());
+                $root = dirname(__DIR__);
+                $phpCli = '/www/server/php/83/bin/php';
+                if (!is_executable($phpCli)) {
                     http_response_code(500);
                     echo json_encode([
                         'exit_code' => 1,
-                        'error_class' => get_class($exception),
-                        'error_code' => (string) $exception->getCode(),
-                        'message' => 'Migration execution failed; inspect the staging Laravel/PHP error log.',
+                        'message' => 'PHP 8.3 CLI is not available for staging migrations.',
                     ], JSON_THROW_ON_ERROR);
                     exit(1);
                 }
+                $command = [
+                    $phpCli,
+                    $root . '/artisan',
+                    'migrate',
+                    '--force',
+                    '--path=database/migrations/' . $migration,
+                ];
+                $pipes = [];
+                $process = proc_open($command, [
+                    0 => ['pipe', 'r'],
+                    1 => ['pipe', 'w'],
+                    2 => ['pipe', 'w'],
+                ], $pipes, $root);
+                if (!is_resource($process)) {
+                    http_response_code(500);
+                    echo json_encode([
+                        'exit_code' => 1,
+                        'message' => 'Could not start the PHP 8.3 migration process.',
+                    ], JSON_THROW_ON_ERROR);
+                    exit(1);
+                }
+                fclose($pipes[0]);
+                $stdout = stream_get_contents($pipes[1]);
+                fclose($pipes[1]);
+                $stderr = stream_get_contents($pipes[2]);
+                fclose($pipes[2]);
+                $exitCode = proc_close($process);
+                echo json_encode([
+                    'exit_code' => $exitCode,
+                    'output' => substr((string) $stdout, 0, 4500),
+                    'error' => substr((string) $stderr, 0, 1500),
+                ], JSON_THROW_ON_ERROR);
+                exit($exitCode === 0 ? 0 : 1);
             }
             $logPath = dirname(__DIR__) . '/storage/logs/laravel.log';
             if ($action === 'mark') {
