@@ -66,7 +66,7 @@
 .fd-alert.is-error { border-color: color-mix(in srgb, var(--danger) 25%, var(--border-soft)); }
 .fd-stats {
     display: grid;
-    grid-template-columns: 1.35fr 1fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
 }
 .fd-stat {
@@ -383,7 +383,6 @@
     .fd-discover-link { min-height: 39px; }
     .fd-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
     .fd-stat { min-height: 110px; padding: 15px; }
-    .fd-stat-primary { grid-column: 1 / -1; min-height: 118px; }
     .fd-stat-value { font-size: clamp(19px, 5vw, 24px); }
     .fd-section-heading { align-items: flex-start; }
     .fd-campaign-content { gap: 12px; padding: 15px; }
