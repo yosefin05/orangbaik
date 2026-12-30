@@ -108,6 +108,7 @@ Route::middleware(['auth', 'admin'])
         Route::resource('laporan-keuangan', LaporanKeuanganController::class)->except(['show']);
 
         Route::get('donasi/export', [DonasiController::class, 'export'])->name('donasi.export');
+        Route::get('donasi/export-rnd', [DonasiController::class, 'exportResearch'])->name('donasi.export-research');
         Route::post('donasi/{donasi}/whatsapp', [DonasiController::class, 'sendWhatsApp'])
             ->middleware('throttle:10,1')
             ->name('donasi.whatsapp.send');

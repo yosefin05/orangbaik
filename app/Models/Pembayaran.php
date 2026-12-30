@@ -31,6 +31,10 @@ class Pembayaran extends Model
         'flip_settlement_status',
         'flip_settlement_at',
         'flip_settlement_checked_at',
+        'flip_transaction_fee',
+        'flip_net_amount',
+        'flip_reference_id',
+        'flip_payment_transaction_id',
         'funds_received_at',
         'funds_received_by',
     ];
