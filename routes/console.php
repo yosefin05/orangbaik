@@ -33,16 +33,31 @@ Schedule::command('flip:sync-settlements')
     ->withoutOverlapping();
 
 
-Artisan::command('flip:sync-settlement-report {--start=} {--end=}', function (FlipSettlementReportSyncService $sync): int {
-    $start = $this->option('start') ?: now()->subDay()->toDateString();
-    $end = $this->option('end') ?: $start;
-
+Artisan::command('flip:sync-settlement-report {--start=} {--end=} {--file=} {--apply}', function (FlipSettlementReportSyncService $sync): int {
     try {
+        if ($file = $this->option('file')) {
+            $apply = (bool) $this->option('apply');
+            $result = $sync->importXlsx($file, $apply);
+            $this->info(sprintf(
+                'Impor XLSX Flip %s. Baris: %d, cocok: %d, diperbarui: %d, dilewati: %d.',
+                $apply ? 'DITERAPKAN' : 'SIMULASI (belum ada data diubah)',
+                $result['rows'],
+                $result['matched'],
+                $result['updated'],
+                $result['skipped']
+            ));
+            if (!$apply) {
+                $this->warn('Periksa hasil simulasi. Tambahkan --apply hanya jika hasilnya sudah benar.');
+            }
+            return 0;
+        }
+
+        $start = $this->option('start') ?: now()->subDay()->toDateString();
+        $end = $this->option('end') ?: $start;
         $result = $sync->sync($start, $end);
     } catch (\Throwable $exception) {
         report($exception);
         $this->error('Flip Settlement Report gagal disinkronkan: ' . $exception->getMessage());
-
         return 1;
     }
 
@@ -54,9 +69,8 @@ Artisan::command('flip:sync-settlement-report {--start=} {--end=}', function (Fl
         $result['updated'],
         $result['skipped']
     ));
-
     return 0;
-})->purpose('Unduh dan cocokkan biaya serta nominal bersih dari Flip Settlement Report resmi.');
+})->purpose('Unduh laporan Flip melalui API atau impor XLSX resmi secara aman.');
 
 Schedule::command('flip:sync-settlement-report')
     ->dailyAt('03:00')

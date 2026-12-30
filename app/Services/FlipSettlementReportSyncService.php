@@ -82,6 +82,57 @@ class FlipSettlementReportSyncService
         return ['request_id' => $requestId, 'rows' => count($rows)] + $result;
     }
 
+    /**
+     * Import a locally downloaded Flip XLSX report.
+     * Without --apply this only previews the reconciliation; no rows are written.
+     *
+     * @return array{rows:int,matched:int,updated:int,skipped:int}
+     */
+    public function importXlsx(string $path, bool $apply = false): array
+    {
+        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'xlsx' || !is_file($path) || !is_readable($path)) {
+            throw new \InvalidArgumentException('File harus berupa XLSX yang tersedia dan bisa dibaca.');
+        }
+
+        $size = filesize($path);
+        if ($size === false || $size <= 0 || $size > 25 * 1024 * 1024) {
+            throw new \RuntimeException('Ukuran file XLSX kosong atau melebihi batas 25 MB.');
+        }
+
+        try {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($path);
+            $sheetRows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
+        } catch (\Throwable $exception) {
+            throw new \RuntimeException('File XLSX Flip tidak dapat dibaca: ' . $exception->getMessage(), 0, $exception);
+        }
+
+        if (count($sheetRows) < 2) {
+            throw new \RuntimeException('Laporan XLSX tidak memiliki baris transaksi.');
+        }
+
+        $stream = fopen('php://temp', 'r+');
+        if ($stream === false) {
+            throw new \RuntimeException('Tidak dapat menyiapkan pembaca XLSX.');
+        }
+
+        foreach ($sheetRows as $row) {
+            fputcsv($stream, array_map(
+                static fn ($value) => is_scalar($value) || $value === null ? (string) ($value ?? '') : '',
+                $row
+            ));
+        }
+        rewind($stream);
+        $csv = stream_get_contents($stream);
+        fclose($stream);
+        $rows = $this->parseCsv($csv === false ? '' : $csv);
+
+        if ($rows === []) {
+            throw new \RuntimeException('Tidak ada transaksi pada laporan XLSX yang dikenali.');
+        }
+
+        return ['rows' => count($rows)] + $this->reconcileRows($rows, $apply);
+    }
+
     private function baseUrl(PaymentGateway $gateway, string $mode): string
     {
         if ($mode === 'production') {
@@ -267,11 +318,11 @@ class FlipSettlementReportSyncService
     {
         $aliases = [
             'reference_id' => ['reference id', 'merchant reference id', 'merchant reference', 'ref id'],
-            'payment_id' => ['payment id', 'flip payment id', 'flip payment transaction id', 'transaction id', 'flip transaction id'],
-            'gross_amount' => ['amount', 'amount rp', 'amount idr', 'gross amount', 'gross transaction amount', 'transaction amount', 'transaction amount rp', 'payment amount', 'nominal'],
-            'fee' => ['fee', 'fee rp', 'transaction fee', 'transaction fee rp', 'admin fee', 'fee amount', 'deduction', 'potongan'],
-            'net_amount' => ['net amount', 'net amount rp', 'settled amount', 'settlement amount', 'nominal settled'],
-            'settlement_date' => ['settlement date', 'settlement time', 'settled at', 'settlement datetime', 'waktu settlement'],
+            'payment_id' => ['payment id', 'flip payment id', 'flip payment transaction id', 'transaction id', 'flip transaction id', 'id transaksi'],
+            'gross_amount' => ['amount', 'amount rp', 'amount idr', 'gross amount', 'gross transaction amount', 'transaction amount', 'transaction amount rp', 'payment amount', 'nominal', 'nominal bayar rp'],
+            'fee' => ['fee', 'fee rp', 'transaction fee', 'transaction fee rp', 'admin fee', 'fee amount', 'deduction', 'potongan', 'biaya admin rp'],
+            'net_amount' => ['net amount', 'net amount rp', 'settled amount', 'settlement amount', 'nominal settled', 'nominal settled rp'],
+            'settlement_date' => ['settlement date', 'settlement time', 'settled at', 'settlement datetime', 'waktu settlement', 'tanggal settlement'],
         ];
 
         $map = [];
@@ -291,7 +342,7 @@ class FlipSettlementReportSyncService
      * @param array<int, array<string, mixed>> $rows
      * @return array{matched:int,updated:int,skipped:int}
      */
-    private function reconcileRows(array $rows): array
+    private function reconcileRows(array $rows, bool $apply = true): array
     {
         $stats = ['matched' => 0, 'updated' => 0, 'skipped' => 0];
 
@@ -349,7 +400,9 @@ class FlipSettlementReportSyncService
                 }
             }
 
-            $payment->forceFill($updates)->saveQuietly();
+            if ($apply) {
+                $payment->forceFill($updates)->saveQuietly();
+            }
             $stats['updated']++;
         }
 
