@@ -99,8 +99,12 @@ Route::get('/storage/{path}', $servePublicMedia)
 // PAYMENT WEBHOOKS (PUBLIC - Dynamic & Modular Gateway Webhooks)
 // ============================================================
 Route::prefix('fonnte/webhook')->name('fonnte.webhook.')->group(function () {
-    Route::post('/status', [FonnteWebhookController::class, 'status'])->name('status');
-    Route::post('/incoming', [FonnteWebhookController::class, 'incoming'])->name('incoming');
+    Route::post('/status', [FonnteWebhookController::class, 'status'])
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+        ->name('status');
+    Route::post('/incoming', [FonnteWebhookController::class, 'incoming'])
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+        ->name('incoming');
 });
 
 Route::prefix('payment')->group(function () {

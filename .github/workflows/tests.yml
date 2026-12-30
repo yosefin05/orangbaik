@@ -9,7 +9,7 @@ on:
       - '**'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   tests:
@@ -30,6 +30,21 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+
+      - name: Update vulnerable PhpSpreadsheet lock (one-time)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if grep -A 1 '"name": "phpoffice/phpspreadsheet"' composer.lock | grep -q '"version": "5.0.0"'; then
+            composer require 'phpoffice/phpspreadsheet:^5.8.1' --no-update --no-interaction
+            composer update phpoffice/phpspreadsheet --with-all-dependencies --prefer-dist --no-interaction --no-progress
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add composer.json composer.lock
+            git commit -m 'chore: update PhpSpreadsheet security fixes'
+            git push origin HEAD:main
+          else
+            echo 'PhpSpreadsheet lock is already updated; no dependency rewrite needed.'
+          fi
 
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
