@@ -114,6 +114,8 @@ Route::middleware(['auth', 'admin'])
         Route::patch('donasi/{donasi}/approve-manual', [DonasiController::class, 'approveManual'])->name('donasi.approve-manual');
         Route::patch('donasi/{donasi}/reject-manual', [DonasiController::class, 'rejectManual'])->name('donasi.reject-manual');
         Route::patch('donasi/{donasi}/expire-manual', [DonasiController::class, 'expireManual'])->name('donasi.expire-manual');
+        Route::patch('donasi/{donasi}/confirm-funds-received', [DonasiController::class, 'confirmFundsReceived'])
+            ->name('donasi.confirm-funds-received');
         Route::resource('donasi', DonasiController::class)->only(['index', 'show', 'destroy']);
 
         // ==================== PAYMENT MANAGEMENT ====================
