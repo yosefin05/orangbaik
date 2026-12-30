@@ -585,7 +585,7 @@ class DonasiController extends Controller
                 ucfirst($payment?->transaction_status ?? 'pending'),
                 $payment?->paymentChannel?->name ?? $payment?->payment_type ?? '-',
                 $d->created_at?->format('Y-m-d H:i:s') ?? '-',
-                $payment?->paid_at ? \\Carbon\\Carbon::parse($payment->paid_at)->format('Y-m-d H:i:s') : '-',
+                $payment?->paid_at ? \Carbon\Carbon::parse($payment->paid_at)->format('Y-m-d H:i:s') : '-',
                 $isFlip ? ($payment?->flip_settlement_status ?: 'Belum tersinkronisasi') : 'Tidak berlaku',
                 $isFlip && $payment?->flip_settlement_at ? $payment->flip_settlement_at->format('Y-m-d') : '-',
             ];
