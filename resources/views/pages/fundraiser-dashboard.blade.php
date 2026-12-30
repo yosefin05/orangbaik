@@ -45,11 +45,6 @@
 
         <section class="fd-stats" aria-label="Ringkasan performa fundraiser">
             <article class="fd-stat fd-stat-primary">
-                <span class="fd-stat-label">Total donasi terkumpul</span>
-                <strong class="fd-stat-value">{{ $rupiah($totalDonasi) }}</strong>
-                <span class="fd-stat-footnote">Dari referral yang berhasil</span>
-            </article>
-            <article class="fd-stat">
                 <span class="fd-stat-label">Donasi terkumpul semua</span>
                 <strong class="fd-stat-value">{{ $rupiah($totalDonasiSemua) }}</strong>
                 <span class="fd-stat-footnote">Seluruh donasi di campaign yang diikuti</span>
