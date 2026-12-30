@@ -50,6 +50,16 @@
                 <span class="fd-stat-footnote">Dari referral yang berhasil</span>
             </article>
             <article class="fd-stat">
+                <span class="fd-stat-label">Donasi terkumpul semua</span>
+                <strong class="fd-stat-value">{{ $rupiah($totalDonasiSemua) }}</strong>
+                <span class="fd-stat-footnote">Seluruh donasi di campaign yang diikuti</span>
+            </article>
+            <article class="fd-stat">
+                <span class="fd-stat-label">Donasi bulan ini</span>
+                <strong class="fd-stat-value">{{ $rupiah($donasiBulanIni) }}</strong>
+                <span class="fd-stat-footnote">Donasi lunas sejak awal bulan</span>
+            </article>
+            <article class="fd-stat">
                 <span class="fd-stat-label">Transaksi berhasil</span>
                 <strong class="fd-stat-value">{{ number_format($totalDonatur, 0, ',', '.') }}</strong>
                 <span class="fd-stat-footnote">Donasi berstatus lunas</span>
