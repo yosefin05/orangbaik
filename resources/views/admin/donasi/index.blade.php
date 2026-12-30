@@ -127,6 +127,7 @@
                         <th>Nominal</th>
                         <th>Status</th>
                         <th>Metode / Channel</th>
+                        <th>Settlement / Dana Diterima</th>
                         <th>Tanggal</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -213,6 +214,45 @@
                                 </span>
                             </td>
 
+                            <td class="settlement-cell">
+                                @if ($pembayaran && $status === 'settlement')
+                                    @if ($pembayaran->resolvedGateway()?->code === 'flip')
+                                        <span class="d-block small">
+                                            <strong>Flip:</strong>
+                                            {{ $pembayaran->flip_settlement_status ?: 'Belum tersinkron' }}
+                                        </span>
+                                        @if ($pembayaran->flip_settlement_at)
+                                            <span class="d-block text-muted small">
+                                                {{ $pembayaran->flip_settlement_at->format('d/m/Y H:i') }}
+                                            </span>
+                                        @endif
+                                    @else
+                                        <span class="d-block text-muted small">Settlement Flip: Tidak berlaku</span>
+                                    @endif
+
+                                    @if ($pembayaran->funds_received_at)
+                                        <span class="badge badge-green mt-1">Dana diterima</span>
+                                        <span class="d-block text-muted small">
+                                            {{ $pembayaran->funds_received_at->format('d/m/Y H:i') }}
+                                        </span>
+                                    @else
+                                        <span class="badge badge-yellow mt-1">Belum dikonfirmasi</span>
+                                        <form action="{{ route('admin.donasi.confirm-funds-received', $item->id) }}"
+                                              method="POST" class="mt-1"
+                                              onsubmit="return confirm('Pastikan dana donasi ini benar-benar sudah masuk ke rekening organisasi berdasarkan mutasi bank. Lanjutkan konfirmasi?');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="action-link"
+                                                    style="border:0;background:transparent;color:#15803d;cursor:pointer;padding:0;">
+                                                <i class="bi bi-check2-circle"></i> Konfirmasi
+                                            </button>
+                                        </form>
+                                    @endif
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+
                             <td>
                                 <span class="d-block">{{ $item->created_at->format('d/m/Y H:i') }}</span>
                                 @if($pembayaran && $pembayaran->paid_at)
@@ -274,7 +314,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="10" class="empty-state text-center py-5">
+                            <td colspan="11" class="empty-state text-center py-5">
                                 <div class="empty-state-content">
                                     <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
                                     <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>

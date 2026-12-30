@@ -28,6 +28,11 @@ class Pembayaran extends Model
         'expiration_reason',
         'whatsapp_follow_up_attempted_at',
         'whatsapp_receipt_attempted_at',
+        'flip_settlement_status',
+        'flip_settlement_at',
+        'flip_settlement_checked_at',
+        'funds_received_at',
+        'funds_received_by',
     ];
 
     protected $casts = [
@@ -36,6 +41,9 @@ class Pembayaran extends Model
         'expired_at'       => 'datetime',
         'whatsapp_follow_up_attempted_at' => 'datetime',
         'whatsapp_receipt_attempted_at' => 'datetime',
+        'flip_settlement_at' => 'datetime',
+        'flip_settlement_checked_at' => 'datetime',
+        'funds_received_at' => 'datetime',
     ];
 
     /**
