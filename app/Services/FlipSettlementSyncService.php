@@ -76,6 +76,7 @@ class FlipSettlementSyncService
 
         // Direct API v3 settlement polling is supported only on staging/production.
         if (!in_array($mode, ['staging', 'production'], true)) {
+            $payment->forceFill(['flip_settlement_checked_at' => now()])->saveQuietly();
             return false;
         }
 
