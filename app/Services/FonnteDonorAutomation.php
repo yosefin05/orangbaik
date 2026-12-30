@@ -73,7 +73,12 @@ class FonnteDonorAutomation
         }
 
         try {
-            $sender->send($donasi->normalized_whatsapp_number, $message);
+            $response = $sender->send($donasi->normalized_whatsapp_number, $message);
+            $payment->forceFill([
+                'whatsapp_message_ids' => array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')),
+                'whatsapp_delivery_status' => 'sent',
+                'whatsapp_sent_at' => now(),
+            ])->save();
 
             Log::info('Fonnte donor message accepted by provider.', [
                 'order_id' => $payment->order_id,

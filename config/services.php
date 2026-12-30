@@ -40,6 +40,7 @@ return [
         'endpoint' => env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
         'timeout' => (int) env('FONNTE_TIMEOUT', 20),
         'manual_followup_after_hours' => (int) env('FONNTE_MANUAL_FOLLOWUP_AFTER_HOURS', 1),
+        'webhook_secret' => env('FONNTE_WEBHOOK_SECRET'),
     ],
 
 ];

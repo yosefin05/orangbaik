@@ -133,6 +133,7 @@
                         <th>Status</th>
                         <th>Metode / Channel</th>
                         <th>Settlement / Dana Diterima</th>
+                        <th>Monitoring WhatsApp</th>
                         <th>Tanggal</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -259,6 +260,34 @@
                             </td>
 
                             <td>
+                                @if($pembayaran)
+                                    @php
+                                        $waStatus = $pembayaran->whatsapp_delivery_status ?? 'not_sent';
+                                        $waLabel = match ($waStatus) {
+                                            'sent' => 'Terkirim', 'delivered' => 'Diterima',
+                                            'read' => 'Dibaca', 'replied' => 'Dibalas',
+                                            'failed' => 'Gagal', default => 'Belum dikirim',
+                                        };
+                                        $waBadge = in_array($waStatus, ['read', 'replied'], true) ? 'badge-green' : ($waStatus === 'failed' ? 'badge-red' : 'badge-gray');
+                                    @endphp
+                                    <span class="badge {{ $waBadge }}">{{ $waLabel }}</span>
+                                    <form action="{{ route('admin.donasi.whatsapp.follow-up', $item->id) }}" method="POST" class="mt-1">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="followed_up" value="{{ $pembayaran->whatsapp_followed_up_at ? '0' : '1' }}">
+                                        <button type="submit" class="action-link" style="border:0;background:transparent;color:#15803d;cursor:pointer;padding:0;">
+                                            {{ $pembayaran->whatsapp_followed_up_at ? 'Batalkan follow-up' : 'Tandai follow-up' }}
+                                        </button>
+                                    </form>
+                                    @if($pembayaran->whatsapp_followed_up_at)
+                                        <small class="d-block text-muted">{{ $pembayaran->whatsapp_followed_up_at->format('d/m/Y H:i') }}</small>
+                                    @endif
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+
+                            <td>
                                 <span class="d-block">{{ $item->created_at->format('d/m/Y H:i') }}</span>
                                 @if($pembayaran && $pembayaran->paid_at)
                                     <span class="badge badge-green mt-1" title="Waktu pembayaran berhasil">
@@ -319,7 +348,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="11" class="empty-state text-center py-5">
+                            <td colspan="12" class="empty-state text-center py-5">
                                 <div class="empty-state-content">
                                     <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
                                     <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>

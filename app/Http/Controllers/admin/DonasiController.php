@@ -181,7 +181,14 @@ class DonasiController extends Controller
         }
 
         try {
-            $fonnte->send($target, $message);
+            $response = $fonnte->send($target, $message);
+            if ($donasi->pembayaran) {
+                $donasi->pembayaran->forceFill([
+                    'whatsapp_message_ids' => array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')),
+                    'whatsapp_delivery_status' => 'sent',
+                    'whatsapp_sent_at' => now(),
+                ])->save();
+            }
 
             $status = $donasi->pembayaran?->transaction_status;
             $label = $status === 'pending' ? 'Follow-up pembayaran' : 'E-kwitansi donasi';
@@ -200,6 +207,18 @@ class DonasiController extends Controller
 
             return back()->with('error', 'Pesan WhatsApp gagal dikirim. Periksa konfigurasi Fonnte dan status perangkat WhatsApp.');
         }
+    }
+
+    public function updateWhatsAppFollowUp(Request $request, $id)
+    {
+        $validated = $request->validate(['followed_up' => ['required', 'boolean']]);
+        $donasi = Donasi::with('pembayaran')->findOrFail($id);
+        abort_unless($donasi->pembayaran, 404);
+        $donasi->pembayaran->forceFill([
+            'whatsapp_followed_up_at' => $validated['followed_up'] ? now() : null,
+            'whatsapp_followed_up_by' => $validated['followed_up'] ? auth()->id() : null,
+        ])->save();
+        return back()->with('success', $validated['followed_up'] ? 'Tindak lanjut WhatsApp ditandai selesai.' : 'Status tindak lanjut WhatsApp dikembalikan.');
     }
 
     /**
@@ -487,6 +506,12 @@ class DonasiController extends Controller
             'Payment Gateway',
             'Waktu Donasi',
             'Waktu Pembayaran',
+            'Status WhatsApp',
+            'Waktu WhatsApp Terkirim',
+            'Waktu WhatsApp Dibaca',
+            'Balasan WhatsApp',
+            'Tindak Lanjut WhatsApp',
+            'Waktu Tindak Lanjut',
             'Status Settlement Flip',
             'Tanggal Settlement Flip',
             'Waktu Settlement Flip',

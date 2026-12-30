@@ -4,6 +4,7 @@ use App\Models\Testimoni;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\User\PenggalangDanaBeritaController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\FonnteWebhookController;
 use App\Http\Controllers\User\{
     PenggalangDanaController,
     BeritaController,
@@ -97,6 +98,11 @@ Route::get('/storage/{path}', $servePublicMedia)
 // ============================================================
 // PAYMENT WEBHOOKS (PUBLIC - Dynamic & Modular Gateway Webhooks)
 // ============================================================
+Route::prefix('fonnte/webhook')->name('fonnte.webhook.')->group(function () {
+    Route::post('/status', [FonnteWebhookController::class, 'status'])->name('status');
+    Route::post('/incoming', [FonnteWebhookController::class, 'incoming'])->name('incoming');
+});
+
 Route::prefix('payment')->group(function () {
     // Dynamic webhook endpoint: provider code is part of the URL.
     Route::post('/{gateway}/webhook', [PaymentWebhookController::class, 'handle'])
