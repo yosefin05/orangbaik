@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use App\\Models\\PaymentGateway;
-use App\\Services\\FlipSettlementReportSyncService;
-use PHPUnit\\Framework\\TestCase;
+use App\Models\PaymentGateway;
+use App\Services\FlipSettlementReportSyncService;
+use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 class FlipSettlementReportSyncServiceTest extends TestCase
