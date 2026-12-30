@@ -489,6 +489,10 @@ class DonasiController extends Controller
             'Status Settlement Flip',
             'Tanggal Settlement Flip',
             'Waktu Settlement Flip',
+            'Potongan (Rp)',
+            'Nominal Settled (Rp)',
+            'Reference ID Flip',
+            'ID Transaksi Flip',
             'Status Pencairan',
         ]];
 
@@ -520,6 +524,10 @@ class DonasiController extends Controller
                 $isFlip ? ($pembayaran?->flip_settlement_status ?: 'Belum tersinkronisasi') : 'Tidak berlaku',
                 $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('Y-m-d') : '-',
                 $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('H:i:s') : '-',
+                $isFlip ? ($pembayaran?->flip_transaction_fee ?? '-') : 'Tidak berlaku',
+                $isFlip ? ($pembayaran?->flip_net_amount ?? '-') : 'Tidak berlaku',
+                $isFlip ? ($pembayaran?->flip_reference_id ?? '-') : 'Tidak berlaku',
+                $isFlip ? ($pembayaran?->flip_payment_transaction_id ?? '-') : 'Tidak berlaku',
                 $fundsReceivedAt ? 'Dikonfirmasi diterima' : ($pembayaran?->transaction_status === 'settlement' ? 'Belum dikonfirmasi' : 'Belum memenuhi syarat'),
             ];
         }
@@ -536,4 +544,65 @@ class DonasiController extends Controller
             'Expires' => '0',
         ]);
     }
+
+    /**
+     * Export the R&D reconciliation layout. Settlement values are sourced only
+     * from the official Flip settlement report sync; never estimated locally.
+     */
+    public function exportResearch(Request $request)
+    {
+        $query = Donasi::with(['campaign', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway']);
+        $this->applyDonationFilters($query, $request);
+
+        $donasi = $query->latest()->get();
+        $rows = [[
+            'Nama Donatur',
+            'Email',
+            'No. HP',
+            'Campaign',
+            'Nominal (Rp)',
+            'Nominal Settled',
+            'Status Pembayaran',
+            'Payment Channel',
+            'Waktu Donasi',
+            'Waktu Pembayaran',
+            'Status Settlement Flip',
+            'Tanggal Settlement Flip',
+        ]];
+
+        foreach ($donasi as $d) {
+            $payment = $d->pembayaran;
+            $gateway = $payment?->resolvedGateway();
+            $isFlip = $gateway?->code === 'flip';
+
+            $rows[] = [
+                $d->is_anonim ? 'Anonim' : ($d->nama_donatur ?: '-'),
+                $d->email ?: '-',
+                $d->no_hp ?: '-',
+                $d->campaign?->judul ?? '-',
+                (int) $d->nominal,
+                $isFlip ? ($payment?->flip_net_amount ?? '-') : 'Tidak berlaku',
+                ucfirst($payment?->transaction_status ?? 'pending'),
+                $payment?->paymentChannel?->name ?? $payment?->payment_type ?? '-',
+                $d->created_at?->format('Y-m-d H:i:s') ?? '-',
+                $payment?->paid_at ? \\Carbon\\Carbon::parse($payment->paid_at)->format('Y-m-d H:i:s') : '-',
+                $isFlip ? ($payment?->flip_settlement_status ?: 'Belum tersinkronisasi') : 'Tidak berlaku',
+                $isFlip && $payment?->flip_settlement_at ? $payment->flip_settlement_at->format('Y-m-d') : '-',
+            ];
+        }
+
+        $filename = 'donasi_orangbaik_rnd_' . date('Y-m-d_His') . '.xlsx';
+        $xlsx = SimpleXlsx::build($rows, 'Data R&D');
+
+        return response($xlsx, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Length' => (string) strlen($xlsx),
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ]);
+    }
+
+
 }
