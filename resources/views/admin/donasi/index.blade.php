@@ -96,7 +96,7 @@
         </div>
 
         {{-- Filter Bar --}}
-        <x-admin.filter :action="route('admin.donasi.index')" search-label="Cari Donatur" search-placeholder="Nama / Email / No HP">
+        <x-admin.filter :action="route('admin.donasi.index')" search-label="Cari Donatur / Fundraiser" search-placeholder="Nama, email, HP, nama / alias fundraiser">
             <x-admin.filter-check name="campaign_id" label="Campaign" all="Semua campaign" searchable
                 :options="$campaigns->mapWithKeys(fn ($c) => [$c->id => Str::limit($c->judul, 60)])->all()" />
             <x-admin.filter-check name="status" label="Status" all="Semua status"
