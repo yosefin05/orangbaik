@@ -43,7 +43,7 @@ Artisan::command('flip:sync-settlement-report {--start=} {--end=}', function (Fl
         report($exception);
         $this->error('Flip Settlement Report gagal disinkronkan: ' . $exception->getMessage());
 
-        return self::FAILURE;
+        return 1;
     }
 
     $this->info(sprintf(
@@ -55,7 +55,7 @@ Artisan::command('flip:sync-settlement-report {--start=} {--end=}', function (Fl
         $result['skipped']
     ));
 
-    return self::SUCCESS;
+    return 0;
 })->purpose('Unduh dan cocokkan biaya serta nominal bersih dari Flip Settlement Report resmi.');
 
 Schedule::command('flip:sync-settlement-report')
