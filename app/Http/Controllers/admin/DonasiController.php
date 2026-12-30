@@ -26,7 +26,7 @@ class DonasiController extends Controller
     
     public function index(Request $request)
     {
-        $query = Donasi::with(['campaign', 'user', 'fundraiser.user', 'pembayaran.paymentChannel.gateway']);
+        $query = Donasi::with(['campaign', 'user', 'fundraiser.user', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway']);
         $this->applyDonationFilters($query, $request);
 
         // Hitung statistik akurat berdasarkan query yang difilter
@@ -277,6 +277,37 @@ class DonasiController extends Controller
         return back()->with('success', 'Donasi #' . $donasi->id . ' berhasil ditandai kedaluwarsa. Status transaksi tidak lagi dapat dilanjutkan.');
     }
 
+    /**
+     * Confirm that settled funds have actually arrived in the organization's bank account.
+     * This is a separate admin confirmation and is never inferred from Flip settlement.
+     */
+    public function confirmFundsReceived($id)
+    {
+        $donasi = Donasi::with(['pembayaran.paymentGateway', 'pembayaran.paymentChannel.gateway'])->findOrFail($id);
+        $payment = $donasi->pembayaran;
+
+        if (!$payment || $payment->transaction_status !== 'settlement') {
+            return back()->with('error', 'Penerimaan dana hanya dapat dikonfirmasi untuk pembayaran yang sudah berhasil.');
+        }
+
+        if ($payment->funds_received_at) {
+            return back()->with('info', 'Penerimaan dana untuk donasi ini sudah pernah dikonfirmasi.');
+        }
+
+        $payment->forceFill([
+            'funds_received_at' => now(),
+            'funds_received_by' => request()->user()->id,
+        ])->save();
+
+        Log::info('Admin confirmed donation funds received.', [
+            'donasi_id' => $donasi->id,
+            'payment_id' => $payment->id,
+            'admin_id' => request()->user()->id,
+        ]);
+
+        return back()->with('success', 'Penerimaan dana berhasil dikonfirmasi dan dicatat.');
+    }
+
     public function edit($id)
     {
         $donasi = Donasi::with('pembayaran')->findOrFail($id);
@@ -436,7 +467,7 @@ class DonasiController extends Controller
 
     public function export(Request $request)
     {
-        $query = Donasi::with(['campaign', 'user', 'pembayaran.paymentChannel.gateway']);
+        $query = Donasi::with(['campaign', 'user', 'fundraiser.user', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway']);
         $this->applyDonationFilters($query, $request);
 
         $donasi = $query->latest()->get();
@@ -444,6 +475,7 @@ class DonasiController extends Controller
             'ID Donasi',
             'Order ID',
             'Campaign',
+            'Fundraiser / Original Orangbaik',
             'Nama Donatur',
             'Email',
             'No. HP',
@@ -456,17 +488,29 @@ class DonasiController extends Controller
             'Anonim',
             'Waktu Donasi',
             'Waktu Pembayaran',
+            'Status Settlement Flip',
+            'Tanggal Settlement Flip',
+            'Waktu Settlement Flip',
+            'Status Pencairan',
+            'Tanggal Pencairan',
+            'Waktu Pencairan',
         ]];
 
         foreach ($donasi as $d) {
             $pembayaran = $d->pembayaran;
             $channel = $pembayaran?->paymentChannel;
-            $gateway = $channel?->gateway;
+            $gateway = $pembayaran?->resolvedGateway();
+            $isFlip = $gateway?->code === 'flip';
+            $fundraiserName = $d->fundraiser
+                ? ($d->fundraiser->user?->name ?: ($d->fundraiser->alias ?: 'Fundraiser'))
+                : 'Original Orangbaik';
+            $fundsReceivedAt = $pembayaran?->funds_received_at;
 
             $rows[] = [
                 (int) $d->id,
                 $pembayaran?->order_id ?? '-',
                 $d->campaign?->judul ?? '-',
+                $fundraiserName,
                 $d->is_anonim ? 'Anonim' : ($d->nama_donatur ?: '-'),
                 $d->email ?: '-',
                 $d->no_hp ?: '-',
@@ -479,6 +523,12 @@ class DonasiController extends Controller
                 $d->is_anonim ? 'Ya' : 'Tidak',
                 $d->created_at ? $d->created_at->format('Y-m-d H:i:s') : '-',
                 $pembayaran?->paid_at ? \Carbon\Carbon::parse($pembayaran->paid_at)->format('Y-m-d H:i:s') : '-',
+                $isFlip ? ($pembayaran?->flip_settlement_status ?: 'Belum tersinkronisasi') : 'Tidak berlaku',
+                $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('Y-m-d') : '-',
+                $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('H:i:s') : '-',
+                $fundsReceivedAt ? 'Dikonfirmasi diterima' : ($pembayaran?->transaction_status === 'settlement' ? 'Belum dikonfirmasi' : 'Belum memenuhi syarat'),
+                $fundsReceivedAt ? $fundsReceivedAt->format('Y-m-d') : '-',
+                $fundsReceivedAt ? $fundsReceivedAt->format('H:i:s') : '-',
             ];
         }
 
