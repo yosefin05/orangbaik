@@ -26,9 +26,9 @@ class FlipSettlementSyncService
             ->where('transaction_status', 'settlement')
             ->whereNotNull('transaction_id')
             ->where('gateway_response->flip_api_version', 'v3')
+            ->whereNull('flip_settlement_at')
             ->where(function ($query) {
-                $query->whereNull('flip_settlement_at')
-                    ->orWhereNull('flip_settlement_checked_at')
+                $query->whereNull('flip_settlement_checked_at')
                     ->orWhere('flip_settlement_checked_at', '<=', now()->subMinutes(15));
             })
             ->where(function ($query) {
