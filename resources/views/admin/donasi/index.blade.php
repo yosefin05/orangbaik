@@ -121,6 +121,7 @@
                     <tr>
                         <th>No.</th>
                         <th>Campaign</th>
+                        <th>Fundraiser</th>
                         <th>Donatur</th>
                         <th>Nomor HP</th>
                         <th>Nominal</th>
@@ -169,6 +170,17 @@
                                     </a>
                                 @else
                                     <span class="text-muted">-</span>
+                                @endif
+                            </td>
+
+                            <td>
+                                @if ($item->fundraiser_id && $item->fundraiser)
+                                    <p class="cell-title mb-0">{{ $item->fundraiser->user?->name ?? 'Fundraiser' }}</p>
+                                    @if ($item->fundraiser->alias)
+                                        <span class="text-muted">{{ '@' . $item->fundraiser->alias }}</span>
+                                    @endif
+                                @else
+                                    <span class="text-muted">Orangbaik</span>
                                 @endif
                             </td>
 
@@ -262,7 +274,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="9" class="empty-state text-center py-5">
+                            <td colspan="10" class="empty-state text-center py-5">
                                 <div class="empty-state-content">
                                     <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
                                     <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>
