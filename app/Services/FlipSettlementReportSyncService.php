@@ -259,10 +259,10 @@ class FlipSettlementReportSyncService
     {
         $aliases = [
             'reference_id' => ['reference id', 'merchant reference id', 'merchant reference', 'ref id'],
-            'payment_id' => ['payment id', 'flip payment id', 'transaction id', 'flip transaction id'],
-            'gross_amount' => ['amount', 'gross amount', 'transaction amount', 'payment amount', 'nominal'],
-            'fee' => ['fee', 'transaction fee', 'admin fee', 'fee amount', 'potongan'],
-            'net_amount' => ['net amount', 'settled amount', 'settlement amount', 'nominal settled'],
+            'payment_id' => ['payment id', 'flip payment id', 'flip payment transaction id', 'transaction id', 'flip transaction id'],
+            'gross_amount' => ['amount', 'amount rp', 'amount idr', 'gross amount', 'gross transaction amount', 'transaction amount', 'transaction amount rp', 'payment amount', 'nominal'],
+            'fee' => ['fee', 'fee rp', 'transaction fee', 'transaction fee rp', 'admin fee', 'fee amount', 'deduction', 'potongan'],
+            'net_amount' => ['net amount', 'net amount rp', 'settled amount', 'settlement amount', 'nominal settled'],
             'settlement_date' => ['settlement date', 'settlement time', 'settled at', 'settlement datetime', 'waktu settlement'],
         ];
 
@@ -359,13 +359,30 @@ class FlipSettlementReportSyncService
             return null;
         }
 
-        // Flip's Indonesian report uses whole-rupiah values with dot grouping.
-        $digits = preg_replace('/[^\d-]/', '', $value);
-        if ($digits === null || $digits === '' || !preg_match('/^-?\d+$/D', $digits)) {
+        // Accept whole-rupiah values with Indonesian or international grouping.
+        // Decimal fractions are allowed only when they are all zero.
+        if (preg_match('/^(\d{1,3}(?:,\d{3})+|\d+)\.(\d{1,2})$/D', $value, $match)) {
+            if (trim($match[2], '0') !== '') {
+                return null;
+            }
+            $value = str_replace(',', '', $match[1]);
+        } elseif (preg_match('/^(\d{1,3}(?:\.\d{3})+|\d+),(\d{1,2})$/D', $value, $match)) {
+            if (trim($match[2], '0') !== '') {
+                return null;
+            }
+            $value = str_replace('.', '', $match[1]);
+        } else {
+            $value = preg_replace('/[.,](?=\d{3}(?:\D|$))/', '', $value) ?? $value;
+            if (str_contains($value, '.') || str_contains($value, ',')) {
+                return null;
+            }
+        }
+
+        if (!preg_match('/^\d+$/D', $value)) {
             return null;
         }
 
-        $amount = filter_var($digits, FILTER_VALIDATE_INT);
+        $amount = filter_var($value, FILTER_VALIDATE_INT);
 
         return $amount === false || $amount < 0 ? null : $amount;
     }
