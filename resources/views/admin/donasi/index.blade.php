@@ -88,9 +88,9 @@
 
             <div class="card-actions">
                 <a href="{{ route('admin.donasi.export', request()->query()) }}" class="btn-primary"
-                    title="Export data donasi sesuai filter ke format Excel">
+                    title="Export seluruh data donasi sesuai filter untuk analisis">
                     <i class="bi bi-file-earmark-spreadsheet"></i>
-                    <span>Export Excel</span>
+                    <span>Export Analisis</span>
                 </a>
             </div>
         </div>
