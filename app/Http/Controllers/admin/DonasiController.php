@@ -422,7 +422,13 @@ class DonasiController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama_donatur', 'LIKE', "%{$search}%")
                     ->orWhere('email', 'LIKE', "%{$search}%")
-                    ->orWhere('no_hp', 'LIKE', "%{$search}%");
+                    ->orWhere('no_hp', 'LIKE', "%{$search}%")
+                    ->orWhereHas('fundraiser', function ($fundraiserQuery) use ($search) {
+                        $fundraiserQuery->where('alias', 'LIKE', "%{$search}%")
+                            ->orWhereHas('user', function ($userQuery) use ($search) {
+                                $userQuery->where('name', 'LIKE', "%{$search}%");
+                            });
+                    });
             });
         }
     }
