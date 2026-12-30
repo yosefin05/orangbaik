@@ -92,6 +92,11 @@
                     <i class="bi bi-file-earmark-spreadsheet"></i>
                     <span>Export Analisis</span>
                 </a>
+                <a href="{{ route('admin.donasi.export-research', request()->query()) }}" class="btn-secondary"
+                    title="Export data donasi dengan format khusus R&D">
+                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                    <span>Export R&D</span>
+                </a>
             </div>
         </div>
 
