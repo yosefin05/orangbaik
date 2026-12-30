@@ -34,8 +34,8 @@ class FlipSettlementReportSyncService
         }
 
         $mode = $gateway->activeCredentialMode();
-        if (!in_array($mode, ['staging', 'production'], true)) {
-            throw new \RuntimeException('Settlement Report hanya dapat dijalankan pada mode Staging atau Production.');
+        if (!in_array($mode, ['sandbox', 'staging', 'production'], true)) {
+            throw new \RuntimeException('Mode kredensial Flip untuk Settlement Report tidak valid.');
         }
 
         $apiKey = $gateway->getCredentialForMode('api_key', $mode);
@@ -91,7 +91,7 @@ class FlipSettlementReportSyncService
             $sandboxBaseUrl = rtrim(trim((string) config('payment.flip.base_url_sandbox')), '/');
 
             if (!str_starts_with($sandboxBaseUrl, 'https://')) {
-                throw new \\RuntimeException('Base URL Sandbox Flip tidak valid.');
+                throw new \RuntimeException('Base URL Sandbox Flip tidak valid.');
             }
 
             return $sandboxBaseUrl;
