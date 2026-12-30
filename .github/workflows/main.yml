@@ -122,20 +122,32 @@ jobs:
                     echo json_encode(['message' => 'Migration is not approved by this deployment workflow.'], JSON_THROW_ON_ERROR);
                     exit(1);
                 }
-                $root = dirname(__DIR__);
-                require_once $root . '/vendor/autoload.php';
-                $app = require $root . '/bootstrap/app.php';
-                $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
-                $kernel->bootstrap();
-                $exitCode = $kernel->call('migrate', [
-                    '--force' => true,
-                    '--path' => 'database/migrations/' . $migration,
-                ]);
-                echo json_encode([
-                    'exit_code' => $exitCode,
-                    'output' => substr($kernel->output(), 0, 6000),
-                ], JSON_THROW_ON_ERROR);
-                exit($exitCode === 0 ? 0 : 1);
+                try {
+                    $root = dirname(__DIR__);
+                    require_once $root . '/vendor/autoload.php';
+                    $app = require $root . '/bootstrap/app.php';
+                    $kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
+                    $kernel->bootstrap();
+                    $exitCode = $kernel->call('migrate', [
+                        '--force' => true,
+                        '--path' => 'database/migrations/' . $migration,
+                    ]);
+                    echo json_encode([
+                        'exit_code' => $exitCode,
+                        'output' => substr($kernel->output(), 0, 6000),
+                    ], JSON_THROW_ON_ERROR);
+                    exit($exitCode === 0 ? 0 : 1);
+                } catch (\Throwable $exception) {
+                    error_log('OrangBaik staging migration failed: ' . get_class($exception) . ' code=' . (string) $exception->getCode());
+                    http_response_code(500);
+                    echo json_encode([
+                        'exit_code' => 1,
+                        'error_class' => get_class($exception),
+                        'error_code' => (string) $exception->getCode(),
+                        'message' => 'Migration execution failed; inspect the staging Laravel/PHP error log.',
+                    ], JSON_THROW_ON_ERROR);
+                    exit(1);
+                }
             }
             $logPath = dirname(__DIR__) . '/storage/logs/laravel.log';
             if ($action === 'mark') {
@@ -242,8 +254,10 @@ jobs:
 
             run_staging_migration() {
               migration="$1"
-              RESPONSE="$(curl --fail --silent --show-error --max-time 120 -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=migrate" --data-urlencode "migration=$migration" "https://staging.orangbaik.id/$REPAIR_NAME")"
-              echo "Staging migration $migration response: $RESPONSE"
+              echo "Running staging migration: $migration"
+              HTTP_CODE="$(curl --silent --show-error --max-time 120 -o /tmp/orangbaik-migration-response -w '%{http_code}' -X POST --data-urlencode "token=$REPAIR_TOKEN" --data-urlencode "action=migrate" --data-urlencode "migration=$migration" "https://staging.orangbaik.id/$REPAIR_NAME" || true)"
+              RESPONSE="$(cat /tmp/orangbaik-migration-response 2>/dev/null || true)"
+              echo "Staging migration $migration HTTP $HTTP_CODE response: $(printf '%s' "$RESPONSE" | head -c 1200)"
               case "$RESPONSE" in
                 *'"exit_code":0'*) ;;
                 *) echo "Required staging migration $migration did not complete successfully."; return 1 ;;
