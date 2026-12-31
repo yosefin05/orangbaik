@@ -87,7 +87,6 @@
             </div>
 
             <div class="card-actions">
-                <a href="{{ route('admin.donasi.whatsapp-history') }}" class="btn-secondary"><i class="bi bi-whatsapp"></i> Riwayat WhatsApp</a>
                 <a href="{{ route('admin.donasi.export', request()->query()) }}" class="btn-primary"
                     title="Export seluruh data donasi sesuai filter untuk analisis">
                     <i class="bi bi-file-earmark-spreadsheet"></i>
@@ -261,34 +260,33 @@
                             </td>
 
                             <td>
-                                @if($pembayaran)
-                                    @php
-                                        $waStatus = $pembayaran->whatsapp_delivery_status ?? 'not_sent';
-                                        $waLabel = match ($waStatus) {
-                                            'sent' => 'Terkirim', 'delivered' => 'Diterima',
-                                            'read' => 'Dibaca', 'replied' => 'Dibalas',
-                                            'failed' => 'Gagal', default => 'Belum dikirim',
-                                        };
-                                        $waBadge = in_array($waStatus, ['read', 'replied'], true) ? 'badge-green' : ($waStatus === 'failed' ? 'badge-red' : 'badge-gray');
-                                    @endphp
-                                    <span class="badge {{ $waBadge }}">{{ $waLabel }}</span>
-                                    <div class="mt-1 small text-muted" aria-label="Riwayat status WhatsApp dari webhook Fonnte">
-                                        @if($pembayaran->whatsapp_sent_at)
-                                            <span class="d-block"><i class="bi bi-send"></i> Terkirim: {{ $pembayaran->whatsapp_sent_at->format('d/m/Y H:i') }}</span>
-                                        @endif
-                                        @if($pembayaran->whatsapp_delivered_at)
-                                            <span class="d-block"><i class="bi bi-check2-all"></i> Diterima: {{ $pembayaran->whatsapp_delivered_at->format('d/m/Y H:i') }}</span>
-                                        @endif
-                                        @if($pembayaran->whatsapp_read_at)
-                                            <span class="d-block"><i class="bi bi-eye"></i> Dibaca: {{ $pembayaran->whatsapp_read_at->format('d/m/Y H:i') }}</span>
-                                        @endif
-                                        @if($pembayaran->whatsapp_replied_at)
-                                            <span class="d-block"><i class="bi bi-reply"></i> Dibalas: {{ $pembayaran->whatsapp_replied_at->format('d/m/Y H:i') }}</span>
-                                        @endif
-                                    </div>
-                                @else
-                                    <span class="text-muted">-</span>
-                                @endif
+                                @php
+                                    $waStatus = $pembayaran?->whatsapp_delivery_status ?? 'not_sent';
+                                    $waRank = ['unknown' => 0, 'not_sent' => 0, 'failed' => 0, 'sent' => 1, 'delivered' => 2, 'read' => 3, 'replied' => 4];
+                                    $ledgerStatus = $pembayaran?->fonnteMessages
+                                        ?->pluck('delivery_status')
+                                        ->sortBy(fn ($value) => $waRank[$value] ?? 0)
+                                        ->last();
+                                    if (($waRank[$ledgerStatus] ?? 0) > ($waRank[$waStatus] ?? 0)) {
+                                        $waStatus = $ledgerStatus;
+                                    }
+                                    $waLabel = match ($waStatus) {
+                                        'sent' => 'Terkirim',
+                                        'delivered' => 'Diterima',
+                                        'read' => 'Dibaca',
+                                        'replied' => 'Dibalas',
+                                        'failed' => 'Gagal',
+                                        default => 'Belum dikirim',
+                                    };
+                                    $waBadge = match ($waStatus) {
+                                        'read', 'replied' => 'badge-green',
+                                        'delivered' => 'badge-blue',
+                                        'sent' => 'badge-yellow',
+                                        'failed' => 'badge-red',
+                                        default => 'badge-gray',
+                                    };
+                                @endphp
+                                <span class="badge {{ $waBadge }}">{{ $waLabel }}</span>
                             </td>
 
                             <td>
