@@ -305,10 +305,17 @@
                                         ?? 'not_sent';
 
                                     // Balasan hanya berlaku jika masuk setelah pesan outbound terbaru.
+                                    $inboundTimestamp = $latestInbound?->requested_at?->timestamp;
+                                    $outboundTimestamp = $latestOutbound?->requested_at?->timestamp;
                                     if (
-                                        $latestInbound?->requested_at
-                                        && $latestOutbound?->requested_at
-                                        && $latestInbound->requested_at->greaterThanOrEqualTo($latestOutbound->requested_at)
+                                        $latestInbound
+                                        && $latestOutbound
+                                        && $inboundTimestamp !== null
+                                        && $outboundTimestamp !== null
+                                        && (
+                                            $inboundTimestamp > $outboundTimestamp
+                                            || ($inboundTimestamp === $outboundTimestamp && $latestInbound->id > $latestOutbound->id)
+                                        )
                                     ) {
                                         $waStatus = 'replied';
                                     }
