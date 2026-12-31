@@ -448,4 +448,27 @@ class AdminDonasiTest extends TestCase
             @unlink($path);
         }
     }
+
+    public function test_admin_can_view_standalone_fonnte_message_history(): void
+    {
+        FonnteMessage::query()->create([
+            'message_id' => 'history-fixture-1',
+            'direction' => 'outbound',
+            'target' => '6280000000000',
+            'message' => 'fixture message',
+            'status' => 'sent',
+            'state' => '2',
+            'delivery_status' => 'sent',
+            'requested_at' => now(),
+            'source' => 'import',
+        ]);
+
+        $this->actingAs($this->createAdminUser())
+            ->get(route('admin.donasi.whatsapp-history'))
+            ->assertOk()
+            ->assertSee('Riwayat WhatsApp Fonnte')
+            ->assertSee('history-fixture-1')
+            ->assertSee('fixture message');
+    }
+
 }
