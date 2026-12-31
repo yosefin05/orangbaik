@@ -33,6 +33,7 @@ class FonnteWebhookController extends Controller
         $normalized = null;
         foreach ([$state, $status] as $value) {
             $candidate = match (true) {
+                $value === '0' => 'failed',
                 str_contains($value, 'read'), str_contains($value, 'seen') => 'read',
                 str_contains($value, 'deliver'), str_contains($value, 'received') => 'delivered',
                 str_contains($value, 'fail'), str_contains($value, 'invalid'), str_contains($value, 'expired') => 'failed',
