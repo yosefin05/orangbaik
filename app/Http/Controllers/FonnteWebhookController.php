@@ -55,20 +55,26 @@ class FonnteWebhookController extends Controller
             return response()->json(['ok' => true, 'matched' => $message !== null]);
         }
 
-        $updates = ['whatsapp_delivery_state' => $data['state'] ?? $data['status'] ?? null];
+        if ($message && !$message->payment_id) {
+            $message->forceFill(['payment_id' => $payment->id])->save();
+        }
+
+        // Kolom status di pembayaran hanya mewakili pesan terbaru. Webhook untuk
+        // pesan lama cukup memperbarui baris pesannya sendiri.
+        $latest = $payment->whatsappOutboundHistory()->last();
+        $isLatest = !$latest || ($message && $latest->is($message));
+
+        $updates = $isLatest ? ['whatsapp_delivery_state' => $data['state'] ?? $data['status'] ?? null] : [];
         if ($stateKey && !in_array($stateKey, $payment->whatsapp_message_ids ?? [], true)) {
             $updates['whatsapp_message_ids'] = [...($payment->whatsapp_message_ids ?? []), $stateKey];
         }
         $rank = ['not_sent' => 0, 'sent' => 1, 'delivered' => 2, 'read' => 3, 'replied' => 4];
-        if ($normalized && (($rank[$normalized] ?? 0) >= ($rank[$payment->whatsapp_delivery_status] ?? 0) || ($normalized === 'failed' && ($rank[$payment->whatsapp_delivery_status] ?? 0) < $rank['delivered']))) {
+        if ($isLatest && $normalized && (($rank[$normalized] ?? 0) >= ($rank[$payment->whatsapp_delivery_status] ?? 0) || ($normalized === 'failed' && ($rank[$payment->whatsapp_delivery_status] ?? 0) < $rank['delivered']))) {
             $updates['whatsapp_delivery_status'] = $normalized;
             if (in_array($normalized, ['delivered', 'read'], true)) $updates['whatsapp_delivered_at'] = $payment->whatsapp_delivered_at ?? now();
             if ($normalized === 'read') $updates['whatsapp_read_at'] = $payment->whatsapp_read_at ?? now();
         }
         $payment->forceFill($updates)->save();
-        if ($message && !$message->payment_id) {
-            $message->forceFill(['payment_id' => $payment->id])->save();
-        }
 
         return response()->json(['ok' => true, 'matched' => true]);
     }
@@ -87,18 +93,26 @@ class FonnteWebhookController extends Controller
         if (strlen($phone) < 9) return response()->json(['ok' => true, 'matched' => false]);
         $phone = preg_replace('/^62/', '', $phone);
 
-        $phoneSql = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(%s, '+', ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', '')";
-        $payment = Pembayaran::query()
-            ->whereNotNull('whatsapp_message_ids')
-            ->whereNotNull('whatsapp_sent_at')
-            ->whereHas('donasi', function ($query) use ($phone, $phoneSql) {
-                $query->whereRaw(sprintf($phoneSql, 'no_hp') . ' LIKE ?', ['%' . $phone])
-                    ->orWhereHas('user', fn ($user) => $user->whereRaw(sprintf($phoneSql, 'nomor') . ' LIKE ?', ['%' . $phone]));
-            })
-            ->orderByDesc('whatsapp_sent_at')->orderByDesc('id')
+        $repliedAt = $this->parseWebhookTimestamp($data['timestamp'] ?? null) ?? now();
+
+        // Balasan milik pesan website terakhir yang dikirim ke nomor ini. Pesan dan
+        // pembayarannya diambil dari baris yang sama agar tidak tercampur antar donasi.
+        $outgoing = FonnteMessage::query()
+            ->where('direction', 'outbound')
+            ->whereNotNull('payment_id')
+            ->where('delivery_status', '!=', 'failed')
+            ->where(fn ($query) => $query->whereNull('message_id')->orWhere('message_id', 'not like', 'stateid:%'))
+            ->where('target', 'like', '%' . $phone)
+            ->where('requested_at', '<=', $repliedAt->copy()->addMinute())
+            ->orderByDesc('requested_at')
+            ->orderByDesc('id')
             ->first();
 
-        $repliedAt = $this->parseWebhookTimestamp($data['timestamp'] ?? null) ?? now();
+        // Data lama yang dikirim sebelum ada riwayat per pesan.
+        $payment = $outgoing
+            ? Pembayaran::query()->find($outgoing->payment_id)
+            : $this->findSentPaymentByPhone($phone);
+
         FonnteMessage::query()->create([
             'payment_id' => $payment?->id,
             'direction' => 'inbound',
@@ -112,15 +126,7 @@ class FonnteWebhookController extends Controller
             'source' => 'webhook',
         ]);
 
-        $outgoing = FonnteMessage::query()
-            ->where('direction', 'outbound')
-            ->where('target', 'like', '%' . $phone)
-            ->orderByDesc('requested_at')
-            ->orderByDesc('id')
-            ->first();
-        if ($outgoing) {
-            $outgoing->forceFill(['delivery_status' => 'replied', 'replied_at' => $outgoing->replied_at ?? $repliedAt])->save();
-        }
+        $outgoing?->forceFill(['delivery_status' => 'replied', 'replied_at' => $outgoing->replied_at ?? $repliedAt])->save();
 
         $payment?->forceFill([
             'whatsapp_delivery_status' => 'replied',
@@ -130,6 +136,21 @@ class FonnteWebhookController extends Controller
         return response()->json(['ok' => true, 'matched' => $payment !== null || $outgoing !== null]);
     }
 
+
+    private function findSentPaymentByPhone(string $phone): ?Pembayaran
+    {
+        $phoneSql = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(%s, '+', ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', '')";
+
+        return Pembayaran::query()
+            ->whereNotNull('whatsapp_message_ids')
+            ->whereNotNull('whatsapp_sent_at')
+            ->whereHas('donasi', function ($query) use ($phone, $phoneSql) {
+                $query->whereRaw(sprintf($phoneSql, 'no_hp') . ' LIKE ?', ['%' . $phone])
+                    ->orWhereHas('user', fn ($user) => $user->whereRaw(sprintf($phoneSql, 'nomor') . ' LIKE ?', ['%' . $phone]));
+            })
+            ->orderByDesc('whatsapp_sent_at')->orderByDesc('id')
+            ->first();
+    }
 
     private function preserveStatus(?string $existing, string $incoming): string
     {

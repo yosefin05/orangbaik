@@ -499,4 +499,51 @@ class AdminDonasiTest extends TestCase
             ->assertSee('fixture message');
     }
 
+    public function test_second_send_keeps_first_message_history(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'k']);
+        $this->createCampaignWithDonations();
+        $payment = Pembayaran::first();
+
+        $payment->recordWhatsappSend(['101'], '6281234567890', 'pertama');
+        $this->postJson('/fonnte/webhook/status?key=k', ['id' => '101', 'stateid' => 's1', 'status' => 'sent', 'state' => 'sent'])->assertOk();
+        $this->postJson('/fonnte/webhook/status?key=k', ['stateid' => 's1', 'state' => 'read'])->assertOk();
+        $firstSentAt = FonnteMessage::where('message_id', '101')->first()->requested_at;
+
+        $this->travel(1)->hours();
+        $payment->fresh()->recordWhatsappSend(['102'], '6281234567890', 'kedua');
+        // Webhook terlambat untuk pesan lama tidak boleh menaikkan status pesan baru.
+        $this->postJson('/fonnte/webhook/status?key=k', ['stateid' => 's1', 'state' => 'read'])->assertOk();
+
+        $first = FonnteMessage::where('message_id', '101')->first();
+        $this->assertSame('read', $first->delivery_status);
+        $this->assertTrue($first->requested_at->equalTo($firstSentAt));
+        $this->assertSame(['101', '102'], $payment->fresh()->whatsappOutboundHistory()->pluck('message_id')->all());
+        $this->assertSame('sent', $payment->fresh()->whatsapp_delivery_status);
+        $this->assertNull($payment->fresh()->whatsapp_read_at);
+
+        $this->actingAs($this->createAdminUser())
+            ->get(route('admin.donasi.show', $payment->donasi_id))
+            ->assertOk()->assertSee('Riwayat WhatsApp');
+    }
+
+    public function test_reply_only_marks_the_last_donation_message_sent_to_that_number(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'k']);
+        $this->createCampaignWithDonations();
+        [$older, $newer] = Pembayaran::orderBy('id')->take(2)->get()->all();
+
+        $newer->recordWhatsappSend(['201'], '6281234567890', 'donasi kedua');
+        $this->travel(1)->hours();
+        $older->recordWhatsappSend(['202'], '6281234567890', 'donasi pertama, dikirim belakangan');
+        $this->travel(5)->minutes();
+
+        $this->postJson('/fonnte/webhook/incoming?key=k', ['sender' => '6281234567890', 'message' => 'iya kak'])->assertOk();
+
+        $this->assertSame('replied', $older->fresh()->whatsapp_delivery_status);
+        $this->assertSame('sent', $newer->fresh()->whatsapp_delivery_status);
+        $this->assertSame('replied', FonnteMessage::where('message_id', '202')->value('delivery_status'));
+        $this->assertSame('sent', FonnteMessage::where('message_id', '201')->value('delivery_status'));
+        $this->assertSame($older->id, FonnteMessage::where('direction', 'inbound')->value('payment_id'));
+    }
 }

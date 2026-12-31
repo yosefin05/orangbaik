@@ -80,6 +80,60 @@ class Pembayaran extends Model
     }
 
     /**
+     * Pesan keluar milik pembayaran ini, urut dari yang paling lama.
+     * Baris "stateid:..." adalah kunci internal webhook, bukan pesan.
+     */
+    public function whatsappOutboundHistory(): \Illuminate\Support\Collection
+    {
+        return $this->fonnteMessages
+            ->where('direction', 'outbound')
+            ->reject(fn ($message) => str_starts_with((string) $message->message_id, 'stateid:'))
+            ->sortBy(fn ($message) => sprintf('%020d-%020d', $message->requested_at?->timestamp ?? 0, $message->id))
+            ->values();
+    }
+
+    /**
+     * Catat satu kali pengiriman tanpa mengubah riwayat pesan sebelumnya.
+     *
+     * @param array<int, string> $messageIds ID dari respons Fonnte untuk pengiriman ini saja.
+     */
+    public function recordWhatsappSend(array $messageIds, string $target, string $message): void
+    {
+        $sentAt = now();
+        $knownIds = array_map('strval', (array) $this->whatsapp_message_ids);
+
+        $this->forceFill([
+            'whatsapp_message_ids' => array_values(array_unique([...$knownIds, ...$messageIds])),
+            'whatsapp_delivery_status' => 'sent',
+            'whatsapp_delivery_state' => null,
+            'whatsapp_sent_at' => $sentAt,
+            'whatsapp_delivered_at' => null,
+            'whatsapp_read_at' => null,
+            'whatsapp_replied_at' => null,
+        ])->save();
+
+        foreach ($messageIds as $messageId) {
+            $row = FonnteMessage::query()->firstOrNew(['message_id' => $messageId]);
+            $row->fill([
+                'payment_id' => $this->id,
+                'direction' => 'outbound',
+                'target' => $target,
+                'message' => $message,
+                'message_type' => $this->isSettled() ? 'receipt' : 'follow_up',
+                'requested_at' => $sentAt,
+                'source' => 'send',
+            ]);
+            // Webhook bisa tiba lebih dulu; status yang sudah maju dipertahankan.
+            if (in_array($row->delivery_status, [null, 'unknown'], true)) {
+                $row->fill(['status' => 'sent', 'delivery_status' => 'sent']);
+            }
+            $row->save();
+        }
+
+        $this->unsetRelation('fonnteMessages');
+    }
+
+    /**
      * Payment channel yang digunakan donatur.
      */
     public function paymentChannel()

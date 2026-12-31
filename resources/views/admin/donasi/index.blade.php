@@ -281,14 +281,7 @@
                             <td>
                                 @php
                                     $waMessages = $pembayaran?->fonnteMessages ?? collect();
-                                    $latestOutbound = $waMessages
-                                        ->where('direction', 'outbound')
-                                        ->sortBy(fn ($message) => sprintf(
-                                            '%020d-%020d',
-                                            $message->requested_at?->timestamp ?? 0,
-                                            $message->id
-                                        ))
-                                        ->last();
+                                    $latestOutbound = $pembayaran?->whatsappOutboundHistory()->last();
                                     $latestInbound = $waMessages
                                         ->where('direction', 'inbound')
                                         ->sortBy(fn ($message) => sprintf(
