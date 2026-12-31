@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Services\\FonnteHistoryImportService;
-use Illuminate\\Console\\Command;
+use App\Services\FonnteHistoryImportService;
+use Illuminate\Console\Command;
 use Throwable;
 
 class ImportFonnteHistory extends Command
