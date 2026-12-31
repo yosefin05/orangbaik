@@ -75,12 +75,13 @@ class FonnteHistoryImportService
 
             $normalized = $this->normalizeStatus($statusRaw, $stateRaw);
             $existing = FonnteMessage::query()->where('message_id', $messageId)->first();
+            $normalized = $this->preserveAdvancedStatus($existing?->delivery_status, $normalized);
             $attributes = [
                 'direction' => 'outbound',
                 'target' => $this->cell($row, $headers, 'target', 40),
                 'message' => $this->cell($row, $headers, 'message'),
-                'status' => $statusRaw !== '' ? mb_substr($statusRaw, 0, 40) : null,
-                'state' => $stateRaw !== '' ? mb_substr($stateRaw, 0, 120) : null,
+                'status' => $existing?->status ?? ($statusRaw !== '' ? mb_substr($statusRaw, 0, 40) : null),
+                'state' => $existing?->state ?? ($stateRaw !== '' ? mb_substr($stateRaw, 0, 120) : null),
                 'delivery_status' => $normalized,
                 'requested_at' => $sentAt,
                 'message_type' => $this->cell($row, $headers, 'type', 40),
@@ -88,7 +89,7 @@ class FonnteHistoryImportService
                 'url' => $this->cell($row, $headers, 'url'),
                 'recurring' => $this->cell($row, $headers, 'recurring', 40),
                 'payment_id' => $payment?->id ?? $existing?->payment_id,
-                'source' => 'import',
+                'source' => $existing?->source ?? 'import',
             ];
 
             $ledgerChanged = !$existing;
@@ -149,6 +150,15 @@ class FonnteHistoryImportService
         }
 
         return $updates;
+    }
+
+
+    private function preserveAdvancedStatus(?string $existing, string $incoming): string
+    {
+        if ($existing === null || $existing === '' || $existing === 'unknown') return $incoming;
+        if ($existing === 'failed' && $incoming !== 'read' && $incoming !== 'replied') return $existing;
+        $rank = ['unknown' => 0, 'sent' => 1, 'delivered' => 2, 'read' => 3, 'replied' => 4];
+        return ($rank[$existing] ?? 0) > ($rank[$incoming] ?? 0) ? $existing : $incoming;
     }
 
     private function normalizeStatus(string $status, string $state): string
