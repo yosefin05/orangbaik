@@ -184,7 +184,7 @@ class DonasiController extends Controller
             $response = $fonnte->send($target, $message);
             if ($donasi->pembayaran) {
                 $donasi->pembayaran->forceFill([
-                    'whatsapp_message_ids' => array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')),
+                    'whatsapp_message_ids' => array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar'))),
                     'whatsapp_delivery_status' => 'sent',
                     'whatsapp_sent_at' => now(),
                 ])->save();
@@ -548,6 +548,15 @@ class DonasiController extends Controller
                 $gateway?->name ?? '-',
                 $d->created_at ? $d->created_at->format('Y-m-d H:i:s') : '-',
                 $pembayaran?->paid_at ? \Carbon\Carbon::parse($pembayaran->paid_at)->format('Y-m-d H:i:s') : '-',
+                match ($pembayaran?->whatsapp_delivery_status) {
+                    'sent' => 'Terkirim', 'delivered' => 'Diterima', 'read' => 'Dibaca',
+                    'replied' => 'Dibalas', 'failed' => 'Gagal', default => 'Belum dikirim',
+                },
+                $pembayaran?->whatsapp_sent_at?->format('Y-m-d H:i:s') ?? '-',
+                $pembayaran?->whatsapp_read_at?->format('Y-m-d H:i:s') ?? '-',
+                $pembayaran?->whatsapp_replied_at?->format('Y-m-d H:i:s') ?? '-',
+                $pembayaran?->whatsapp_followed_up_at ? 'Selesai' : 'Belum',
+                $pembayaran?->whatsapp_followed_up_at?->format('Y-m-d H:i:s') ?? '-',
                 $isFlip ? ($pembayaran?->flip_settlement_status ?: 'Belum tersinkronisasi') : 'Tidak berlaku',
                 $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('Y-m-d') : '-',
                 $isFlip && $pembayaran?->flip_settlement_at ? $pembayaran->flip_settlement_at->format('H:i:s') : '-',
