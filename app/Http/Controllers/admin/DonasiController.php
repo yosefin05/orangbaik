@@ -184,7 +184,9 @@ class DonasiController extends Controller
         try {
             $response = $fonnte->send($target, $message);
             if ($donasi->pembayaran) {
-                $messageIds = array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')));
+                $newMessageIds = array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')));
+                $existingMessageIds = array_map('strval', (array) $donasi->pembayaran->whatsapp_message_ids);
+                $messageIds = array_values(array_unique([...$existingMessageIds, ...$newMessageIds]));
                 $sentAt = now();
                 $donasi->pembayaran->forceFill([
                     'whatsapp_message_ids' => $messageIds,

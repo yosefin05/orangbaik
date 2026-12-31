@@ -280,22 +280,52 @@
 
                             <td>
                                 @php
-                                    $waStatus = $pembayaran?->whatsapp_delivery_status ?? 'not_sent';
-                                    $waRank = ['unknown' => 0, 'not_sent' => 0, 'failed' => 0, 'sent' => 1, 'delivered' => 2, 'read' => 3, 'replied' => 4];
-                                    $ledgerStatus = $pembayaran?->fonnteMessages
-                                        ?->pluck('delivery_status')
-                                        ->sortBy(fn ($value) => $waRank[$value] ?? 0)
+                                    $waMessages = $pembayaran?->fonnteMessages ?? collect();
+                                    $latestOutbound = $waMessages
+                                        ->where('direction', 'outbound')
+                                        ->sortBy(fn ($message) => sprintf(
+                                            '%020d-%020d',
+                                            $message->requested_at?->timestamp ?? 0,
+                                            $message->id
+                                        ))
                                         ->last();
-                                    if (($waRank[$ledgerStatus] ?? 0) > ($waRank[$waStatus] ?? 0)) {
-                                        $waStatus = $ledgerStatus;
+                                    $latestInbound = $waMessages
+                                        ->where('direction', 'inbound')
+                                        ->sortBy(fn ($message) => sprintf(
+                                            '%020d-%020d',
+                                            $message->requested_at?->timestamp ?? 0,
+                                            $message->id
+                                        ))
+                                        ->last();
+
+                                    // Status pada baris donasi mengikuti pesan outbound terbaru,
+                                    // bukan status tertinggi dari seluruh pesan lama milik pembayaran.
+                                    $waStatus = $latestOutbound?->delivery_status
+                                        ?? $pembayaran?->whatsapp_delivery_status
+                                        ?? 'not_sent';
+
+                                    // Balasan hanya berlaku jika masuk setelah pesan outbound terbaru.
+                                    $inboundTimestamp = $latestInbound?->requested_at?->timestamp;
+                                    $outboundTimestamp = $latestOutbound?->requested_at?->timestamp;
+                                    if (
+                                        $latestInbound
+                                        && $latestOutbound
+                                        && $inboundTimestamp !== null
+                                        && $outboundTimestamp !== null
+                                        && (
+                                            $inboundTimestamp > $outboundTimestamp
+                                            || ($inboundTimestamp === $outboundTimestamp && $latestInbound->id > $latestOutbound->id)
+                                        )
+                                    ) {
+                                        $waStatus = 'replied';
                                     }
+
                                     $waLabel = match ($waStatus) {
-                                        'sent' => 'Terkirim',
-                                        'delivered' => 'Diterima',
+                                        'sent', 'delivered' => 'Terkirim',
                                         'read' => 'Dibaca',
                                         'replied' => 'Dibalas',
                                         'failed' => 'Gagal',
-                                        default => 'Belum dikirim',
+                                        default => 'Belum Terkirim',
                                     };
                                     $waBadge = match ($waStatus) {
                                         'read', 'replied' => 'badge-green',
