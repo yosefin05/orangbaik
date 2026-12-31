@@ -126,31 +126,6 @@ class AdminDonasiTest extends TestCase
         $response->assertSee('Budi Santoso');
     }
 
-    public function test_admin_can_filter_donations_by_whatsapp_delivery_status_and_view_counts(): void
-    {
-        $admin = $this->createAdminUser();
-        $campaign = $this->createCampaignWithDonations();
-
-        $donation = Donasi::where('campaign_id', $campaign->id)
-            ->where('nama_donatur', 'Budi Santoso')
-            ->firstOrFail();
-        $donation->pembayaran->forceFill([
-            'whatsapp_delivery_status' => 'read',
-            'whatsapp_sent_at' => now(),
-            'whatsapp_read_at' => now(),
-            'whatsapp_message_ids' => ['wa-test-read'],
-        ])->save();
-
-        $response = $this->actingAs($admin)->get(route('admin.donasi.index', [
-            'whatsapp_status' => 'read',
-        ]));
-
-        $response->assertOk();
-        $response->assertSee('Budi Santoso');
-        $response->assertDontSee('Ahmad Donatur');
-        $response->assertViewHas('whatsappCounts', fn ($counts) => $counts['read'] === 1);
-    }
-
     public function test_admin_can_export_donasi_to_xlsx(): void
     {
         $admin = $this->createAdminUser();

@@ -4,35 +4,6 @@
 
 @section('content')
 
-@push('styles')
-<style>
-.wa-overview{margin-top:1.25rem;padding:1.15rem 1.25rem;background:#fff;border:1px solid #e5eaf2;border-radius:16px;box-shadow:0 4px 18px rgba(18,38,63,.04)}
-.wa-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-.wa-overview-heading h2{margin:0;color:#172b4d;font-size:1rem;font-weight:750}
-.wa-overview-heading p{margin:.2rem 0 0;color:#748198;font-size:.82rem}
-.wa-overview-note{color:#748198;font-size:.74rem;white-space:nowrap}
-.wa-summary-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.65rem}
-.wa-summary-card{display:flex;align-items:center;gap:.7rem;min-width:0;padding:.8rem;border:1px solid #edf0f5;border-radius:12px;background:#fbfcfe}
-.wa-summary-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;font-size:1rem}
-.wa-summary-copy{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.wa-summary-copy small{color:#748198;font-size:.72rem;white-space:nowrap}
-.wa-summary-copy strong{margin-top:.18rem;color:#172b4d;font-size:1.12rem;font-variant-numeric:tabular-nums}
-.wa-tone-blue{background:#eaf2ff;color:#2863b4}.wa-tone-cyan{background:#e6f8fb;color:#0e8497}.wa-tone-green{background:#e9f8ef;color:#16834b}.wa-tone-purple{background:#f2edff;color:#7650bb}.wa-tone-red{background:#fff0ef;color:#c43d35}.wa-tone-muted{background:#eef1f5;color:#697586}
-.donasi-table{width:100%;min-width:0;table-layout:fixed}
-.donasi-table th,.donasi-table td{padding:.72rem .62rem;vertical-align:top;overflow-wrap:anywhere}
-.donasi-table th:nth-child(1){width:3.5%}.donasi-table th:nth-child(2){width:17%}.donasi-table th:nth-child(3){width:16%}.donasi-table th:nth-child(4){width:12%}.donasi-table th:nth-child(5){width:14%}.donasi-table th:nth-child(6){width:14%}.donasi-table th:nth-child(7){width:10%}.donasi-table th:nth-child(8){width:13.5%}
-.donasi-table .donasi-primary-cell a{display:inline-block;line-height:1.4}
-.donasi-table .donasi-payment-cell strong{white-space:nowrap}
-.donasi-table .action-group{display:flex;flex-wrap:wrap;gap:.35rem .55rem;justify-content:center}
-.donasi-table .action-link{font-size:.78rem;white-space:nowrap}
-.donasi-table .settlement-cell{font-size:.8rem}
-@media(max-width:1200px){.wa-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.donasi-table th,.donasi-table td{padding:.6rem .45rem;font-size:.78rem}.donasi-table .badge{white-space:normal}}
-@media(max-width:760px){.wa-overview{padding:.9rem}.wa-overview-heading{align-items:flex-start;flex-direction:column}.wa-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.donasi-table{table-layout:auto;min-width:920px}.table-wrapper{overflow-x:auto}.donasi-table th,.donasi-table td{font-size:.8rem}}
-</style>
-@endpush
-
-
-
     {{-- ========================================================== --}}
     {{-- STATISTIK --}}
     {{-- ========================================================== --}}
@@ -102,31 +73,6 @@
 
 </section>
 
-    <section class="wa-overview" aria-label="Ringkasan status WhatsApp">
-        <div class="wa-overview-heading">
-            <div>
-                <h2>Monitoring WhatsApp</h2>
-                <p>Ringkasan status pesan pada transaksi yang sesuai filter.</p>
-            </div>
-            <span class="wa-overview-note"><i class="bi bi-arrow-repeat"></i> Diperbarui saat halaman dimuat</span>
-        </div>
-        <div class="wa-summary-grid">
-            @foreach ([
-                'sent' => ['Terkirim', 'bi-send', 'wa-tone-blue'],
-                'delivered' => ['Diterima', 'bi-check2-circle', 'wa-tone-cyan'],
-                'read' => ['Dibaca', 'bi-eye', 'wa-tone-green'],
-                'replied' => ['Dibalas', 'bi-chat-dots', 'wa-tone-purple'],
-                'failed' => ['Gagal', 'bi-exclamation-circle', 'wa-tone-red'],
-                'not_sent' => ['Belum dikirim', 'bi-clock', 'wa-tone-muted'],
-            ] as $key => [$label, $icon, $tone])
-                <div class="wa-summary-card">
-                    <span class="wa-summary-icon {{ $tone }}"><i class="bi {{ $icon }}"></i></span>
-                    <span class="wa-summary-copy"><small>{{ $label }}</small><strong>{{ number_format($whatsappCounts[$key] ?? 0, 0, ',', '.') }}</strong></span>
-                </div>
-            @endforeach
-        </div>
-    </section>
-
     {{-- ========================================================== --}}
     {{-- DATA DONASI --}}
     {{-- ========================================================== --}}
@@ -158,10 +104,8 @@
         <x-admin.filter :action="route('admin.donasi.index')" search-label="Cari Donatur / Fundraiser" search-placeholder="Nama, email, HP, nama / alias fundraiser">
             <x-admin.filter-check name="campaign_id" label="Campaign" all="Semua campaign" searchable
                 :options="$campaigns->mapWithKeys(fn ($c) => [$c->id => Str::limit($c->judul, 60)])->all()" />
-            <x-admin.filter-check name="status" label="Status Pembayaran" all="Semua status"
+            <x-admin.filter-check name="status" label="Status" all="Semua status"
                 :options="['pending' => 'Menunggu Pembayaran', 'settlement' => 'Berhasil', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa']" />
-            <x-admin.filter-check name="whatsapp_status" label="Status WhatsApp" all="Semua status WhatsApp"
-                :options="['not_sent' => 'Belum dikirim', 'sent' => 'Terkirim', 'delivered' => 'Diterima', 'read' => 'Dibaca', 'replied' => 'Dibalas', 'failed' => 'Gagal']" />
             <x-admin.filter-check name="payment_channel_id" label="Payment Channel" all="Semua channel" searchable
                 :options="$paymentChannels->mapWithKeys(fn ($p) => [$p->id => $p->name . ($p->gateway ? ' · ' . $p->gateway->name : '')])->all()" />
             <label class="ob-filter-field">
@@ -181,11 +125,15 @@
                 <thead>
                     <tr>
                         <th>No.</th>
-                        <th>Campaign & Fundraiser</th>
+                        <th>Campaign</th>
+                        <th>Fundraiser</th>
                         <th>Donatur</th>
-                        <th>Nominal & Pembayaran</th>
-                        <th>Settlement / Dana</th>
-                        <th>WhatsApp</th>
+                        <th>Nomor HP</th>
+                        <th>Nominal</th>
+                        <th>Status</th>
+                        <th>Metode / Channel</th>
+                        <th>Settlement / Dana Diterima</th>
+                        <th>Monitoring WhatsApp</th>
                         <th>Tanggal</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -222,37 +170,54 @@
                         <tr>
                             <td>{{ $loop->iteration + ($donasi->currentPage() - 1) * $donasi->perPage() }}</td>
 
-                            <td class="donasi-primary-cell">
+                            <td>
                                 @if($item->campaign)
                                     <a href="{{ route('admin.campaign.show', $item->campaign_id) }}" class="fw-semibold">
-                                        {{ Str::limit($item->campaign->judul, 42) }}
+                                        {{ Str::limit($item->campaign->judul, 35) }}
                                     </a>
                                 @else
-                                    <span class="text-muted">Tanpa campaign</span>
+                                    <span class="text-muted">-</span>
                                 @endif
-                                <small class="d-block text-muted mt-1">
-                                    <i class="bi bi-person-heart"></i>
-                                    @if ($item->fundraiser_id && $item->fundraiser)
-                                        {{ $item->fundraiser->user?->name ?? 'Fundraiser' }}{{ $item->fundraiser->alias ? ' · @' . $item->fundraiser->alias : '' }}
-                                    @else
-                                        Orangbaik
+                            </td>
+
+                            <td>
+                                @if ($item->fundraiser_id && $item->fundraiser)
+                                    <p class="cell-title mb-0">{{ $item->fundraiser->user?->name ?? 'Fundraiser' }}</p>
+                                    @if ($item->fundraiser->alias)
+                                        <span class="text-muted">{{ '@' . $item->fundraiser->alias }}</span>
                                     @endif
-                                </small>
+                                @else
+                                    <span class="text-muted">Orangbaik</span>
+                                @endif
                             </td>
 
-                            <td class="donasi-primary-cell">
-                                <p class="cell-title mb-0">{{ $item->is_anonim ? 'Hamba Allah (Anonim)' : ($item->nama_donatur ?: '-') }}</p>
-                                <small class="d-block text-muted">{{ $item->email ?? '-' }}</small>
-                                <small class="d-block text-muted mt-1"><i class="bi bi-whatsapp"></i> {{ $item->donor_phone ?? '-' }}</small>
+                            <td>
+                                <p class="cell-title mb-0">
+                                    {{ $item->is_anonim ? 'Hamba Allah (Anonim)' : ($item->nama_donatur ?: '-') }}</p>
+                                <span class="text-muted">{{ $item->email ?? '-' }}</span>
                             </td>
 
-                            <td class="donasi-payment-cell">
-                                <strong class="d-block text-dark">Rp {{ number_format($item->nominal, 0, ',', '.') }}</strong>
-                                <span class="badge {{ $badgeClass }} mt-1">
+                            <td>
+                                <span class="text-muted-strong">{{ $item->donor_phone ?? '-' }}</span>
+                            </td>
+
+                            <td>
+                                <span class="fw-bold text-dark">
+                                    Rp {{ number_format($item->nominal, 0, ',', '.') }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge {{ $badgeClass }}">
                                     <i class="bi {{ $icon }}"></i>
                                     {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired', 'expire' => 'Kedaluwarsa', default => ucfirst($status) } }}
                                 </span>
-                                <small class="d-block text-muted mt-1">{{ $channelName }}</small>
+                            </td>
+
+                            <td>
+                                <span class="badge badge-blue">
+                                    {{ $channelName }}
+                                </span>
                             </td>
 
                             <td class="settlement-cell">
@@ -383,10 +348,10 @@
                     @empty
 
                         <tr>
-                            <td colspan="8" class="empty-state text-center py-5">
+                            <td colspan="12" class="empty-state text-center py-5">
                                 <div class="empty-state-content">
                                     <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
-                                    <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'whatsapp_status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'whatsapp_status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>
+                                    <p class="mt-2 text-muted fw-semibold">{{ request()->hasAny(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']) && collect(request()->only(['search', 'campaign_id', 'status', 'payment_channel_id', 'date_from', 'date_to']))->filter()->isNotEmpty() ? 'Tidak ada donasi yang cocok dengan filter. Ubah atau reset filter.' : 'Belum ada data donasi.' }}</p>
                                 </div>
                             </td>
                         </tr>
