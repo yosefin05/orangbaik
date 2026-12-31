@@ -113,7 +113,7 @@ class FonnteHistoryImportService
             if ($paymentUpdates !== []) {
                 $result['updated']++;
             }
-            if (!$ledgerChanged && $paymentUpdates === []) {
+            if (!$ledgerChanged && $paymentUpdates === [] && $payment !== null) {
                 $result['unchanged']++;
             }
 
