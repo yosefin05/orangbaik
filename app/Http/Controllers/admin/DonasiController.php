@@ -50,11 +50,6 @@ class DonasiController extends Controller
             $q->whereIn('transaction_status', ['expired', 'expire']);
         })->count();
 
-        $whatsappStatuses = ['not_sent', 'sent', 'delivered', 'read', 'replied', 'failed'];
-        $whatsappCounts = collect($whatsappStatuses)->mapWithKeys(fn ($status) => [
-            $status => (clone $query)->whereHas('pembayaran', fn ($q) => $q->where('whatsapp_delivery_status', $status))->count(),
-        ]);
-
         $donasi    = $query->latest()->paginate(20)->withQueryString();
         $campaigns = Campaign::orderBy('judul')->get();
         $paymentChannels = PaymentChannel::with('gateway')->orderBy('name')->get();
@@ -70,8 +65,7 @@ class DonasiController extends Controller
             'settlementCount',
             'paymentSuccessRate',
             'pendingCount',
-            'expireCount',
-            'whatsappCounts'
+            'expireCount'
         ));
     }
 
@@ -460,11 +454,6 @@ class DonasiController extends Controller
                 array_push($statuses, 'expired', 'expire');
             }
             $query->whereHas('pembayaran', fn ($q) => $q->whereIn('transaction_status', array_unique($statuses)));
-        }
-
-        $whatsappStatuses = array_intersect(FilterInput::values($request, 'whatsapp_status'), ['not_sent', 'sent', 'delivered', 'read', 'replied', 'failed']);
-        if ($whatsappStatuses) {
-            $query->whereHas('pembayaran', fn ($q) => $q->whereIn('whatsapp_delivery_status', $whatsappStatuses));
         }
 
         if ($channelIds = FilterInput::values($request, 'payment_channel_id')) {
