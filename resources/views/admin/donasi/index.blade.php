@@ -147,20 +147,39 @@
                             $pembayaran = $item->pembayaran;
                             $status = $pembayaran->transaction_status ?? 'pending';
 
-                            $badgeClass = match ($status) {
-                                'settlement' => 'badge-green',
-                                'pending' => 'badge-yellow',
-                                'failed' => 'badge-red',
-                                'expired', 'expire' => 'badge-gray',
+                            $statusLabel = match (strtolower((string) $status)) {
+                                'settlement', 'success', 'completed' => 'Berhasil',
+                                'pending' => 'Menunggu Pembayaran',
+                                'capture' => 'Pembayaran Diproses',
+                                'authorize' => 'Menunggu Otorisasi',
+                                'deny', 'failed', 'failure' => 'Gagal',
+                                'expired', 'expire' => 'Kedaluwarsa',
+                                'cancel', 'cancelled', 'canceled' => 'Dibatalkan',
+                                'refund' => 'Dana Dikembalikan',
+                                'partial_refund' => 'Pengembalian Sebagian',
+                                'chargeback' => 'Sengketa Pembayaran',
+                                'partial_chargeback' => 'Sengketa Sebagian',
+                                default => 'Status Tidak Dikenal',
+                            };
+
+                            $badgeClass = match (strtolower((string) $status)) {
+                                'settlement', 'success', 'completed' => 'badge-green',
+                                'pending', 'capture', 'authorize' => 'badge-yellow',
+                                'deny', 'failed', 'failure' => 'badge-red',
+                                'expired', 'expire', 'cancel', 'cancelled', 'canceled' => 'badge-gray',
+                                'refund', 'partial_refund', 'chargeback', 'partial_chargeback' => 'badge-blue',
                                 default => 'badge-gray',
                             };
 
-                            $icon = match ($status) {
-                                'settlement' => 'bi-check-circle-fill',
-                                'pending' => 'bi-hourglass-split',
-                                'failed' => 'bi-x-circle-fill',
+                            $icon = match (strtolower((string) $status)) {
+                                'settlement', 'success', 'completed' => 'bi-check-circle-fill',
+                                'pending', 'capture', 'authorize' => 'bi-hourglass-split',
+                                'deny', 'failed', 'failure' => 'bi-x-circle-fill',
                                 'expired', 'expire' => 'bi-clock-history',
-                                default => 'bi-clock-history',
+                                'cancel', 'cancelled', 'canceled' => 'bi-slash-circle',
+                                'refund', 'partial_refund' => 'bi-arrow-counterclockwise',
+                                'chargeback', 'partial_chargeback' => 'bi-exclamation-triangle',
+                                default => 'bi-info-circle',
                             };
 
                             $channelName = $pembayaran?->paymentChannel?->name
@@ -210,7 +229,7 @@
                             <td>
                                 <span class="badge {{ $badgeClass }}">
                                     <i class="bi {{ $icon }}"></i>
-                                    {{ match ($status) { 'settlement' => 'Berhasil', 'pending' => 'Menunggu Pembayaran', 'failed' => 'Gagal', 'expired', 'expire' => 'Kedaluwarsa', default => ucfirst($status) } }}
+                                    {{ $statusLabel }}
                                 </span>
                             </td>
 
