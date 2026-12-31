@@ -8,9 +8,9 @@ use Throwable;
 
 class ImportFonnteHistory extends Command
 {
-    protected $signature = 'fonnte:import-history {file : Path to the Fonnte XLSX export} {--apply : Persist the matched history (default is dry-run)}';
+    protected $signature = 'fonnte:import-history {file : Path to the Fonnte XLSX export} {--apply : Persist the history (default is dry-run)}';
 
-    protected $description = 'Import historical Fonnte message statuses by exact message ID without sending WhatsApp messages.';
+    protected $description = 'Import historical Fonnte messages by exact message ID without sending WhatsApp messages.';
 
     public function handle(FonnteHistoryImportService $importer): int
     {
@@ -23,7 +23,7 @@ class ImportFonnteHistory extends Command
         }
 
         $this->info(sprintf(
-            'Impor Fonnte %s. Baris: %d, cocok: %d, perubahan: %d, sudah sesuai: %d, tidak cocok: %d, ambigu: %d, tidak valid: %d.',
+            'Impor Fonnte %s. Baris: %d, cocok: %d, tersimpan: %d, perubahan pembayaran: %d, sudah sesuai: %d, tidak cocok: %d, ambigu: %d, tidak valid: %d.',
             $this->option('apply') ? 'DITERAPKAN' : 'DRY-RUN (database tidak diubah)',
             $result['rows'],
             $result['matched'],
