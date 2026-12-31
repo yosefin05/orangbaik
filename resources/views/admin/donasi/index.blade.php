@@ -285,17 +285,6 @@
                                             <span class="d-block"><i class="bi bi-reply"></i> Dibalas: {{ $pembayaran->whatsapp_replied_at->format('d/m/Y H:i') }}</span>
                                         @endif
                                     </div>
-                                    <form action="{{ route('admin.donasi.whatsapp.follow-up', $item->id) }}" method="POST" class="mt-1">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="followed_up" value="{{ $pembayaran->whatsapp_followed_up_at ? '0' : '1' }}">
-                                        <button type="submit" class="action-link" style="border:0;background:transparent;color:#15803d;cursor:pointer;padding:0;">
-                                            {{ $pembayaran->whatsapp_followed_up_at ? 'Batalkan follow-up' : 'Tandai follow-up' }}
-                                        </button>
-                                    </form>
-                                    @if($pembayaran->whatsapp_followed_up_at)
-                                        <small class="d-block text-muted">{{ $pembayaran->whatsapp_followed_up_at->format('d/m/Y H:i') }}</small>
-                                    @endif
                                 @else
                                     <span class="text-muted">-</span>
                                 @endif
