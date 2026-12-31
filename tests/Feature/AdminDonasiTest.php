@@ -268,6 +268,20 @@ class AdminDonasiTest extends TestCase
         $this->assertNotNull($payment->fresh()->whatsapp_read_at);
     }
 
+    public function test_fonnte_state_zero_is_not_marked_as_delivered(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
+        $payment = $this->sentPayment('6281234567890', ['80367171']);
+
+        $this->postJson('/fonnte/webhook/status?key=rahasia-uji', [
+            'id' => 80367171,
+            'status' => 'sent',
+            'state' => '0',
+        ])->assertOk();
+
+        $this->assertSame('failed', $payment->fresh()->whatsapp_delivery_status);
+    }
+
     public function test_reply_from_repeat_donor_marks_latest_message(): void
     {
         config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
