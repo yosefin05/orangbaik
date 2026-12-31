@@ -271,6 +271,20 @@
                                         $waBadge = in_array($waStatus, ['read', 'replied'], true) ? 'badge-green' : ($waStatus === 'failed' ? 'badge-red' : 'badge-gray');
                                     @endphp
                                     <span class="badge {{ $waBadge }}">{{ $waLabel }}</span>
+                                    <div class="mt-1 small text-muted" aria-label="Riwayat status WhatsApp dari webhook Fonnte">
+                                        @if($pembayaran->whatsapp_sent_at)
+                                            <span class="d-block"><i class="bi bi-send"></i> Terkirim: {{ $pembayaran->whatsapp_sent_at->format('d/m/Y H:i') }}</span>
+                                        @endif
+                                        @if($pembayaran->whatsapp_delivered_at)
+                                            <span class="d-block"><i class="bi bi-check2-all"></i> Diterima: {{ $pembayaran->whatsapp_delivered_at->format('d/m/Y H:i') }}</span>
+                                        @endif
+                                        @if($pembayaran->whatsapp_read_at)
+                                            <span class="d-block"><i class="bi bi-eye"></i> Dibaca: {{ $pembayaran->whatsapp_read_at->format('d/m/Y H:i') }}</span>
+                                        @endif
+                                        @if($pembayaran->whatsapp_replied_at)
+                                            <span class="d-block"><i class="bi bi-reply"></i> Dibalas: {{ $pembayaran->whatsapp_replied_at->format('d/m/Y H:i') }}</span>
+                                        @endif
+                                    </div>
                                     <form action="{{ route('admin.donasi.whatsapp.follow-up', $item->id) }}" method="POST" class="mt-1">
                                         @csrf
                                         @method('PATCH')
