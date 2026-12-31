@@ -437,4 +437,39 @@ class AdminDonasiTest extends TestCase
             @unlink($path);
         }
     }
+
+    public function test_fonnte_history_import_handles_failed_replied_and_ambiguous_ids(): void
+    {
+        $campaign = $this->createCampaignWithDonations();
+        $payments = Pembayaran::whereHas('donasi', fn ($query) => $query->where('campaign_id', $campaign->id))->orderBy('id')->get();
+        $payments[0]->forceFill([
+            'whatsapp_message_ids' => ['203545876'],
+            'whatsapp_delivery_status' => 'sent',
+        ])->save();
+        $payments[1]->forceFill([
+            'whatsapp_message_ids' => ['203944129', '203545876'],
+            'whatsapp_delivery_status' => 'replied',
+        ])->save();
+
+        $spreadsheet = new Spreadsheet();
+        $spreadsheet->getActiveSheet()->fromArray([
+            ['ID', 'Status', 'State', 'Requested'],
+            [203545876, 'failed', 'failed', '2026-12-29 21:41:40'],
+            [203944129, 'sent', 'sent', '2026-12-31 15:25:04'],
+        ], null, 'A1');
+        $path = tempnam(sys_get_temp_dir(), 'fonnte-history-edge-') . '.xlsx';
+        (new Xlsx($spreadsheet))->save($path);
+
+        try {
+            $result = app(FonnteHistoryImportService::class)->import($path, true);
+            $this->assertSame(2, $result['rows']);
+            $this->assertSame(1, $result['ambiguous']);
+            $this->assertSame(1, $result['updated']);
+            $this->assertSame('sent', $payments[0]->fresh()->whatsapp_delivery_status);
+            $this->assertSame('replied', $payments[1]->fresh()->whatsapp_delivery_status);
+        } finally {
+            @unlink($path);
+        }
+    }
+
 }
