@@ -11,6 +11,7 @@ use App\Http\Controllers\admin\CampaignController;
 use App\Http\Controllers\admin\TestimoniController;
 use App\Http\Controllers\admin\KomentarController;
 use App\Http\Controllers\admin\DonasiController;
+use App\Http\Controllers\admin\FonnteMessageController;
 use App\Http\Controllers\admin\PaymentGatewayController;
 use App\Http\Controllers\admin\PaymentChannelController;
 use App\Http\Controllers\admin\SyaratKetentuanController;
@@ -119,6 +120,7 @@ Route::middleware(['auth', 'admin'])
         Route::patch('donasi/{donasi}/confirm-funds-received', [DonasiController::class, 'confirmFundsReceived'])
             ->name('donasi.confirm-funds-received');
         Route::resource('donasi', DonasiController::class)->only(['index', 'show', 'destroy']);
+        Route::get('donasi/whatsapp-history', [FonnteMessageController::class, 'index'])->name('donasi.whatsapp-history');
 
         // ==================== PAYMENT MANAGEMENT ====================
         Route::prefix('payment')->name('payment.')->group(function () {
