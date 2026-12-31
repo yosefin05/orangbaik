@@ -75,7 +75,7 @@ class FonnteDonorAutomation
         try {
             $response = $sender->send($donasi->normalized_whatsapp_number, $message);
             $payment->forceFill([
-                'whatsapp_message_ids' => array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')),
+                'whatsapp_message_ids' => array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar'))),
                 'whatsapp_delivery_status' => 'sent',
                 'whatsapp_sent_at' => now(),
             ])->save();

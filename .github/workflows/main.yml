@@ -114,7 +114,10 @@ jobs:
                     '2026_12_14_000001_add_package_beneficiary_names.php',
                     '2026_12_16_000001_add_draft_status_to_content.php',
                     '2026_12_21_000001_create_analytics_events_table.php',
+                    '2026_12_29_000001_add_prayer_privacy_and_likes_to_donasi.php',
                     '2026_12_29_140000_add_fonnte_automation_tracking_to_pembayaran_table.php',
+                    '2026_12_30_180000_add_flip_settlement_tracking_to_pembayaran.php',
+                    '2026_12_30_191500_add_flip_settlement_report_amounts_to_pembayaran.php',
                     '2026_12_31_000001_add_whatsapp_monitoring_to_pembayaran_table.php',
                 ];
                 if (!in_array($migration, $allowedMigrations, true)) {
@@ -369,7 +372,10 @@ jobs:
             run_staging_migration "2026_12_14_000001_add_package_beneficiary_names.php"
             run_staging_migration "2026_12_16_000001_add_draft_status_to_content.php"
             run_staging_migration "2026_12_21_000001_create_analytics_events_table.php"
+            run_staging_migration "2026_12_29_000001_add_prayer_privacy_and_likes_to_donasi.php"
             run_staging_migration "2026_12_29_140000_add_fonnte_automation_tracking_to_pembayaran_table.php"
+            run_staging_migration "2026_12_30_180000_add_flip_settlement_tracking_to_pembayaran.php"
+            run_staging_migration "2026_12_30_191500_add_flip_settlement_report_amounts_to_pembayaran.php"
             run_staging_migration "2026_12_31_000001_add_whatsapp_monitoring_to_pembayaran_table.php"
 
             print_laravel_diagnosis() {

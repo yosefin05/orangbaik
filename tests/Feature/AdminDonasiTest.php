@@ -237,4 +237,101 @@ class AdminDonasiTest extends TestCase
         $this->assertStringContainsString('Budi Santoso', $content);
         $this->assertStringNotContainsString('Ahmad Donatur', $content);
     }
+
+    public function test_webhooks_reject_missing_or_wrong_secret(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
+        foreach (['status', 'incoming'] as $hook) {
+            $this->postJson("/fonnte/webhook/$hook", ['id' => 1, 'sender' => '6281234567890'])->assertUnauthorized();
+            $this->postJson("/fonnte/webhook/$hook?key=salah", ['id' => 1, 'sender' => '6281234567890'])->assertUnauthorized();
+        }
+    }
+
+    public function test_webhook_routes_skip_csrf_verification(): void
+    {
+        foreach (['status', 'incoming'] as $hook) {
+            $route = app('router')->getRoutes()->getByName("fonnte.webhook.$hook");
+            $middleware = app('router')->gatherRouteMiddleware($route);
+            $this->assertEmpty(array_filter($middleware, fn ($m) => is_string($m) && (str_contains($m, 'Csrf') || str_contains($m, 'Forgery'))));
+        }
+    }
+
+    public function test_numeric_id_then_stateid_only_update_is_recorded(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
+        $payment = $this->sentPayment('6281234567890', ['80367170']);
+
+        $this->postJson('/fonnte/webhook/status?key=rahasia-uji', ['id' => 80367170, 'stateid' => 'abc', 'status' => 'sent', 'state' => 'delivered'])->assertOk();
+        $this->postJson('/fonnte/webhook/status?key=rahasia-uji', ['stateid' => 'abc', 'state' => 'read'])->assertOk();
+
+        $this->assertSame('read', $payment->fresh()->whatsapp_delivery_status);
+        $this->assertNotNull($payment->fresh()->whatsapp_read_at);
+    }
+
+    public function test_reply_from_repeat_donor_marks_latest_message(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
+        $old = $this->sentPayment('6281234567890', ['1'], now()->subDay());
+        $new = $this->sentPayment('6281234567890', ['2'], now());
+
+        $this->postJson('/fonnte/webhook/incoming?key=rahasia-uji', ['sender' => '081234567890', 'message' => 'ok'])->assertOk()->assertJson(['matched' => true]);
+
+        $this->assertSame('replied', $new->fresh()->whatsapp_delivery_status);
+        $this->assertSame('sent', $old->fresh()->whatsapp_delivery_status);
+    }
+
+    public function test_sender_without_digits_matches_nothing(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
+        $payment = $this->sentPayment('6281234567890', ['1']);
+
+        $this->postJson('/fonnte/webhook/incoming?key=rahasia-uji', ['sender' => 'abc'])->assertOk()->assertJson(['matched' => false]);
+
+        $this->assertSame('sent', $payment->fresh()->whatsapp_delivery_status);
+    }
+
+    public function test_export_rows_stay_aligned_with_headers(): void
+    {
+        $this->createCampaignWithDonations();
+        $content = $this->actingAs($this->createAdminUser())->get(route('admin.donasi.export'))->getContent();
+
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $content);
+        $rows = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx')->load($path)->getActiveSheet()->toArray();
+        unlink($path);
+
+        foreach ($rows as $row) {
+            $this->assertNotSame('', (string) end($row), 'Kolom terakhir (Status Pencairan) kosong: baris bergeser.');
+        }
+        $column = array_search('Status WhatsApp', $rows[0], true);
+        $this->assertSame('Belum dikirim', $rows[1][$column]);
+    }
+
+    public function test_admin_can_mark_and_unmark_whatsapp_follow_up(): void
+    {
+        $this->createCampaignWithDonations();
+        $admin = $this->createAdminUser();
+        $donation = Donasi::firstOrFail();
+
+        $this->actingAs($admin)->patch(route('admin.donasi.whatsapp.follow-up', $donation->id), ['followed_up' => 1])->assertSessionHas('success');
+        $this->assertSame($admin->id, (int) $donation->pembayaran->fresh()->whatsapp_followed_up_by);
+
+        $this->actingAs($admin)->patch(route('admin.donasi.whatsapp.follow-up', $donation->id), ['followed_up' => 0]);
+        $this->assertNull($donation->pembayaran->fresh()->whatsapp_followed_up_at);
+    }
+
+    private function sentPayment(string $phone, array $ids, $sentAt = null): Pembayaran
+    {
+        if (!Donasi::exists()) {
+            $this->createCampaignWithDonations();
+        }
+        // Setiap panggilan memakai donasi yang belum punya pesan WhatsApp.
+        $donasi = Donasi::whereHas('pembayaran', fn ($q) => $q->whereNull('whatsapp_message_ids'))->orderBy('id')->firstOrFail();
+        $donasi->forceFill(['no_hp' => $phone])->save();
+
+        $payment = $donasi->pembayaran;
+        $payment->forceFill(['whatsapp_message_ids' => $ids, 'whatsapp_delivery_status' => 'sent', 'whatsapp_sent_at' => $sentAt ?? now()])->save();
+
+        return $payment;
+    }
 }
