@@ -74,6 +74,7 @@ class FonnteHistoryImportService
             }
 
             $normalized = $this->normalizeStatus($statusRaw, $stateRaw);
+            $existing = FonnteMessage::query()->where('message_id', $messageId)->first();
             $attributes = [
                 'direction' => 'outbound',
                 'target' => $this->cell($row, $headers, 'target', 40),
@@ -86,11 +87,10 @@ class FonnteHistoryImportService
                 'schedule' => $this->cell($row, $headers, 'schedule', 120),
                 'url' => $this->cell($row, $headers, 'url'),
                 'recurring' => $this->cell($row, $headers, 'recurring', 40),
-                'payment_id' => $payment?->id,
+                'payment_id' => $payment?->id ?? $existing?->payment_id,
                 'source' => 'import',
             ];
 
-            $existing = FonnteMessage::query()->where('message_id', $messageId)->first();
             $ledgerChanged = !$existing;
             if ($existing) {
                 foreach ($attributes as $key => $value) {
