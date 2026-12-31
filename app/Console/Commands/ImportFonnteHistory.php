@@ -27,6 +27,7 @@ class ImportFonnteHistory extends Command
             $this->option('apply') ? 'DITERAPKAN' : 'DRY-RUN (database tidak diubah)',
             $result['rows'],
             $result['matched'],
+            $result['stored'],
             $result['updated'],
             $result['unchanged'],
             $result['unmatched'],
