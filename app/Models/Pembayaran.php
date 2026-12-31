@@ -73,6 +73,12 @@ class Pembayaran extends Model
         return $this->belongsTo(Donasi::class);
     }
 
+    /** Pesan WhatsApp Fonnte yang terhubung tepat ke pembayaran ini. */
+    public function fonnteMessages()
+    {
+        return $this->hasMany(FonnteMessage::class, 'payment_id');
+    }
+
     /**
      * Payment channel yang digunakan donatur.
      */

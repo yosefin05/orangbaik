@@ -336,10 +336,38 @@ class AdminDonasiTest extends TestCase
             ->get(route('admin.donasi.index'))
             ->assertOk()
             ->assertSee('Monitoring WhatsApp')
-            ->assertSee('Terkirim:')
-            ->assertSee('Diterima:')
-            ->assertSee('Dibaca:')
-            ->assertSee('Dibalas:');
+            ->assertSee('Dibalas')
+            ->assertDontSee('Terkirim:')
+            ->assertDontSee('Diterima:')
+            ->assertDontSee('Dibaca:')
+            ->assertDontSee('Dibalas:');
+    }
+
+    public function test_dashboard_uses_linked_fonnte_ledger_status_in_single_column_without_history_menu(): void
+    {
+        $campaign = $this->createCampaignWithDonations();
+        $donation = Donasi::where('campaign_id', $campaign->id)->firstOrFail();
+        $payment = $donation->pembayaran;
+
+        FonnteMessage::query()->create([
+            'message_id' => 'dashboard-ledger-read',
+            'payment_id' => $payment->id,
+            'direction' => 'outbound',
+            'target' => '6280000000000',
+            'status' => 'sent',
+            'state' => 'read',
+            'delivery_status' => 'read',
+            'requested_at' => now(),
+            'read_at' => now(),
+            'source' => 'import',
+        ]);
+
+        $this->actingAs($this->createAdminUser())
+            ->get(route('admin.donasi.index'))
+            ->assertOk()
+            ->assertSee('Monitoring WhatsApp')
+            ->assertSee('Dibaca')
+            ->assertDontSee('Riwayat WhatsApp');
     }
 
     public function test_sender_without_digits_matches_nothing(): void

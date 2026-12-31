@@ -27,7 +27,7 @@ class DonasiController extends Controller
     
     public function index(Request $request)
     {
-        $query = Donasi::with(['campaign', 'user', 'fundraiser.user', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway']);
+        $query = Donasi::with(['campaign', 'user', 'fundraiser.user', 'pembayaran.paymentChannel.gateway', 'pembayaran.paymentGateway', 'pembayaran.fonnteMessages']);
         $this->applyDonationFilters($query, $request);
 
         // Hitung statistik akurat berdasarkan query yang difilter
