@@ -40,7 +40,7 @@ class FonnteWebhookController extends Controller
                 'direction' => 'outbound',
                 'status' => $data['status'] ?? $message->status,
                 'state' => $data['state'] ?? $message->state,
-                'delivery_status' => $normalized ?? $message->delivery_status ?? 'unknown',
+                'delivery_status' => $normalized ? $this->preserveStatus($message->delivery_status, $normalized) : ($message->delivery_status ?? 'unknown'),
                 'source' => $message->exists && $message->source === 'import' ? 'import' : 'webhook',
             ]);
             if (in_array($normalized, ['delivered', 'read'], true)) {
@@ -128,6 +128,15 @@ class FonnteWebhookController extends Controller
         ])->save();
 
         return response()->json(['ok' => true, 'matched' => $payment !== null || $outgoing !== null]);
+    }
+
+
+    private function preserveStatus(?string $existing, string $incoming): string
+    {
+        if ($existing === null || $existing === '' || $existing === 'unknown') return $incoming;
+        if ($existing === 'failed' && $incoming !== 'read' && $incoming !== 'replied') return $existing;
+        $rank = ['unknown' => 0, 'sent' => 1, 'delivered' => 2, 'read' => 3, 'replied' => 4];
+        return ($rank[$existing] ?? 0) > ($rank[$incoming] ?? 0) ? $existing : $incoming;
     }
 
     private function normalizeStatus(string $state, string $status): ?string
