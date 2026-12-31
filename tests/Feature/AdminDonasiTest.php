@@ -336,10 +336,11 @@ class AdminDonasiTest extends TestCase
             ->get(route('admin.donasi.index'))
             ->assertOk()
             ->assertSee('Monitoring WhatsApp')
-            ->assertSee('Terkirim:')
-            ->assertSee('Diterima:')
-            ->assertSee('Dibaca:')
-            ->assertSee('Dibalas:');
+            ->assertSee('Dibalas')
+            ->assertDontSee('Terkirim:')
+            ->assertDontSee('Diterima:')
+            ->assertDontSee('Dibaca:')
+            ->assertDontSee('Dibalas:');
     }
 
     public function test_dashboard_uses_linked_fonnte_ledger_status_in_single_column_without_history_menu(): void
