@@ -93,7 +93,7 @@ class FonnteWebhookController extends Controller
         return response()->json(['ok' => true, 'matched' => $payment !== null]);
     }
 
-    private function parseWebhookTimestamp(mixed $value): ?\\Illuminate\\Support\\Carbon
+    private function parseWebhookTimestamp(mixed $value): ?\Illuminate\Support\Carbon
     {
         if ($value === null || $value === '') {
             return null;
