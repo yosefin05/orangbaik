@@ -119,8 +119,8 @@ Route::middleware(['auth', 'admin'])
         Route::patch('donasi/{donasi}/expire-manual', [DonasiController::class, 'expireManual'])->name('donasi.expire-manual');
         Route::patch('donasi/{donasi}/confirm-funds-received', [DonasiController::class, 'confirmFundsReceived'])
             ->name('donasi.confirm-funds-received');
-        Route::resource('donasi', DonasiController::class)->only(['index', 'show', 'destroy']);
         Route::get('donasi/whatsapp-history', [FonnteMessageController::class, 'index'])->name('donasi.whatsapp-history');
+        Route::resource('donasi', DonasiController::class)->only(['index', 'show', 'destroy']);
 
         // ==================== PAYMENT MANAGEMENT ====================
         Route::prefix('payment')->name('payment.')->group(function () {
