@@ -280,6 +280,48 @@ class AdminDonasiTest extends TestCase
         $this->assertSame('sent', $old->fresh()->whatsapp_delivery_status);
     }
 
+    public function test_incoming_reply_matches_phone_from_user_profile_and_uses_webhook_timestamp(): void
+    {
+        config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
+        $payment = $this->sentPayment('6281234567890', ['3']);
+        $payment->donasi->forceFill(['no_hp' => null])->save();
+        $payment->donasi->user->forceFill(['nomor' => '081234567890'])->save();
+        $timestamp = now()->subMinutes(5)->timestamp;
+
+        $this->postJson('/fonnte/webhook/incoming?key=rahasia-uji', [
+            'sender' => '6281234567890',
+            'message' => 'Terima kasih',
+            'timestamp' => $timestamp,
+        ])->assertOk()->assertJson(['matched' => true]);
+
+        $this->assertSame('replied', $payment->fresh()->whatsapp_delivery_status);
+        $this->assertEquals($timestamp, $payment->fresh()->whatsapp_replied_at->timestamp);
+    }
+
+    public function test_admin_donation_dashboard_shows_fonnte_webhook_timeline(): void
+    {
+        $campaign = $this->createCampaignWithDonations();
+        $donation = Donasi::where('campaign_id', $campaign->id)->firstOrFail();
+        $payment = $donation->pembayaran;
+        $payment->forceFill([
+            'whatsapp_message_ids' => ['message-123'],
+            'whatsapp_delivery_status' => 'replied',
+            'whatsapp_sent_at' => now()->subMinutes(10),
+            'whatsapp_delivered_at' => now()->subMinutes(9),
+            'whatsapp_read_at' => now()->subMinutes(8),
+            'whatsapp_replied_at' => now()->subMinutes(7),
+        ])->save();
+
+        $this->actingAs($this->createAdminUser())
+            ->get(route('admin.donasi.index'))
+            ->assertOk()
+            ->assertSee('Monitoring WhatsApp')
+            ->assertSee('Terkirim:')
+            ->assertSee('Diterima:')
+            ->assertSee('Dibaca:')
+            ->assertSee('Dibalas:');
+    }
+
     public function test_sender_without_digits_matches_nothing(): void
     {
         config(['services.fonnte.webhook_secret' => 'rahasia-uji']);
