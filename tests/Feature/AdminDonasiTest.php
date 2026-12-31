@@ -443,6 +443,7 @@ class AdminDonasiTest extends TestCase
         $firstCampaign = $this->createCampaignWithDonations();
         $secondCampaign = $this->createCampaignWithDonations();
         $payments = Pembayaran::whereHas('donasi', fn ($query) => $query->whereIn('campaign_id', [$firstCampaign->id, $secondCampaign->id]))->orderBy('id')->get();
+        $payments->values()->each(fn ($payment, $index) => $payment->forceFill(['order_id' => 'OB-FONNTE-EDGE-' . $index])->save());
 
         $payments[0]->forceFill(['whatsapp_message_ids' => ['203545876'], 'whatsapp_delivery_status' => 'sent'])->save();
         $payments[1]->forceFill(['whatsapp_message_ids' => ['203944129'], 'whatsapp_delivery_status' => 'sent'])->save();
