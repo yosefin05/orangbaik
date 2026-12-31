@@ -12,6 +12,9 @@ use App\Models\PaymentChannel;
 use App\Models\Donasi;
 use App\Models\Pembayaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Services\FonnteHistoryImportService;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class AdminDonasiTest extends TestCase
 {
@@ -389,5 +392,49 @@ class AdminDonasiTest extends TestCase
         $payment->forceFill(['whatsapp_message_ids' => $ids, 'whatsapp_delivery_status' => 'sent', 'whatsapp_sent_at' => $sentAt ?? now()])->save();
 
         return $payment;
+    }
+
+    public function test_fonnte_history_import_is_dry_run_idempotent_and_preserves_unknown_state(): void
+    {
+        $campaign = $this->createCampaignWithDonations();
+        $payments = Pembayaran::whereHas('donasi', fn ($query) => $query->where('campaign_id', $campaign->id))->orderBy('id')->get();
+        $payments[0]->forceFill(['whatsapp_message_ids' => ['203545876']])->save();
+        $payments[1]->forceFill(['whatsapp_message_ids' => ['203944129']])->save();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->fromArray([
+            ['ID', 'Target', 'Message', 'Status', 'State', 'Delay', 'Requested', 'Type', 'Schedule', 'URL', 'Recurring'],
+            [203545876, '6280000000000', 'redacted fixture', 'sent', '2', '0-0', '2026-12-29 21:41:40', 'text', '', '', 'No'],
+            [203944129, '6280000000000', 'redacted fixture', 'sent', 'read', '0-0', '2026-12-31 15:25:04', 'text', '', '', 'No'],
+            [999999999, '6280000000000', 'redacted fixture', 'sent', 'sent', '0-0', '2026-12-31 17:31:44', 'text', '', '', 'No'],
+        ], null, 'A1');
+        $path = tempnam(sys_get_temp_dir(), 'fonnte-history-') . '.xlsx';
+        (new Xlsx($spreadsheet))->save($path);
+
+        try {
+            $importer = app(FonnteHistoryImportService::class);
+            $dryRun = $importer->import($path, false);
+            $this->assertSame(3, $dryRun['rows']);
+            $this->assertSame(2, $dryRun['matched']);
+            $this->assertSame(2, $dryRun['updated']);
+            $this->assertSame(1, $dryRun['unmatched']);
+            $this->assertSame('not_sent', $payments[0]->fresh()->whatsapp_delivery_status);
+            $this->assertNull($payments[0]->fresh()->whatsapp_sent_at);
+
+            $applied = $importer->import($path, true);
+            $this->assertSame(2, $applied['updated']);
+            $this->assertSame('sent', $payments[0]->fresh()->whatsapp_delivery_status);
+            $this->assertSame('2', $payments[0]->fresh()->whatsapp_delivery_state);
+            $this->assertNotNull($payments[0]->fresh()->whatsapp_sent_at);
+            $this->assertSame('read', $payments[1]->fresh()->whatsapp_delivery_status);
+            $this->assertNull($payments[1]->fresh()->whatsapp_read_at);
+
+            $again = $importer->import($path, true);
+            $this->assertSame(2, $again['unchanged']);
+            $this->assertSame(0, $again['updated']);
+        } finally {
+            @unlink($path);
+        }
     }
 }
