@@ -272,8 +272,8 @@ jobs:
             preserve_known_untracked_conflicts() {
               conflict_found=0
 
-              # Preserve only untracked files that are byte-identical to the
-              # incoming main version. Never overwrite unknown staging data.
+              # Preserve only untracked files whose content is known from
+              # main history. Never overwrite unknown staging data.
               while IFS= read -r relative_path; do
                 [ -n "$relative_path" ] || continue
                 if ! git cat-file -e "origin/main:$relative_path" 2>/dev/null; then
@@ -283,16 +283,17 @@ jobs:
                   echo "Refusing deployment: unexpected untracked file type at $relative_path."
                   return 1
                 fi
-                expected_hash="$(git show "origin/main:$relative_path" | sha256sum | cut -d ' ' -f 1)"
-                actual_hash="$(sha256sum "$relative_path" | cut -d ' ' -f 1)"
-                if [ "$expected_hash" != "$actual_hash" ]; then
-                  echo "Refusing deployment: untracked staging file differs from origin/main: $relative_path"
+                # Accept only content that was committed to main for this path
+                # (current or older, e.g. restored by an earlier rollback).
+                actual_blob="$(git hash-object -- "$relative_path")"
+                if ! git log origin/main --format= --raw --no-abbrev -- "$relative_path" | cut -d ' ' -f 4 | grep -qx "$actual_blob"; then
+                  echo "Refusing deployment: untracked staging file never existed on origin/main: $relative_path"
                   echo "The file has not been moved or changed; inspect it before retrying."
                   return 1
                 fi
                 mkdir -p "$DEPLOY_CONFLICT_BACKUP/$(dirname "$relative_path")"
                 mv -- "$relative_path" "$DEPLOY_CONFLICT_BACKUP/$relative_path"
-                echo "Preserved byte-identical untracked file outside checkout: $relative_path"
+                echo "Preserved known untracked file outside checkout: $relative_path"
                 conflict_found=1
               done <<EOF_UNTRACKED
             $(git ls-files --others --exclude-standard)
