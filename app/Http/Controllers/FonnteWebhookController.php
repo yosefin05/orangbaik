@@ -106,11 +106,11 @@ class FonnteWebhookController extends Controller
                     $timestamp = (int) floor($timestamp / 1000);
                 }
 
-                return \\Illuminate\\Support\\Carbon::createFromTimestamp($timestamp);
+                return \Illuminate\Support\Carbon::createFromTimestamp($timestamp);
             }
 
-            return \\Illuminate\\Support\\Carbon::parse((string) $value);
-        } catch (\\Throwable) {
+            return \Illuminate\Support\Carbon::parse((string) $value);
+        } catch (\Throwable) {
             return null;
         }
     }
