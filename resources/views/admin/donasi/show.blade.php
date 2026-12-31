@@ -231,6 +231,47 @@
                 @endif
             </div>
 
+            {{-- RIWAYAT WHATSAPP --}}
+            @php $waHistory = $p?->whatsappOutboundHistory() ?? collect(); @endphp
+            <div class="detail-section">
+                <h3><i class="bi bi-whatsapp"></i> Riwayat WhatsApp</h3>
+
+                @if ($waHistory->isEmpty() && $p?->whatsapp_sent_at)
+                    {{-- Dikirim sebelum riwayat per pesan disimpan. --}}
+                    <span class="text-muted">Pernah dikirim {{ $p->whatsapp_sent_at->format('d/m/Y H:i') }} WIB, rincian per pesan tidak tersimpan.</span>
+                @elseif ($waHistory->isEmpty())
+                    <span class="badge badge-gray">Belum Terkirim</span>
+                @else
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Pesan</th>
+                                    <th>Terkirim</th>
+                                    <th>Dibaca</th>
+                                    <th>Dibalas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($waHistory as $wa)
+                                    <tr>
+                                        <td>
+                                            {{ match ($wa->message_type) { 'follow_up' => 'Follow-up', 'receipt' => 'E-Kwitansi', default => 'Pesan WhatsApp' } }}
+                                            @if ($wa->delivery_status === 'failed')
+                                                <span class="badge badge-red">Gagal</span>
+                                            @endif
+                                        </td>
+                                        @foreach ([$wa->requested_at, $wa->read_at, $wa->replied_at] as $waTime)
+                                            <td>{{ $waTime ? $waTime->format('d/m/Y H:i') . ' WIB' : '-' }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+
             {{-- BUKTI TRANSFER --}}
             @if ($showProof)
                 <div class="detail-section">
