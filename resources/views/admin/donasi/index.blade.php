@@ -87,6 +87,7 @@
             </div>
 
             <div class="card-actions">
+                <a href="{{ route('admin.donasi.whatsapp-history') }}" class="btn-secondary"><i class="bi bi-whatsapp"></i> Riwayat WhatsApp</a>
                 <a href="{{ route('admin.donasi.export', request()->query()) }}" class="btn-primary"
                     title="Export seluruh data donasi sesuai filter untuk analisis">
                     <i class="bi bi-file-earmark-spreadsheet"></i>

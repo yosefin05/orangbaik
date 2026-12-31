@@ -11,6 +11,7 @@ use App\Models\PaymentGateway;
 use App\Models\PaymentChannel;
 use App\Models\Donasi;
 use App\Models\Pembayaran;
+use App\Models\FonnteMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Services\FonnteHistoryImportService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -269,6 +270,8 @@ class AdminDonasiTest extends TestCase
 
         $this->assertSame('read', $payment->fresh()->whatsapp_delivery_status);
         $this->assertNotNull($payment->fresh()->whatsapp_read_at);
+        $this->assertSame('read', FonnteMessage::where('message_id', '80367170')->value('delivery_status'));
+        $this->assertSame('abc', FonnteMessage::where('message_id', '80367170')->value('provider_state_id'));
     }
 
     public function test_fonnte_state_zero_is_not_marked_as_delivered(): void
@@ -418,12 +421,19 @@ class AdminDonasiTest extends TestCase
             $this->assertSame(3, $dryRun['rows']);
             $this->assertSame(2, $dryRun['matched']);
             $this->assertSame(2, $dryRun['updated']);
+            $this->assertSame(3, $dryRun['stored']);
+            $this->assertSame(0, FonnteMessage::count());
             $this->assertSame(1, $dryRun['unmatched']);
             $this->assertSame('not_sent', $payments[0]->fresh()->whatsapp_delivery_status);
             $this->assertNull($payments[0]->fresh()->whatsapp_sent_at);
 
             $applied = $importer->import($path, true);
             $this->assertSame(2, $applied['updated']);
+            $this->assertSame(3, $applied['stored']);
+            $this->assertSame(3, FonnteMessage::count());
+            $this->assertSame('2', FonnteMessage::where('message_id', '203545876')->value('state'));
+            $this->assertSame('sent', FonnteMessage::where('message_id', '203545876')->value('delivery_status'));
+            $this->assertNull(FonnteMessage::where('message_id', '999999999')->value('payment_id'));
             $this->assertSame('sent', $payments[0]->fresh()->whatsapp_delivery_status);
             $this->assertSame('2', $payments[0]->fresh()->whatsapp_delivery_state);
             $this->assertNotNull($payments[0]->fresh()->whatsapp_sent_at);
@@ -433,8 +443,32 @@ class AdminDonasiTest extends TestCase
             $again = $importer->import($path, true);
             $this->assertSame(2, $again['unchanged']);
             $this->assertSame(0, $again['updated']);
+            $this->assertSame(0, $again['stored']);
         } finally {
             @unlink($path);
         }
     }
+
+    public function test_admin_can_view_standalone_fonnte_message_history(): void
+    {
+        FonnteMessage::query()->create([
+            'message_id' => 'history-fixture-1',
+            'direction' => 'outbound',
+            'target' => '6280000000000',
+            'message' => 'fixture message',
+            'status' => 'sent',
+            'state' => '2',
+            'delivery_status' => 'sent',
+            'requested_at' => now(),
+            'source' => 'import',
+        ]);
+
+        $this->actingAs($this->createAdminUser())
+            ->get(route('admin.donasi.whatsapp-history'))
+            ->assertOk()
+            ->assertSee('Riwayat WhatsApp Fonnte')
+            ->assertSee('history-fixture-1')
+            ->assertSee('fixture message');
+    }
+
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Donasi;
+use App\Models\FonnteMessage;
 use App\Models\Campaign;
 use App\Models\User;
 use App\Models\PaymentChannel;
@@ -183,11 +184,26 @@ class DonasiController extends Controller
         try {
             $response = $fonnte->send($target, $message);
             if ($donasi->pembayaran) {
+                $messageIds = array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')));
+                $sentAt = now();
                 $donasi->pembayaran->forceFill([
-                    'whatsapp_message_ids' => array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar'))),
+                    'whatsapp_message_ids' => $messageIds,
                     'whatsapp_delivery_status' => 'sent',
-                    'whatsapp_sent_at' => now(),
+                    'whatsapp_sent_at' => $sentAt,
                 ])->save();
+
+                foreach ($messageIds as $messageId) {
+                    FonnteMessage::query()->updateOrCreate(['message_id' => $messageId], [
+                        'payment_id' => $donasi->pembayaran->id,
+                        'direction' => 'outbound',
+                        'target' => $target,
+                        'message' => $message,
+                        'status' => 'sent',
+                        'delivery_status' => 'sent',
+                        'requested_at' => $sentAt,
+                        'source' => 'send',
+                    ]);
+                }
             }
 
             $status = $donasi->pembayaran?->transaction_status;
