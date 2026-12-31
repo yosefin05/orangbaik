@@ -546,4 +546,36 @@ class AdminDonasiTest extends TestCase
         $this->assertSame('sent', FonnteMessage::where('message_id', '201')->value('delivery_status'));
         $this->assertSame($older->id, FonnteMessage::where('direction', 'inbound')->value('payment_id'));
     }
+
+    public function test_dashboard_sent_history_is_linked_to_its_donation_by_message_link(): void
+    {
+        config(['app.url' => 'https://orangbaik.id']);
+        $this->createCampaignWithDonations();
+        $payment = Pembayaran::first();
+        $payment->donasi->update(['no_hp' => '081234567890']);
+        $receipt = "Lihat: https://orangbaik.id/kwitansi/{$payment->donasi_id}/akses?expires=1&signature=x";
+        $rows = [
+            '301' => ['6281234567890', $receipt, 'read'],
+            '302' => ['6289999999999', $receipt, 'sent'],
+            '303' => ['6281234567890', str_replace('orangbaik.id', 'staging.orangbaik.id', $receipt), 'sent'],
+        ];
+        foreach ($rows as $id => [$target, $text, $status]) {
+            FonnteMessage::create(['message_id' => $id, 'direction' => 'outbound', 'target' => $target,
+                'message' => $text, 'delivery_status' => $status, 'requested_at' => now(), 'source' => 'import']);
+        }
+
+        $this->artisan('fonnte:link-history')->assertSuccessful();
+        $this->assertSame(0, FonnteMessage::whereNotNull('payment_id')->count());
+
+        $this->artisan('fonnte:link-history', ['--apply' => true])->assertSuccessful();
+        $this->artisan('fonnte:link-history', ['--apply' => true])->assertSuccessful();
+
+        $this->assertSame(['301'], FonnteMessage::whereNotNull('payment_id')->pluck('message_id')->all());
+        $this->assertSame('read', $payment->fresh()->whatsapp_delivery_status);
+        $this->assertSame(['301'], $payment->fresh()->whatsapp_message_ids);
+        $this->assertSame(3, FonnteMessage::count());
+
+        $this->actingAs($this->createAdminUser())
+            ->get(route('admin.donasi.index'))->assertOk()->assertSee('Dibaca');
+    }
 }
