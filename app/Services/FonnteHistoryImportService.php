@@ -93,7 +93,9 @@ class FonnteHistoryImportService
 
             $rank = ['not_sent' => 0, 'sent' => 1, 'delivered' => 2, 'read' => 3, 'replied' => 4];
             $current = (string) ($payment->whatsapp_delivery_status ?: 'not_sent');
-            if ($normalized === 'failed' && in_array($current, ['not_sent', 'sent'], true)) {\n                $updates['whatsapp_delivery_status'] = 'failed';\n            } elseif ($normalized !== null && $normalized !== 'failed' && $current !== 'failed' && ($rank[$normalized] ?? 0) > ($rank[$current] ?? 0)) {
+            if ($normalized === 'failed' && in_array($current, ['not_sent', 'sent'], true)) {
+                $updates['whatsapp_delivery_status'] = 'failed';
+            } elseif ($normalized !== null && $normalized !== 'failed' && $current !== 'failed' && ($rank[$normalized] ?? 0) > ($rank[$current] ?? 0)) {
                 $updates['whatsapp_delivery_status'] = $normalized;
             }
 
