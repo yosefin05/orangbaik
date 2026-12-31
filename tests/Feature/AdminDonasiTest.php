@@ -437,4 +437,40 @@ class AdminDonasiTest extends TestCase
             @unlink($path);
         }
     }
+
+    public function test_fonnte_history_import_handles_failed_replied_and_ambiguous_ids(): void
+    {
+        $firstCampaign = $this->createCampaignWithDonations();
+        $secondCampaign = $this->createCampaignWithDonations();
+        $payments = Pembayaran::whereHas('donasi', fn ($query) => $query->whereIn('campaign_id', [$firstCampaign->id, $secondCampaign->id]))->orderBy('id')->get();
+        $payments->values()->each(fn ($payment, $index) => $payment->forceFill(['order_id' => 'OB-FONNTE-EDGE-' . $index])->save());
+
+        $payments[0]->forceFill(['whatsapp_message_ids' => ['203545876'], 'whatsapp_delivery_status' => 'sent'])->save();
+        $payments[1]->forceFill(['whatsapp_message_ids' => ['203944129'], 'whatsapp_delivery_status' => 'sent'])->save();
+        $payments[2]->forceFill(['whatsapp_message_ids' => ['203552139'], 'whatsapp_delivery_status' => 'replied'])->save();
+        $payments[3]->forceFill(['whatsapp_message_ids' => ['203545876'], 'whatsapp_delivery_status' => 'sent'])->save();
+
+        $spreadsheet = new Spreadsheet();
+        $spreadsheet->getActiveSheet()->fromArray([
+            ['ID', 'Status', 'State', 'Requested'],
+            [203545876, 'failed', 'failed', '2026-12-29 21:41:40'],
+            [203944129, 'failed', 'failed', '2026-12-31 15:25:04'],
+            [203552139, 'sent', 'sent', '2026-12-29 22:06:04'],
+        ], null, 'A1');
+        $path = tempnam(sys_get_temp_dir(), 'fonnte-history-edge-') . '.xlsx';
+        (new Xlsx($spreadsheet))->save($path);
+
+        try {
+            $result = app(FonnteHistoryImportService::class)->import($path, true);
+            $this->assertSame(3, $result['rows']);
+            $this->assertSame(1, $result['ambiguous']);
+            $this->assertSame(1, $result['updated']);
+            $this->assertSame('failed', $payments[1]->fresh()->whatsapp_delivery_status);
+            $this->assertSame('replied', $payments[2]->fresh()->whatsapp_delivery_status);
+            $this->assertSame('sent', $payments[0]->fresh()->whatsapp_delivery_status);
+            $this->assertSame('sent', $payments[3]->fresh()->whatsapp_delivery_status);
+        } finally {
+            @unlink($path);
+        }
+    }
 }
