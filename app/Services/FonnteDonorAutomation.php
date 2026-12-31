@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Pembayaran;
+use App\Models\FonnteMessage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -74,11 +75,26 @@ class FonnteDonorAutomation
 
         try {
             $response = $sender->send($donasi->normalized_whatsapp_number, $message);
+            $messageIds = array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar')));
+            $sentAt = now();
             $payment->forceFill([
-                'whatsapp_message_ids' => array_map('strval', array_values(array_filter((array) ($response['id'] ?? []), 'is_scalar'))),
+                'whatsapp_message_ids' => $messageIds,
                 'whatsapp_delivery_status' => 'sent',
-                'whatsapp_sent_at' => now(),
+                'whatsapp_sent_at' => $sentAt,
             ])->save();
+
+            foreach ($messageIds as $messageId) {
+                FonnteMessage::query()->updateOrCreate(['message_id' => $messageId], [
+                    'payment_id' => $payment->id,
+                    'direction' => 'outbound',
+                    'target' => $donasi->normalized_whatsapp_number,
+                    'message' => $message,
+                    'status' => 'sent',
+                    'delivery_status' => 'sent',
+                    'requested_at' => $sentAt,
+                    'source' => 'send',
+                ]);
+            }
 
             Log::info('Fonnte donor message accepted by provider.', [
                 'order_id' => $payment->order_id,
