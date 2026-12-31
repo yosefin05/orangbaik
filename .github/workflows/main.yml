@@ -119,6 +119,7 @@ jobs:
                     '2026_12_30_180000_add_flip_settlement_tracking_to_pembayaran.php',
                     '2026_12_30_191500_add_flip_settlement_report_amounts_to_pembayaran.php',
                     '2026_12_31_000001_add_whatsapp_monitoring_to_pembayaran_table.php',
+                    '2026_12_31_000002_create_fonnte_messages_table.php',
                 ];
                 if (!in_array($migration, $allowedMigrations, true)) {
                     http_response_code(400);
@@ -378,6 +379,7 @@ jobs:
             run_staging_migration "2026_12_30_180000_add_flip_settlement_tracking_to_pembayaran.php"
             run_staging_migration "2026_12_30_191500_add_flip_settlement_report_amounts_to_pembayaran.php"
             run_staging_migration "2026_12_31_000001_add_whatsapp_monitoring_to_pembayaran_table.php"
+            run_staging_migration "2026_12_31_000002_create_fonnte_messages_table.php"
 
             print_laravel_diagnosis() {
               echo "Deployment started at: $DEPLOY_STARTED_AT (server local time: $DEPLOY_STARTED_LOCAL). Laravel log timestamps use the application timezone."
