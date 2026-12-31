@@ -28,14 +28,23 @@ class FonnteWebhookController extends Controller
         if (!$payment) return response()->json(['ok' => true, 'matched' => false]);
         $status = strtolower((string) ($data['status'] ?? ''));
         $state = strtolower((string) ($data['state'] ?? ''));
-        $value = $state ?: $status;
-        $normalized = match (true) {
-            str_contains($value, 'read'), str_contains($value, 'seen') => 'read',
-            str_contains($value, 'deliver'), str_contains($value, 'received') => 'delivered',
-            str_contains($value, 'fail'), str_contains($value, 'invalid'), str_contains($value, 'expired') => 'failed',
-            str_contains($value, 'sent') => 'sent',
-            default => null,
-        };
+        // State is more specific when it contains a known status. Some Fonnte
+        // callbacks send state "0" while status still contains "sent".
+        $normalized = null;
+        foreach ([$state, $status] as $value) {
+            $candidate = match (true) {
+                $value === '0' => 'failed',
+                str_contains($value, 'read'), str_contains($value, 'seen') => 'read',
+                str_contains($value, 'deliver'), str_contains($value, 'received') => 'delivered',
+                str_contains($value, 'fail'), str_contains($value, 'invalid'), str_contains($value, 'expired') => 'failed',
+                str_contains($value, 'sent') => 'sent',
+                default => null,
+            };
+            if ($candidate !== null) {
+                $normalized = $candidate;
+                break;
+            }
+        }
         $updates = ['whatsapp_delivery_state' => $data['state'] ?? $data['status'] ?? null];
         if ($stateKey && !in_array($stateKey, $payment->whatsapp_message_ids ?? [], true)) {
             $updates['whatsapp_message_ids'] = [...($payment->whatsapp_message_ids ?? []), $stateKey];
@@ -63,14 +72,47 @@ class FonnteWebhookController extends Controller
         $phone = preg_replace('/^62/', '', $phone);
 
         // Donatur berulang: balasan dikaitkan ke pesan yang paling terakhir dikirim.
+        // Nomor dapat tersimpan di donasi atau di profil user (donasi login).
+        $phoneSql = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(%s, '+', ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', '')";
         $payment = Pembayaran::query()
             ->whereNotNull('whatsapp_message_ids')
-            ->whereHas('donasi', fn ($q) => $q->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(no_hp, '+', ''), '-', ''), ' ', ''), '(', '') LIKE ?", ['%' . $phone]))
+            ->whereNotNull('whatsapp_sent_at')
+            ->whereHas('donasi', function ($query) use ($phone, $phoneSql) {
+                $query->whereRaw(sprintf($phoneSql, 'no_hp') . ' LIKE ?', ['%' . $phone])
+                    ->orWhereHas('user', fn ($user) => $user->whereRaw(sprintf($phoneSql, 'nomor') . ' LIKE ?', ['%' . $phone]));
+            })
             ->orderByDesc('whatsapp_sent_at')->orderByDesc('id')
             ->first();
-        $payment?->forceFill(['whatsapp_delivery_status' => 'replied', 'whatsapp_replied_at' => $payment->whatsapp_replied_at ?? now()])->save();
+
+        $repliedAt = $this->parseWebhookTimestamp($data['timestamp'] ?? null) ?? now();
+        $payment?->forceFill([
+            'whatsapp_delivery_status' => 'replied',
+            'whatsapp_replied_at' => $payment->whatsapp_replied_at ?? $repliedAt,
+        ])->save();
 
         return response()->json(['ok' => true, 'matched' => $payment !== null]);
+    }
+
+    private function parseWebhookTimestamp(mixed $value): ?\Illuminate\Support\Carbon
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        try {
+            if (is_numeric($value)) {
+                $timestamp = (int) $value;
+                if ($timestamp > 9999999999) {
+                    $timestamp = (int) floor($timestamp / 1000);
+                }
+
+                return \Illuminate\Support\Carbon::createFromTimestamp($timestamp, config('app.timezone'));
+            }
+
+            return \Illuminate\Support\Carbon::parse((string) $value);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** Contoh resmi Fonnte membaca body JSON mentah; jangan bergantung pada header Content-Type. */
