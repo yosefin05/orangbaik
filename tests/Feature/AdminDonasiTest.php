@@ -575,7 +575,14 @@ class AdminDonasiTest extends TestCase
         $this->assertSame(['301'], $payment->fresh()->whatsapp_message_ids);
         $this->assertSame(3, FonnteMessage::count());
 
+        // Jam impor lebih maju daripada jam balasan: tetap harus menjadi Dibalas.
+        FonnteMessage::where('message_id', '301')->update(['requested_at' => now()->addHours(2)]);
+        config(['services.fonnte.webhook_secret' => 'k']);
+        $this->postJson('/fonnte/webhook/incoming?key=k', ['sender' => '6281234567890', 'message' => 'ok'])->assertOk();
+        $this->assertSame('replied', FonnteMessage::where('message_id', '301')->value('delivery_status'));
+        $this->assertSame('replied', $payment->fresh()->whatsapp_delivery_status);
+
         $this->actingAs($this->createAdminUser())
-            ->get(route('admin.donasi.index'))->assertOk()->assertSee('Dibaca');
+            ->get(route('admin.donasi.index'))->assertOk()->assertSee('Dibalas');
     }
 }

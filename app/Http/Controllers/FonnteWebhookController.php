@@ -103,7 +103,10 @@ class FonnteWebhookController extends Controller
             ->where('delivery_status', '!=', 'failed')
             ->where(fn ($query) => $query->whereNull('message_id')->orWhere('message_id', 'not like', 'stateid:%'))
             ->where('target', 'like', '%' . $phone)
-            ->where('requested_at', '<=', $repliedAt->copy()->addMinute())
+            // Jam pesan hasil impor mengikuti zona waktu file Fonnte, jadi batas
+            // waktu hanya berlaku untuk pesan yang dicatat website sendiri.
+            ->where(fn ($query) => $query->where('source', '!=', 'send')
+                ->orWhere('requested_at', '<=', $repliedAt->copy()->addMinute()))
             ->orderByDesc('requested_at')
             ->orderByDesc('id')
             ->first();
